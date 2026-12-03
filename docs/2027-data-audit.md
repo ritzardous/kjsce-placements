@@ -4,6 +4,8 @@
 
 ## 3 December 2026 source update
 
+The maintainer confirmed that IBM India announcement Y27-0017 was off campus. This classification applies only to its single 2027 selection.
+
 The supplied KJSSE Placement News transcription adds six announcements and 31 selections. The latest result date is 26 November, and the latest included email is 3 December at 15:47 IST. The [source manifest](../data/sources-2027/source-manifest.json) preserves the earlier PDF provenance.
 
 | Company | Selections | Annual CTC (LPA) | Running counter |

@@ -57,7 +57,12 @@ test('2027 publishes independently and retains live coverage metadata', async ()
 });
 
 test('November source adds exactly eight results with distinct roles and original provenance', () => {
-  assert.equal(createHash('sha256').update(JSON.stringify(reviewed.slice(0,22))).digest('hex'), '2c94160dd5e3213f5114e065f4dc8be9fd1fcd35c2b659933088fa6f00ddf71d');
+  const original = structuredClone(reviewed.slice(0,22));
+  assert.equal(original[16].placement_id, 'Y27-0017');
+  assert.equal(original[16].campus, 'Off campus');
+  assert.equal(s.candidates.find(c => c.companyKey === 'ibm-india')?.campus, 'Off campus');
+  delete original[16].campus;
+  assert.equal(createHash('sha256').update(JSON.stringify(original)).digest('hex'), '2c94160dd5e3213f5114e065f4dc8be9fd1fcd35c2b659933088fa6f00ddf71d');
   const added = data.placements.slice(22, 30);
   assert.deepEqual(added.map(p => [p.company.normalized_name, p.candidates.length, p.hiring.placement_count]), [
     ['bizom',2,123],['icici-prudential-amc',4,127],['capgemini',1,128],['iks-health',7,135],
