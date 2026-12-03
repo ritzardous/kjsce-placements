@@ -206,3 +206,32 @@
 #app .mobile-statistics-sheet > .batch-back:focus-visible {
   outline:2px solid color-mix(in srgb,var(--accent) 60%,var(--surface));
 }
+
+/* Keep company names intact between the phone cards and full-width table. */
+@media(min-width:721px) and (max-width:1050px) {
+  #app .company-table-controls ~ .table-wrap .card-table {
+    display:block; min-width:0; width:100%;
+    & :is(thead,tbody) { display:block; }
+    & thead tr { display:flex; flex-wrap:wrap; padding:6px 10px; background:var(--bg); }
+    & thead th { display:block; padding:2px 10px; border:0; }
+    & tbody tr {
+      display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
+      padding:14px 18px; gap:12px 20px; border-top:1px solid var(--line);
+    }
+    & tbody td {
+      display:block; width:auto; min-width:0; padding:0; border:0;
+      text-align:left; white-space:normal; overflow-wrap:anywhere;
+    }
+    & tbody td:first-child { grid-column:1/-1; }
+    & tbody td:not(:first-child)::before {
+      content:attr(data-label); display:block; margin-bottom:3px;
+      color:var(--ink-soft); font:500 12px/1.4 var(--font-mono,monospace);
+    }
+  }
+}
+@media(min-width:1051px) {
+  #app .company-table-controls ~ .table-wrap .card-table td:first-child { min-width:210px; }
+}
+@media(min-width:1051px) and (max-width:1250px) {
+  #app .company-table-controls ~ .table-wrap .card-table :is(th,td) { padding-inline:8px; }
+}
