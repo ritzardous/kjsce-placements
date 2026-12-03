@@ -64,10 +64,10 @@ export function Overview({ statistics: s }: { statistics: Statistics }) {
   const recent = announcements(s).filter(p => p.result.declared_date !== null).sort((a, b) => (b.result.declared_date ?? "").localeCompare(a.result.declared_date ?? "")).slice(0, 10);
   return <>
     <section className="hero"><div className="eyebrow">AY {academicYear(s.batch.year)} · {m.announcements} {s.batch.year === 2025 ? "placement record groups" : "TPO announcements"}</div><h1 className="hero-title">Placement Stats<br />@ KJSCE '{String(s.batch.year).slice(-2)}</h1></section>
-    <div className="statgrid">
-      <Stat value={s.batch.registeredStudents ?? 'Not available'} label={s.batch.degreeScope === "UG" ? "UG students registered" : "B.Tech students registered"} headline />
-      <Stat value={m.uniqueStudents} label={s.batch.degreeScope === "UG" ? "Unique UG students placed" : "Unique B.Tech students placed"} headline />
-      <Stat value={m.placementRate === null ? 'Not available' : m.placementRate.toFixed(1) + '%'} label="Placement rate" headline />
+    <div className={s.batch.registeredStudents === null ? "statgrid overview-grid overview-no-registration" : "statgrid overview-grid"}>
+      {s.batch.registeredStudents !== null && <Stat value={s.batch.registeredStudents ?? 'Not available'} label={s.batch.degreeScope === "UG" ? "UG students registered" : "B.Tech students registered"} />}
+      <Stat value={<span className="placed-total">{m.uniqueStudents}</span>} label={s.batch.degreeScope === "UG" ? "Unique UG students placed" : "Unique B.Tech students placed"} />
+      {s.batch.registeredStudents !== null && <Stat value={m.placementRate === null ? 'Not available' : m.placementRate.toFixed(1) + '%'} label="Placement rate" />}
       <Stat value={m.reportedCounter ?? 'Not available'} label="Confirmed cumulative placements" extra="TPO running counter · latest confirmed" />
       <Stat value={m.announcements} label={s.batch.year === 2025 ? "Placement record groups" : "Placement announcements"} extra={`${date(m.firstDate, true)} → ${date(m.latestDate, true)}`} />
       <Stat value={m.selections} label="Candidate selections recorded" extra={s.batch.year === 2025 ? "final report rows · includes off-campus" : "across announcements · not unique students"} />
@@ -87,7 +87,20 @@ export function Overview({ statistics: s }: { statistics: Statistics }) {
 
 export interface CompanyFilters { search: string; type: string; ctc: string; sort: { key: string; direction: 'asc' | 'desc' }; }
 export const initialCompanyFilters: CompanyFilters = { search: '', type: 'ALL', ctc: 'ALL', sort: { key: 'hired', direction: 'desc' } };
+const companySortTipKey = 'statistics-company-sort-tip-seen';
+let companySortTipSeen = false;
+
 export function Companies({ statistics: s, filters, setFilters }: { statistics: Statistics; filters: CompanyFilters; setFilters: (next: CompanyFilters) => void }) {
+  const [showSortTip, setShowSortTip] = useState(false);
+  useEffect(() => {
+    if (companySortTipSeen || !window.matchMedia('(min-width: 721px)').matches) return;
+    try {
+      if (localStorage.getItem(companySortTipKey)) return;
+      localStorage.setItem(companySortTipKey, '1');
+    } catch { }
+    companySortTipSeen = true;
+    setShowSortTip(true);
+  }, []);
   const searchTrimmed = filters.search.trim();
   const scored = s.companies.map(c => {
     if (filters.type !== 'ALL' && c.type !== filters.type) return null;
@@ -101,7 +114,13 @@ export function Companies({ statistics: s, filters, setFilters }: { statistics: 
     return { company: c, score };
   }).filter((item): item is { company: Company; score: number } => item !== null);
 
-  const sortValue = (c: Company) => ({ name: c.name, ctc: c.highestCtc ?? -1, hired: c.totalHired, date: c.lastDate ?? "" })[filters.sort.key as 'name' | 'ctc' | 'hired' | 'date'];
+  const sortValue = (c: Company) => {
+    const values: Record<string, string | number> = {
+      name: c.name, type: c.type, ctc: c.highestCtc ?? -1, hired: c.totalHired,
+      roles: c.roles.join(', '), date: c.lastDate ?? '', announcements: c.announcements.length,
+    };
+    return values[filters.sort.key] ?? c.name;
+  };
   scored.sort((a, b) => {
     if (searchTrimmed && a.score !== b.score) {
       return b.score - a.score;
@@ -141,13 +160,13 @@ export function Companies({ statistics: s, filters, setFilters }: { statistics: 
   }, [currentPage, rows, setPage]);
 
   const columns: Column<Company>[] = [
-    { label: 'Company', sort: 'name', render: c => <a href={companyHref(c.key)}><CompanyIdentity companyKey={c.key} name={c.name} /></a> },
-    { label: 'Type', render: c => <Tag>{c.type}</Tag> },
+    { label: 'Company', sort: 'name', render: c => <a href={companyHref(c.key)}><CompanyIdentity companyKey={c.key} name={c.name} />{s.batch.year === 2027 && campusLabel(c.announcements) && <Tag>{campusLabel(c.announcements)}</Tag>}</a> },
+    { label: 'Type', sort: 'type', render: c => <Tag>{c.type}</Tag> },
     { label: 'Highest CTC', sort: 'ctc', numeric: true, render: c => money(c.highestCtc) },
     { label: s.batch.year === 2025 ? 'Selections' : 'Students Hired', sort: 'hired', numeric: true, render: c => c.totalHired },
-    { label: 'Roles', render: c => <>{c.roles.slice(0, 2).join(', ') || 'Not provided'}{c.roles.length > 2 && <span className="cell-sub"> +{c.roles.length - 2} more</span>}</> },
+    { label: 'Roles', sort: 'roles', render: c => <>{c.roles.slice(0, 2).join(', ') || 'Not provided'}{c.roles.length > 2 && <span className="cell-sub"> +{c.roles.length - 2} more</span>}</> },
     { label: 'Latest Result', sort: 'date', render: c => date(c.lastDate) },
-    { label: s.batch.year === 2025 ? 'Record groups' : 'Announcements', numeric: true, render: c => c.announcements.length },
+    { label: s.batch.year === 2025 ? 'Record groups' : 'Announcements', sort: 'announcements', numeric: true, render: c => c.announcements.length },
   ];
   return <Section title="Companies" note={`${s.companies.length} companies represented`}>
     <div className="company-table-controls" role="group" aria-label="Company filters">
@@ -156,7 +175,21 @@ export function Companies({ statistics: s, filters, setFilters }: { statistics: 
       <label className="statistics-salary-filter">Salary range<select value={filters.ctc} onChange={event => set({ ctc: event.target.value })}>{['ALL', '<5L', '5–10L', '10–15L', '15L+'].map(value => <option key={value} value={value}>{value === 'ALL' ? 'All salary ranges' : value}</option>)}</select></label>
       <div className="result-count" role="status">{rows.length} / {s.companies.length}</div>
     </div>
-    <Table rows={rows.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)} columns={columns} rowHref={c => companyHref(c.key)} rowKey={c => c.key} sort={filters.sort} onSort={key => set({ sort: { key, direction: key === filters.sort.key ? (filters.sort.direction === 'asc' ? 'desc' : 'asc') : key === 'name' ? 'asc' : 'desc' } })} />
+    {showSortTip && <div className="company-sort-tip">
+      <span className="sort-tip-icon" aria-hidden="true">↕</span>
+      <span role="status"><strong>Sort by any column</strong> Select a heading again to reverse the order.</span>
+      <button type="button" aria-label="Dismiss sorting tip" onClick={event => {
+        event.currentTarget.parentElement?.nextElementSibling?.querySelector('button')?.focus();
+        setShowSortTip(false);
+      }}>×</button>
+    </div>}
+    <Table rows={rows.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)} columns={columns} rowHref={c => companyHref(c.key)} rowKey={c => c.key} sort={filters.sort} onSort={key => {
+      setShowSortTip(false);
+      set({ sort: {
+        key,
+        direction: key === filters.sort.key ? (filters.sort.direction === 'asc' ? 'desc' : 'asc') : ['name', 'type', 'roles'].includes(key) ? 'asc' : 'desc',
+      } });
+    }} />
     <Pagination page={currentPage} total={rows.length} onChange={setPage} />
   </Section>;
 }

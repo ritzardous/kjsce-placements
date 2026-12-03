@@ -1,6 +1,6 @@
 # Company logos
 
-- The dashboard bundles 177 company brand assets in `public/company-logos/`. They appear in company tables, overview and branch rankings, candidate company columns, result history, and company headers across all three batches. Assets also cover community-only companies used by the experience writer.
+- The dashboard bundles 182 company brand assets in `public/company-logos/`. They appear in company tables, overview and branch rankings, candidate company columns, result history, and company headers across all three batches. Assets also cover community-only companies used by the experience writer.
 - `src/data/company-logos.json` records each asset's source URL, company website, and explicit dataset aliases. Most assets are website icons retrieved through Google's favicon cache; sharper alternatives come directly from the company's website or its linked asset host.
 - Assets are served by the app itself. Opening the dashboard does not send logo requests to Google or company websites, and logo rendering does not depend on a paid API or API key.
 - Names remain visible and accessible. Logos are decorative. Unmapped companies and failed image loads show initials without removing or changing the company link.
@@ -18,9 +18,13 @@ Counts below refer to distinct company keys in each batch's placement dataset. S
 | --- | ---: | ---: | ---: |
 | 2024–25 / class of 2025 | 129 | 125 | 4 |
 | 2025–26 / class of 2026 | 82 | 82 | 0 |
-| 2026–27 / class of 2027, live | 25 | 25 | 0 |
+| 2026–27 / class of 2027, live | 31 | 31 | 0 |
 
 The four remaining names are **Emergence**, **CCS INC**, **Bajao international**, and **RMC India**, all in 2024–25. The supplied names do not establish a reliable match to a specific corporate website or company logo. They retain initials until an exact website or company profile is provided; similarly named businesses are not used as substitutes.
+
+## 3 December 2026 coverage update
+
+Galvor AI, MathCo, MUFG Pension & Market Services and Tata Capital use assets from their official websites. Saint Gobain India shares the bundled Saint-Gobain logo on a dark tile for contrast. Both employer keys remain separate. Tata Power uses its official media-kit logo, and NSDL uses the original PNG embedded in its corporate site header logo.
 
 ## 16 November 2026 coverage update
 

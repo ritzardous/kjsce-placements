@@ -503,6 +503,15 @@
     "source": "https://www.google.com/s2/favicons?domain_url=https%3A%2F%2Fframatome.com&sz=128"
   },
   {
+    "id": "galvor-ai",
+    "aliases": [
+      "galvor-ai"
+    ],
+    "file": "/company-logos/galvor-ai.svg",
+    "website": "https://galvor.ai",
+    "source": "https://galvor.ai/assets/galvor-mark-purple.svg"
+  },
+  {
     "id": "global-payex",
     "aliases": [
       "global-payex-technologies-pvt-ltd"
@@ -983,6 +992,15 @@
     "background": "#0b184c"
   },
   {
+    "id": "mathco",
+    "aliases": [
+      "mathco"
+    ],
+    "file": "/company-logos/mathco.png",
+    "website": "https://mathco.com",
+    "source": "https://mathco.com/wp-content/uploads/2023/10/favicon.png"
+  },
+  {
     "id": "matrix-medicals",
     "aliases": [
       "matrix-medicals"
@@ -1044,6 +1062,15 @@
     "file": "/company-logos/mr-diy.png",
     "website": "https://mrdiy.co.in",
     "source": "https://www.google.com/s2/favicons?domain_url=https%3A%2F%2Fmrdiy.co.in&sz=128"
+  },
+  {
+    "id": "mufg-pension-market-services",
+    "aliases": [
+      "mufg-pension-market-services"
+    ],
+    "file": "/company-logos/mufg-pension-market-services.svg",
+    "website": "https://mpms.mufg.com",
+    "source": "https://www.mpms.mufg.com/media/zqlndmth/mufg-pms-stacked-logo-plus-name.svg"
   },
   {
     "id": "mukand",
@@ -1117,7 +1144,7 @@
     ],
     "file": "/company-logos/nsdl.png",
     "website": "https://nsdl.com",
-    "source": "https://www.google.com/s2/favicons?domain_url=https://nsdl.com&sz=128"
+    "source": "https://nsdl.com/images/logo.svg"
   },
   {
     "id": "nstore",
@@ -1314,11 +1341,13 @@
   {
     "id": "saint-gobain",
     "aliases": [
-      "saint-gobain"
+      "saint-gobain",
+      "saint-gobain-india"
     ],
     "file": "/company-logos/saint-gobain.png",
     "website": "https://saint-gobain.com",
-    "source": "https://www.saint-gobain.co.in/sites/saint-gobain.co.in/files/2026-01/saint-gobain-logo.png"
+    "source": "https://www.saint-gobain.co.in/sites/saint-gobain.co.in/files/2026-01/saint-gobain-logo.png",
+    "background": "#142238"
   },
   {
     "id": "sbi-general",
@@ -1484,6 +1513,15 @@
     "source": "https://www.taabi.ai/assets/taabi-logo.png"
   },
   {
+    "id": "tata-capital",
+    "aliases": [
+      "tata-capital"
+    ],
+    "file": "/company-logos/tata-capital.png",
+    "website": "https://tatacapital.com",
+    "source": "https://www.tatacapital.com/content/dam/tata-capital-web/assets/img/tcl-blue-logo.png"
+  },
+  {
     "id": "tata-motors-insurance",
     "aliases": [
       "tata-motors-insurance-broking-and-advisory-services-limited"
@@ -1497,9 +1535,9 @@
     "aliases": [
       "tata-power"
     ],
-    "file": "/company-logos/tata-power.png",
+    "file": "/company-logos/tata-power.webp",
     "website": "https://tatapower.com",
-    "source": "https://www.google.com/s2/favicons?domain_url=https%3A%2F%2Ftatapower.com&sz=128"
+    "source": "https://www.tatapower.com/adobe/dynamicmedia/deliver/dm-aid--cf4f72a1-2bd6-4cd1-9f93-a29b7f4f0e79/TP-Blue.webp?quality=85&width=256&preferwebp=true"
   },
   {
     "id": "tcs",

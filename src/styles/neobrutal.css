@@ -156,8 +156,8 @@ body:has(:is(#app,.portal-shell,.login-page)) { background:var(--identity-paper)
 #app .stat:not(.headline) :is(.stat-label,.stat-extra) { color:var(--ink-soft); }
 #app :is(.stat-label,.stat-extra) { line-height:1.65; }
 #app .stat.headline :is(.stat-label,.stat-extra) { color:var(--surface); opacity:.8; }
-#app .statgrid .stat:nth-child(4) { background:var(--neo-yellow); color:var(--ink); }
-#app .statgrid .stat:nth-child(4) :is(.stat-label,.stat-extra) { color:var(--ink); }
+#app .statgrid:not(.overview-grid) .stat:nth-child(4) { background:var(--neo-yellow); color:var(--ink); }
+#app .statgrid:not(.overview-grid) .stat:nth-child(4) :is(.stat-label,.stat-extra) { color:var(--ink); }
 #app .company-salary-filters { margin-bottom:28px; }
 #app :is(.chip,.branch-chip,.role-chip) { border:2px solid var(--line); box-shadow:2px 2px 0 var(--neo-shadow); }
 #app .table-wrap { border:2px solid var(--line); border-radius:0; box-shadow:4px 4px 0 var(--neo-shadow); }
@@ -308,8 +308,8 @@ body:has(:is(#app,.portal-shell,.login-page)) { background:var(--identity-paper)
 }
 /* All highlighted content uses the active theme foreground. */
 [data-theme=dark] :is(#app,.portal-shell) :is(.portal-welcome,.procedure-intro,.hero) .eyebrow { color:var(--ink); }
-[data-theme=dark] #app .statgrid .stat:nth-child(4),
-[data-theme=dark] #app .statgrid .stat:nth-child(4) :is(.stat-value,.stat-label,.stat-extra) { color:var(--ink); }
+[data-theme=dark] #app .statgrid:not(.overview-grid) .stat:nth-child(4),
+[data-theme=dark] #app .statgrid:not(.overview-grid) .stat:nth-child(4) :is(.stat-value,.stat-label,.stat-extra) { color:var(--ink); }
 [data-theme=dark] :is(#app,.portal-shell) :is(.profile-avatar,.procedure-company-preview,.procedure-metrics p) { color:var(--ink); }
 [data-theme=dark] :is(#app,.portal-shell) .procedure-company-preview :is(p,span,a),
 [data-theme=dark] :is(#app,.portal-shell) .procedure-metrics p strong { color:var(--ink); }

@@ -98,6 +98,49 @@
 #app .company-table-controls .search-box::before { content:none; }
 #app .company-table-controls .search-box>.app-icon { position:absolute; left:14px; top:50%; transform:translateY(-50%); pointer-events:none; }
 #app .company-table-controls .result-count { align-self:end; min-height:46px; display:flex; align-items:center; white-space:nowrap; margin:0; }
+#app .overview-grid .placed-total { color:var(--accent); }
+@media(hover:hover) and (pointer:fine) {
+  #app .overview-grid > .stat:hover {
+    background:color-mix(in srgb,var(--accent) 6%,var(--surface));
+    box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 30%,transparent);
+  }
+  @media(prefers-reduced-motion:no-preference) {
+    #app .overview-grid > .stat { transition:background-color 180ms ease, box-shadow 180ms ease; }
+  }
+}
+@media(min-width:901px) {
+  #app .overview-no-registration > .stat:nth-child(-n+2) { grid-column:span 2; }
+}
+:is(#app,.portal-shell) main > .page-back { margin:8px 0; }
+.portal-main:has(.procedure-back-link, .settings-back) > .page-back { display:none; }
+#app .company-sort-tip {
+  position:relative; display:flex; align-items:center; gap:12px; width:fit-content;
+  margin:0 0 14px; padding:8px 8px 8px 14px; border:1px solid color-mix(in srgb,var(--accent) 36%,var(--line-faint));
+  border-radius:14px; background:color-mix(in srgb,var(--accent) 7%,var(--surface));
+  color:var(--ink-soft); font-size:13px; line-height:1.5; box-shadow:0 5px 16px #0001;
+}
+#app .company-sort-tip::after {
+  content:""; position:absolute; bottom:-6px; left:26px; width:10px; height:10px;
+  transform:rotate(45deg); background:inherit; border-right:inherit; border-bottom:inherit;
+}
+#app .company-sort-tip strong { display:block; color:var(--ink); }
+#app .sort-tip-icon {
+  display:grid; place-items:center; width:34px; height:34px; border-radius:10px;
+  background:var(--accent-soft); color:var(--accent); font-size:22px;
+}
+#app .company-sort-tip button, #app .company-sort-tip button:not(:disabled):hover {
+  width:36px; height:36px; padding:0; border:0; border-radius:50%; box-shadow:none;
+  transform:none; background:transparent; color:var(--ink-soft); font:22px/1 sans-serif;
+}
+#app .company-sort-tip button:not(:disabled):hover { background:var(--accent-soft); color:var(--accent); }
+@media(prefers-reduced-motion:no-preference) {
+  #app .company-sort-tip { transform-origin:30px bottom; animation:sort-tip-in 400ms cubic-bezier(.2,.8,.2,1); }
+  @keyframes sort-tip-in {
+    from { opacity:0; transform:translateY(6px) scale(.97); }
+    to { opacity:1; transform:none; }
+  }
+}
+@media(max-width:720px) { #app .company-sort-tip { display:none; } }
 #app .card-table thead th { vertical-align:middle; }
 #app .card-table thead .sort-button,
 #app .card-table thead .sort-button:not(:disabled):hover {

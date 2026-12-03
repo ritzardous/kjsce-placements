@@ -90,7 +90,11 @@ const brands = [
   ['toyo', 'toyo-eng.com', ['toyo-engineering']],
   ['oberoi', 'oberoirealty.com', ['oberoi-realty']],
   ['framatome', 'framatome.com', ['framatome-pvt-ltd', 'framatome']],
-  ['saint-gobain', 'saint-gobain.com', ['saint-gobain']],
+  ['saint-gobain', 'saint-gobain.com', ['saint-gobain', 'saint-gobain-india']],
+  ['galvor-ai', 'galvor.ai', ['galvor-ai']],
+  ['mathco', 'mathco.com', ['mathco']],
+  ['mufg-pension-market-services', 'mpms.mufg.com', ['mufg-pension-market-services']],
+  ['tata-capital', 'tatacapital.com', ['tata-capital']],
   ['zeus-learning', 'zeuslearning.com', ['zeus-learning']],
   ['marsh', 'marsh.com', ['marsh']],
   ['gracenote', 'gracenote.com', ['gracenote-nielsen']],
@@ -219,7 +223,12 @@ const directAssets = {
   transbnk: ['https://www.tbx.co.in/logo-new.webp', 'webp'],
   think360: ['https://think360.ai/wp-content/uploads/2023/06/Think-new-logo1.png', 'png'],
   smowcode: ['https://smowcode.com/images/logo/smowcode-text-logo-low-res-reg.png', 'png'],
-  nsdl: ['https://www.google.com/s2/favicons?domain_url=https://nsdl.com&sz=128', 'png'],
+  nsdl: ['https://nsdl.com/images/logo.svg', 'png'],
+  'galvor-ai': ['https://galvor.ai/assets/galvor-mark-purple.svg', 'svg'],
+  mathco: ['https://mathco.com/wp-content/uploads/2023/10/favicon.png', 'png'],
+  'mufg-pension-market-services': ['https://www.mpms.mufg.com/media/zqlndmth/mufg-pms-stacked-logo-plus-name.svg', 'svg'],
+  'tata-capital': ['https://www.tatacapital.com/content/dam/tata-capital-web/assets/img/tcl-blue-logo.png', 'png'],
+  'tata-power': ['https://www.tatapower.com/adobe/dynamicmedia/deliver/dm-aid--cf4f72a1-2bd6-4cd1-9f93-a29b7f4f0e79/TP-Blue.webp?quality=85&width=256&preferwebp=true', 'webp'],
   nilkamal: ['https://nilkamal.com/wp-content/themes/binary-theme/images/Nilkamal_logo_new.jpg', 'jpg'],
   greylabs: ['https://greylabs.ai/favicon-96x96.png', 'png'],
   impactguru: ['https://cdn.impactguru.com/themes/front/page/images/icons/impactguru.png', 'png'],
@@ -239,6 +248,7 @@ const directAssets = {
 
 // Give white wordmarks contrast; tile dimensions are uniform for every company.
 const presentation = {
+  'saint-gobain': { background: '#142238' },
   marsh: { background: '#0b184c' },
   fileago: { background: '#17243d' },
   reliance: { background: '#12243a' },
@@ -262,7 +272,9 @@ for (let start = 0; start < selected.length; start += 6) {
       // FileAgo publishes its official wordmark inline rather than as an image URL.
       const bytes = id === 'fileago'
         ? Buffer.from((await response.text()).match(/<a href="\/">(<svg\b[\s\S]*?<\/svg>)/)?.[1] ?? '')
-        : Buffer.from(await response.arrayBuffer());
+          : id === 'nsdl'
+          ? Buffer.from((await response.text()).match(/xlink:href="data:image\/png;base64,([A-Za-z0-9+/=\s]+)"/)?.[1] ?? '', 'base64')
+          : Buffer.from(await response.arrayBuffer());
       const extension = !directAssets[id] && bytes.subarray(0, 3).toString('hex') === 'ffd8ff' ? 'jpg' : expectedExtension;
       if (extension === 'png' && bytes.subarray(0, 8).toString('hex') !== '89504e470d0a1a0a') throw new Error('Not PNG');
       if (extension === 'jpg' && bytes.subarray(0, 3).toString('hex') !== 'ffd8ff') throw new Error('Not JPEG');

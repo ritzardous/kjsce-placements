@@ -14,6 +14,8 @@ Visible choices are 2025, 2026 and the ongoing 2027 season. Dashboards provide o
 
 Counts describe source coverage, not current college-wide outcomes. 2027's LIVE label means an ongoing source season, not automatic ingestion. Unknown/mixed CTC is excluded from numeric aggregates; unknown dates are excluded from timelines. See the [dictionary](data-dictionary.md).
 
+On desktop, the Companies table shows a sorting tip on the first visit in a browser. Each column heading sorts in both directions. Return links sit inside pages. The 2025 and 2027 overview grids omit registration and placement rate because the sources lack registration totals.
+
 ## Community and administration
 
 Contributors choose a recruiter, write in a live formatted document, select attribution and save private drafts. Submission needs a valid company, recruitment route, graduation batch year, role and at least 60 meaningful body characters beyond headings/comments. Feedback supports revision/resubmission. Readers filter approved experiences, vote, bookmark and report content. Bookmarks can indicate unavailable or updated posts.

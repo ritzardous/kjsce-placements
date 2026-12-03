@@ -21,11 +21,27 @@ export function AreaNav({ active }: { active: string }) {
 }
 function Brand() { return <a className="brand" href="#home" aria-label="Placement Stats KJSCE home"><span className="brand-mark workspace-brand-mark" aria-hidden="true"><span>p</span><span className="brand-star">✳</span></span><span className="brand-name">Placement<br/>Stats.</span></a>; }
 export function AppHeader({active}:{active:string}) {
- return <><header className="app-header"><div className="app-header-inner"><Brand/>{location.hash.split('?')[0]!=='#home'&&<><button type="button" className="batch-back home-control" onClick={()=>window.history.back()} aria-label="Go back to the previous page" title="Go back to the previous page"><AppIcon name="back"/></button><a className="home-control" href="#home" aria-label="Go to the year selection" title="Go to the year selection"><AppIcon name="home"/></a></>}<AuthControls/></div></header><div className="workspace-area-navigation"><AreaNav active={active}/></div></>;
+  const onHome = location.hash.split('?')[0] === '#home';
+  return <>
+    <header className="app-header"><div className="app-header-inner">
+      <Brand/>
+      {!onHome && <a className="home-control" href="#home" aria-label="Go to the year selection" title="Go to the year selection"><AppIcon name="home"/></a>}
+      <AuthControls/>
+    </div></header>
+    <div className="workspace-area-navigation"><AreaNav active={active}/></div>
+  </>;
+}
+export function PageBack() {
+  return <a className="back-link page-back" href="#home" onClick={event => {
+    if (window.history.length > 1 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+      event.preventDefault();
+      window.history.back();
+    }
+  }}>← Back</a>;
 }
 export function PortalFooter() { return <ProductFooter/>; }
 export function PortalShell({ active, children, writing = false }: { active: string; children: ReactNode; writing?:boolean }) {
-  return <div className={`portal-shell${writing?' writing-workspace':''}`} data-app-page={active}><a className="skip-link" href="#portal-main" onClick={event => { event.preventDefault(); document.getElementById('portal-main')?.focus(); }}>Skip to content</a><AppHeader active={active}/><main className="portal-main" id="portal-main" tabIndex={-1}>{children}</main><PortalFooter />{!writing&&<MobileAppNav active={active}/>}<AppUtilities/></div>;
+  return <div className={`portal-shell${writing?' writing-workspace':''}`} data-app-page={active}><a className="skip-link" href="#portal-main" onClick={event => { event.preventDefault(); document.getElementById('portal-main')?.focus(); }}>Skip to content</a><AppHeader active={active}/><main className="portal-main" id="portal-main" tabIndex={-1}>{active !== 'home' && active !== 'admin' && !writing && <PageBack/>}{children}</main><PortalFooter />{!writing&&<MobileAppNav active={active}/>}<AppUtilities/></div>;
 }
 export function Landing({ deepLink = false }: { deepLink?: boolean }) { return <LandingPage deepLink={deepLink}/>; }
 export function YearChoices() {

@@ -24,6 +24,25 @@ test.beforeEach(async ({ page }) => {
   await signInGoogle(page);
 });
 
+test('desktop Companies explains header sorting once and puts Back at the left', async ({ page }) => {
+  test.skip(test.info().project.name !== 'desktop', 'Desktop table and workspace header');
+  await page.goto('/#overview');
+  await chooseSection(page, 'Companies');
+  const tip = page.getByText('Sort by any column', { exact: false });
+  await expect(tip).toBeVisible();
+  const type = page.getByRole('columnheader', { name: 'Type' });
+  await type.getByRole('button').click();
+  await expect(type).toHaveAttribute('aria-sort', 'ascending');
+  await expect(tip).toHaveCount(0);
+  await type.getByRole('button').click();
+  await expect(type).toHaveAttribute('aria-sort', 'descending');
+  await expect(page.locator('.app-header .batch-back')).toHaveCount(0);
+  await page.locator('main > .page-back').click();
+  await expect(page).toHaveURL(/#overview$/);
+  await chooseSection(page, 'Companies');
+  await expect(tip).toHaveCount(0);
+});
+
 test('ongoing 2027 season stays explicit across routes, reload, refresh and year changes', async ({ page }) => {
   await page.goto('/#home');
   const yearCard=page.getByRole('link').filter({has:page.getByRole('heading',{name:'Class of 2027',exact:true})});
@@ -43,7 +62,7 @@ test('ongoing 2027 season stays explicit across routes, reload, refresh and year
   await expect(page.locator('.live-notice')).toContainText('03 Dec 2026');
   await expect(page.locator('.season-linkedin-note')).toHaveText('LinkedIn profiles for this batch are coming soon.');
   await expect(page.locator('.stat').filter({ hasText: 'Candidate selections recorded' }).locator('.stat-value')).toHaveText('173');
-  await expect(page.locator('.stat').filter({ hasText: 'Placement rate' }).locator('.stat-value')).toHaveText('Not available');
+  await expect(page.locator('.stat').filter({ hasText: /Placement rate|UG students registered/ })).toHaveCount(0);
   await chooseSection(page,'Companies');
   await expect(page).toHaveURL(/#2027\/companies/);
   await page.getByRole('link', { name: 'Barclays', exact: true }).click();
@@ -68,7 +87,7 @@ test('year switching keeps 2025 links, refresh, missing data and campus filters 
   await expect(page.getByRole('heading', { name: /KJSCE '25/ })).toBeVisible();
   await expect(page.locator('.stat').filter({ hasText: 'Unique UG students placed' }).locator('.stat-value')).toHaveText('323');
   await expect(page.locator('.stat').filter({ hasText: 'Candidate selections recorded' }).locator('.stat-value')).toHaveText('360');
-  await expect(page.locator('.stat').filter({ hasText: 'Placement rate' }).locator('.stat-value')).toHaveText('Not available');
+  await expect(page.locator('.stat').filter({ hasText: /Placement rate|UG students registered/ })).toHaveCount(0);
   await chooseSection(page,'Candidates & Roles');
   await expect(page).toHaveURL(/#2025\/explore/);
   await page.getByRole('combobox', { name: 'Campus status' }).selectOption('Off campus');
