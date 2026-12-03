@@ -9,7 +9,7 @@ import AuthControls from './AuthControls';
 import { useAuth } from '../lib/auth';
 import { loadDashboard } from '../dashboard/repository';
 import { academicYear, date, routeHref } from '../dashboard/components';
-import { visibleYears } from './routing';
+import { parseRoute, visibleYears } from './routing';
 import {useStatisticsHref} from './statistics-navigation';
 
 import { MobileAppNav } from './MobileAppNav';
@@ -32,17 +32,13 @@ export function AppHeader({active}:{active:string}) {
     <div className="workspace-area-navigation"><AreaNav active={active}/></div>
   </>;
 }
-export function PageBack() {
-  return <a className="back-link page-back" href="#home" onClick={event => {
-    if (window.history.length > 1 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
-      event.preventDefault();
-      window.history.back();
-    }
-  }}>← Back</a>;
+export function PageBack({ href, label }: { href: string; label: string }) {
+  return <a className="back-link page-back" href={href}><AppIcon name="back"/>{label}</a>;
 }
 export function PortalFooter() { return <ProductFooter/>; }
 export function PortalShell({ active, children, writing = false }: { active: string; children: ReactNode; writing?:boolean }) {
-  return <div className={`portal-shell${writing?' writing-workspace':''}`} data-app-page={active}><a className="skip-link" href="#portal-main" onClick={event => { event.preventDefault(); document.getElementById('portal-main')?.focus(); }}>Skip to content</a><AppHeader active={active}/><main className="portal-main" id="portal-main" tabIndex={-1}>{active !== 'home' && active !== 'admin' && !writing && <PageBack/>}{children}</main><PortalFooter />{!writing&&<MobileAppNav active={active}/>}<AppUtilities/></div>;
+  const inProcedures = active === 'procedures' && Boolean(parseRoute().parameter);
+  return <div className={`portal-shell${writing?' writing-workspace':''}`} data-app-page={active}><a className="skip-link" href="#portal-main" onClick={event => { event.preventDefault(); document.getElementById('portal-main')?.focus(); }}>Skip to content</a><AppHeader active={active}/><main className="portal-main" id="portal-main" tabIndex={-1}>{active !== 'home' && active !== 'admin' && !writing && <PageBack href={inProcedures ? '#procedures' : '#home'} label={inProcedures ? 'Company Procedures' : 'Home'}/>}{children}</main><PortalFooter />{!writing&&<MobileAppNav active={active}/>}<AppUtilities/></div>;
 }
 export function Landing({ deepLink = false }: { deepLink?: boolean }) { return <LandingPage deepLink={deepLink}/>; }
 function LiveBatchStatus() {

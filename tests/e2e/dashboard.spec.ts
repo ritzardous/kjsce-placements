@@ -37,7 +37,9 @@ test('desktop Companies explains header sorting once and puts Back at the left',
   await type.getByRole('button').click();
   await expect(type).toHaveAttribute('aria-sort', 'descending');
   await expect(page.locator('.app-header .batch-back')).toHaveCount(0);
-  await page.locator('main > .page-back').click();
+  await page.reload();
+  await page.getByRole('link', { name: 'Class of 2026 overview', exact: true }).click();
+  await expect(page.locator('main > .page-back')).toHaveAttribute('href', '#home');
   await expect(page).toHaveURL(/#overview$/);
   await chooseSection(page, 'Companies');
   await expect(tip).toHaveCount(0);

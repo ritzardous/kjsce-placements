@@ -14,7 +14,7 @@ Visible choices are 2025, 2026 and the ongoing 2027 season. Dashboards provide o
 
 Counts describe source coverage, not current college-wide outcomes. 2027's LIVE label means an ongoing source season, not automatic ingestion. Unknown/mixed CTC is excluded from numeric aggregates; unknown dates are excluded from timelines. See the [dictionary](data-dictionary.md).
 
-On desktop, the Companies table shows a sorting tip on the first visit in a browser. Each column heading sorts in both directions. At tablet and split-screen widths, the headings wrap above rows with full-width company names and labeled details. Return links sit inside pages. The 2025 and 2027 overview grids omit registration and placement rate because the sources lack registration totals.
+On desktop, the Companies table shows a sorting tip on the first visit in a browser. Each column heading sorts in both directions. At tablet and split-screen widths, the headings wrap above rows with full-width company names and labeled details. In-page return links name their destination. Company details lead to the company list, statistics sections lead to their batch overview, and All batches opens Home. The mobile statistics menu also links directly to All batches. The 2025 and 2027 overview grids omit registration and placement rate because the sources lack registration totals.
 
 ## Community and administration
 

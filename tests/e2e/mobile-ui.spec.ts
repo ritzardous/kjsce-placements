@@ -81,7 +81,7 @@ for(const width of [320,390,430]) {
     await quick.getByRole('button',{name:'Statistics',exact:true}).click();
     const menu=page.getByRole('dialog');
     await expect(menu.getByRole('navigation',{name:'Statistics sections'}).getByRole('link')).toHaveCount(4);
-    const back=menu.getByRole('link',{name:/Back to previous page/});
+    const back=menu.getByRole('link',{name:/All batches/});
     const sheetBounds=await menu.boundingBox(),backBounds=await back.boundingBox();
     expect(backBounds!.height).toBeGreaterThanOrEqual(44);
     expect(backBounds!.x).toBeGreaterThanOrEqual(sheetBounds!.x);
