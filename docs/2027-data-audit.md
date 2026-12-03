@@ -4,7 +4,7 @@
 
 ## 3 December 2026 source update
 
-The Companies table, its salary filter and sorting, and the company detail header use the highest documented band for KPMG (6.00 LPA) and Deloitte India (7.60 LPA). Individual packages and batch averages retain the mixed-CTC policy.
+The Companies table, its salary filter and sorting, and the company detail header use the highest documented band for TCS (9.00 LPA), KPMG (6.00 LPA) and Deloitte India (7.60 LPA). Individual packages and batch averages retain the mixed-CTC policy.
 
 The maintainer confirmed that IBM India announcement Y27-0017 was off campus. This classification applies only to its single 2027 selection.
 

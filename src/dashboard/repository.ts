@@ -1,3 +1,4 @@
+import { companyHighestCtc } from '../../shared/company-highest-ctc';
 import { doc, getDocFromServer, onSnapshot } from 'firebase/firestore';
 import { getFirebase } from '../lib/firebase';
 import { chunkId, manifestSchema, parseDashboard, versionSchema } from '../../shared/publication';
@@ -39,6 +40,10 @@ async function fetchDashboard(year: number): Promise<DashboardResponse> {
   if (hash !== version.payloadHash) throw new Error('Published data integrity check failed. Please ask the owner to run db:verify.');
   const dashboard = parseDashboard(JSON.parse(json));
   if (dashboard.statistics.batch.year !== year) throw new Error('Dashboard data belongs to a different batch.');
+  // Derive company display values only after verifying the immutable publication.
+  for (const company of dashboard.statistics.companies) {
+    company.highestCtc = companyHighestCtc(company);
+  }
   dashboards.set(cacheKey, { version: manifest.activeVersion, data: dashboard });
   while (dashboards.size > 6) dashboards.delete(dashboards.keys().next().value!);
   return dashboard;

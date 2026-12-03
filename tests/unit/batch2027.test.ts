@@ -1,4 +1,4 @@
-import { companyHighestCtc } from '../../shared/company-highest-ctc.js';
+import { announcementMaximum, companyHighestCtc } from '../../shared/company-highest-ctc.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -107,4 +107,23 @@ test('company detail and list use the highest documented KPMG and Deloitte bands
     assert.equal(companyHighestCtc(company), expected);
     assert.equal(company.announcements[0].compensation.ctc_value_lpa, null);
   }
+});
+
+test('all reviewed multi-band announcements contribute to company maxima', async () => {
+  const expected = new Map([['PL014', 6], ['Y27-0013', 9], ['Y27-0018', 6], ['Y27-0019', 7.6]]);
+  for (const year of [2025, 2026, 2027]) {
+    const { dashboard } = await preparePublication(year);
+    for (const company of dashboard.statistics.companies) {
+      for (const record of company.announcements) {
+        if ((record.compensation.ctc_text?.match(/LPA/gi)?.length ?? 0) < 2) continue;
+        assert.equal(companyHighestCtc(company), expected.get(record.placement_id));
+        expected.delete(record.placement_id);
+        if (record.placement_id === 'Y27-0013') {
+          assert.equal(announcementMaximum(record, 'Digital'), 7.09);
+          assert.equal(announcementMaximum(record, 'Prime'), 9);
+        }
+      }
+    }
+  }
+  assert.equal(expected.size, 0);
 });
