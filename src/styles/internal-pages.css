@@ -243,3 +243,13 @@
   font:400 11px/1.4 var(--font-body, sans-serif); color:var(--ink-soft);
   white-space:nowrap; text-transform:none; letter-spacing:normal;
 }
+
+.company-cell {
+  display:flex; align-items:center; flex-wrap:wrap; gap:6px 12px; min-width:0;
+}
+.company-cell > a { max-width:100%; min-width:0; }
+.company-cell-campus {
+  display:inline-block; padding:3px 8px; border-radius:999px;
+  background:var(--accent-soft); color:var(--accent);
+  font-size:12px; font-weight:500; line-height:1.4; white-space:nowrap;
+}

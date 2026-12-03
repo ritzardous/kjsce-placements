@@ -161,7 +161,13 @@ export function Companies({ statistics: s, filters, setFilters }: { statistics: 
   }, [currentPage, rows, setPage]);
 
   const columns: Column<Company>[] = [
-    { label: 'Company', sort: 'name', render: c => <a href={companyHref(c.key)}><CompanyIdentity companyKey={c.key} name={c.name} />{s.batch.year === 2027 && campusLabel(c.announcements) && <Tag>{campusLabel(c.announcements)}</Tag>}</a> },
+    { label: 'Company', sort: 'name', render: c => {
+      const campus = s.batch.year === 2027 ? campusLabel(c.announcements) : '';
+      return <div className="company-cell">
+        <a href={companyHref(c.key)}><CompanyIdentity companyKey={c.key} name={c.name} /></a>
+        {campus && <span className="company-cell-campus">{campus}</span>}
+      </div>;
+    } },
     { label: 'Type', sort: 'type', render: c => <Tag>{c.type}</Tag> },
     { label: 'Highest CTC', sort: 'ctc', numeric: true, render: c => money(companyHighestCtc(c)) },
     { label: s.batch.year === 2025 ? 'Selections' : 'Students Hired', sort: 'hired', numeric: true, render: c => c.totalHired },
