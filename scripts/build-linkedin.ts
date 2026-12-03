@@ -2,7 +2,7 @@ import { mkdirSync,readFileSync,writeFileSync } from 'node:fs';
 import { buildLinkedInProfiles } from '../shared/linkedin';
 import { datasetSchema } from '../shared/dataset';
 mkdirSync('artifacts',{recursive:true});
-for(const year of [2025,2026] as const){
+for(const year of [2025,2026,2027] as const){
  const dataset=datasetSchema.parse(JSON.parse(readFileSync(`data/placements-${year}.json`,'utf8')));
  const people=dataset.placements.flatMap(p=>p.candidates.map(c=>({name:c.name,roll:c.roll_number,companyKey:p.company.normalized_name,company:p.company.name})));
  const result=buildLinkedInProfiles(readFileSync(`data/sources-linkedin/${year}linkedin.md`,'utf8'),people);

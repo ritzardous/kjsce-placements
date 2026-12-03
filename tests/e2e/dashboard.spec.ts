@@ -60,7 +60,7 @@ test('ongoing 2027 season stays explicit across routes, reload, refresh and year
   await expect(page.getByRole('heading', { name: /KJSCE '27/ })).toBeVisible();
   await expect(page.locator('.live-notice')).toContainText('Placements ongoing');
   await expect(page.locator('.live-notice')).toContainText('03 Dec 2026');
-  await expect(page.locator('.season-linkedin-note')).toHaveText('LinkedIn profiles for this batch are coming soon.');
+  await expect(page.locator('.season-linkedin-note')).toHaveText('Available LinkedIn profiles are listed on company pages.');
   await expect(page.locator('.stat').filter({ hasText: 'Candidate selections recorded' }).locator('.stat-value')).toHaveText('173');
   await expect(page.locator('.stat').filter({ hasText: /Placement rate|UG students registered/ })).toHaveCount(0);
   await chooseSection(page,'Companies');

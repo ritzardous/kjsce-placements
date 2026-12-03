@@ -235,3 +235,11 @@
 @media(min-width:1051px) and (max-width:1250px) {
   #app .company-table-controls ~ .table-wrap .card-table :is(th,td) { padding-inline:8px; }
 }
+
+.year-card-top .year-live-status {
+  display:inline-flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:2px 9px;
+}
+.year-card-top .year-live-status time {
+  font:400 11px/1.4 var(--font-body, sans-serif); color:var(--ink-soft);
+  white-space:nowrap; text-transform:none; letter-spacing:normal;
+}

@@ -4,10 +4,11 @@ import { ProductFooter } from '../ui/ProductFooter';
 import LandingPage from '../landing/LandingPage';
 import {AppUtilities} from '../ui/AppUtilities';
 import { ProfileAvatar } from '../ui/ProfileAvatar';
-import { type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import AuthControls from './AuthControls';
 import { useAuth } from '../lib/auth';
-import { academicYear, routeHref } from '../dashboard/components';
+import { loadDashboard } from '../dashboard/repository';
+import { academicYear, date, routeHref } from '../dashboard/components';
 import { visibleYears } from './routing';
 import {useStatisticsHref} from './statistics-navigation';
 
@@ -44,8 +45,24 @@ export function PortalShell({ active, children, writing = false }: { active: str
   return <div className={`portal-shell${writing?' writing-workspace':''}`} data-app-page={active}><a className="skip-link" href="#portal-main" onClick={event => { event.preventDefault(); document.getElementById('portal-main')?.focus(); }}>Skip to content</a><AppHeader active={active}/><main className="portal-main" id="portal-main" tabIndex={-1}>{active !== 'home' && active !== 'admin' && !writing && <PageBack/>}{children}</main><PortalFooter />{!writing&&<MobileAppNav active={active}/>}<AppUtilities/></div>;
 }
 export function Landing({ deepLink = false }: { deepLink?: boolean }) { return <LandingPage deepLink={deepLink}/>; }
+function LiveBatchStatus() {
+  const [updated, setUpdated] = useState('');
+  useEffect(() => {
+    let active = true;
+    void loadDashboard(2027).then(({ metadata }) => {
+      if (active && typeof metadata.source_updated_at === 'string') {
+        setUpdated(metadata.source_updated_at.slice(0, 10));
+      }
+    }).catch(() => { /* Batch selection stays available if the publication cannot load. */ });
+    return () => { active = false; };
+  }, []);
+  return <span className="year-live-status">
+    <SeasonStatus/>
+    {updated && <time dateTime={updated}>Synced {date(updated, true)}</time>}
+  </span>;
+}
 export function YearChoices() {
-  return <section aria-labelledby="years-title"><div className="portal-section-heading"><h2 id="years-title">Choose a batch</h2></div><div className="year-grid">{visibleYears.map(year => <a className={`year-card home-card ${year === 2027 ? 'year-card-live' : ''}`} key={year} href={routeHref('overview',year)}><div className="year-card-top"><span>{academicYear(year)}</span>{year === 2027 ? <SeasonStatus/> : <span className="year-status">HISTORICAL</span>}</div><h3>Class of {year}</h3><span className="year-card-link">View statistics <span aria-hidden="true">↗</span></span></a>)}</div></section>;
+  return <section aria-labelledby="years-title"><div className="portal-section-heading"><h2 id="years-title">Choose a batch</h2></div><div className="year-grid">{visibleYears.map(year => <a className={`year-card home-card ${year === 2027 ? 'year-card-live' : ''}`} key={year} href={routeHref('overview',year)}><div className="year-card-top"><span>{academicYear(year)}</span>{year === 2027 ? <LiveBatchStatus/> : <span className="year-status">HISTORICAL</span>}</div><h3>Class of {year}</h3><span className="year-card-link">View statistics <span aria-hidden="true">↗</span></span></a>)}</div></section>;
 }
 export function Home({ statisticsOnly = false }: { statisticsOnly?: boolean }) {
   const { user } = useAuth();
