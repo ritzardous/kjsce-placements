@@ -30,6 +30,8 @@ The desktop bell opens a preview of up to five notifications; on phones it opens
 
 ## Routes
 
+The experience editor supplements directory batch years with reviewed years for the same company key. It shows placement details for the chosen graduation year when available, otherwise for the latest recorded batch.
+
 Company Procedures includes an admin-curated ongoing/upcoming company section for the Class of 2027, also previewed on Home. Administrators manage it under **Hiring**. The separate public support page offers an optional UPI contribution and sponsorship contact. See [Hiring focus and support](hiring-and-support.md) for metadata, authority and payment boundaries.
 
 Routes use URL hashes. Bare statistics routes default to 2026.

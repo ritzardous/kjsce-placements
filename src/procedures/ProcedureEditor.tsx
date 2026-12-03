@@ -1,3 +1,4 @@
+import { writerCompany } from './bundled-company-directory';
 import { experienceOrigin, updateExperienceTarget } from '../app/navigation-context';
 import { trackProductEvent } from '../lib/analytics';
 import { canonicalCompanyKey } from '../../shared/company-identity';
@@ -142,7 +143,8 @@ export function ProcedureEditor({ draftId, freshKey }: { draftId?: string; fresh
     } catch (cause) { discarding.current = false; setError('Could not cancel safely. ' + procedureError(cause)); setLeaving(false); }
   }
   const locked = status === 'pending' || busy || leaving;
-  const selectedCompany = companies.find(company => company.key === draft.companyKey);
+  const directoryCompany = companies.find(company => company.key === draft.companyKey);
+  const selectedCompany = directoryCompany && writerCompany(directoryCompany);
   const placement = useCompanyPlacement(selectedCompany, draft.graduationYear);
   const roles = placement.company?.roles.length ? placement.company.roles.filter(Boolean) : readCompanyProfile(selectedCompany?.profile)?.roles || [];
   const [customRole, setCustomRole] = useState(false);

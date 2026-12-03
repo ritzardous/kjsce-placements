@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": 1794911718402,
+  "updatedAt": 1796300295541,
   "companies": [
     {
       "key": "360-one",
@@ -382,6 +382,13 @@
       ]
     },
     {
+      "key": "galvor-ai",
+      "name": "Galvor AI",
+      "years": [
+        2027
+      ]
+    },
+    {
       "key": "global-payex-technologies-pvt-ltd",
       "name": "Global Payex Technologies Pvt. Ltd.",
       "years": [
@@ -505,13 +512,6 @@
       "name": "Hyperverge",
       "years": [
         2025
-      ]
-    },
-    {
-      "key": "ibm-india",
-      "name": "IBM India",
-      "years": [
-        2027
       ]
     },
     {
@@ -779,6 +779,13 @@
       ]
     },
     {
+      "key": "mathco",
+      "name": "Mathco",
+      "years": [
+        2027
+      ]
+    },
+    {
       "key": "matrix-medicals",
       "name": "Matrix Medicals",
       "years": [
@@ -834,6 +841,13 @@
       "name": "Mr DIY",
       "years": [
         2026
+      ]
+    },
+    {
+      "key": "mufg-pension-market-services",
+      "name": "MUFG Pension & Market Services",
+      "years": [
+        2027
       ]
     },
     {
@@ -970,7 +984,8 @@
       "name": "Pravaayu",
       "years": [
         2025,
-        2026
+        2026,
+        2027
       ]
     },
     {
@@ -1054,6 +1069,13 @@
     {
       "key": "saint-gobain",
       "name": "Saint Gobain",
+      "years": [
+        2027
+      ]
+    },
+    {
+      "key": "saint-gobain-india",
+      "name": "Saint Gobain India",
       "years": [
         2027
       ]
@@ -1150,6 +1172,13 @@
       "name": "Taabi Mobility",
       "years": [
         2025
+      ]
+    },
+    {
+      "key": "tata-capital",
+      "name": "TATA Capital",
+      "years": [
+        2027
       ]
     },
     {

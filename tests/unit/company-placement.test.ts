@@ -1,3 +1,4 @@
+import { writerCompany } from '../../src/procedures/bundled-company-directory';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { companyPlacement } from '../../src/procedures/company-placement';
@@ -13,4 +14,14 @@ test('writer context combines reviewed aliases and retains all recorded roles wi
   assert.equal(result.totalHired,source.totalHired);assert.equal(result.highestCtc,source.highestCtc);
   assert.equal(JSON.stringify(input),before);
   assert.equal(companyPlacement(input,'colgate'),undefined);
+});
+
+test('writer finds Mathco placement details despite missing directory years', async () => {
+  const entry = writerCompany({ key: 'mathco', name: 'mathco', years: [] });
+  assert.equal(entry.name, 'Mathco');
+  assert.deepEqual(entry.years, [2027]);
+  const { dashboard } = await preparePublication(entry.years[0]);
+  const placement = companyPlacement(dashboard.statistics.companies, entry.key);
+  assert.equal(placement?.highestCtc, 8);
+  assert.deepEqual(placement?.roles, ['AI-Analyst']);
 });
