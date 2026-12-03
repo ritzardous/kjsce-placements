@@ -1,3 +1,4 @@
+import { companyHighestCtc } from '../../shared/company-highest-ctc';
 import { InviteWriter } from '../procedures/InviteWriter';
 import { trackFilter, trackProductEvent } from '../lib/analytics';
 import { companyAnalytics } from '../lib/analytics-events';
@@ -104,7 +105,7 @@ export function Companies({ statistics: s, filters, setFilters }: { statistics: 
   const searchTrimmed = filters.search.trim();
   const scored = s.companies.map(c => {
     if (filters.type !== 'ALL' && c.type !== filters.type) return null;
-    const value = c.highestCtc;
+    const value = companyHighestCtc(c);
     if (filters.ctc !== 'ALL') {
       if (value === null) return null;
       if (filters.ctc === '<5L' && value >= 5 || filters.ctc === '5–10L' && (value < 5 || value >= 10) || filters.ctc === '10–15L' && (value < 10 || value >= 15) || filters.ctc === '15L+' && value < 15) return null;
@@ -116,7 +117,7 @@ export function Companies({ statistics: s, filters, setFilters }: { statistics: 
 
   const sortValue = (c: Company) => {
     const values: Record<string, string | number> = {
-      name: c.name, type: c.type, ctc: c.highestCtc ?? -1, hired: c.totalHired,
+      name: c.name, type: c.type, ctc: companyHighestCtc(c) ?? -1, hired: c.totalHired,
       roles: c.roles.join(', '), date: c.lastDate ?? '', announcements: c.announcements.length,
     };
     return values[filters.sort.key] ?? c.name;
@@ -162,7 +163,7 @@ export function Companies({ statistics: s, filters, setFilters }: { statistics: 
   const columns: Column<Company>[] = [
     { label: 'Company', sort: 'name', render: c => <a href={companyHref(c.key)}><CompanyIdentity companyKey={c.key} name={c.name} />{s.batch.year === 2027 && campusLabel(c.announcements) && <Tag>{campusLabel(c.announcements)}</Tag>}</a> },
     { label: 'Type', sort: 'type', render: c => <Tag>{c.type}</Tag> },
-    { label: 'Highest CTC', sort: 'ctc', numeric: true, render: c => money(c.highestCtc) },
+    { label: 'Highest CTC', sort: 'ctc', numeric: true, render: c => money(companyHighestCtc(c)) },
     { label: s.batch.year === 2025 ? 'Selections' : 'Students Hired', sort: 'hired', numeric: true, render: c => c.totalHired },
     { label: 'Roles', sort: 'roles', render: c => <>{c.roles.slice(0, 2).join(', ') || 'Not provided'}{c.roles.length > 2 && <span className="cell-sub"> +{c.roles.length - 2} more</span>}</> },
     { label: 'Latest Result', sort: 'date', render: c => date(c.lastDate) },
@@ -204,7 +205,7 @@ export function CompanyDetail({ company: c, year }: { company: Company | undefin
   const { hasExperiences, loading: experiencesLoading } = useCompanyExperienceCount(c?.key);
   if (!c) return <Empty title="Company not found"><a href={backHref}>← Back to Companies</a></Empty>;
   return <Section title="Company Details" note="Chronological · earliest first"><a className="back-link" href={backHref}>← All Companies</a>
-    <div className="detail-head"><div className="company-detail-identity"><div className="company-detail-copy"><div className="eyebrow">{c.type}</div><div className="company-title-row"><CompanyLogo companyKey={c.key} name={c.name} size="large" /><h1 className="detail-name">{c.name}</h1></div><div className="detail-tags">{campusLabel(c.announcements) && <Tag>{campusLabel(c.announcements)}</Tag>}{c.roles.map(r => <Tag key={r}>{r}</Tag>)}</div><div className="company-detail-actions">{hasExperiences ? <a className="action-button company-experience-link" href={`#procedures/company?company=${encodeURIComponent(canonicalCompanyKey(c.key))}`}><AppIcon name="book" /><span>View hiring experiences</span><AppIcon name="arrow" /></a> : (!experiencesLoading && <InviteWriter company={c} />)}</div></div></div><div className="detail-stats">{[[money(c.highestCtc), 'Highest CTC'], [c.totalHired, c.announcements.some(p => p.campus) ? 'Selections' : 'Students hired'], [date(c.lastDate, true), 'Latest result'], [c.branches.join(', '), 'Branches hired']].map(([value, label]) => <div className="detail-stat" key={label}><div className="v">{value}</div><div className="l">{label}</div></div>)}</div></div>
+    <div className="detail-head"><div className="company-detail-identity"><div className="company-detail-copy"><div className="eyebrow">{c.type}</div><div className="company-title-row"><CompanyLogo companyKey={c.key} name={c.name} size="large" /><h1 className="detail-name">{c.name}</h1></div><div className="detail-tags">{campusLabel(c.announcements) && <Tag>{campusLabel(c.announcements)}</Tag>}{c.roles.map(r => <Tag key={r}>{r}</Tag>)}</div><div className="company-detail-actions">{hasExperiences ? <a className="action-button company-experience-link" href={`#procedures/company?company=${encodeURIComponent(canonicalCompanyKey(c.key))}`}><AppIcon name="book" /><span>View hiring experiences</span><AppIcon name="arrow" /></a> : (!experiencesLoading && <InviteWriter company={c} />)}</div></div></div><div className="detail-stats">{[[money(companyHighestCtc(c)), 'Highest CTC'], [c.totalHired, c.announcements.some(p => p.campus) ? 'Selections' : 'Students hired'], [date(c.lastDate, true), 'Latest result'], [c.branches.join(', '), 'Branches hired']].map(([value, label]) => <div className="detail-stat" key={label}><div className="v">{value}</div><div className="l">{label}</div></div>)}</div></div>
     <div className="company-candidates-heading"><h2>Selected candidates</h2><p>Selections are grouped by placement announcement below.</p><aside className="company-contacts" aria-labelledby="company-contacts-title"><div><h3 id="company-contacts-title">Alumni contacts</h3><p>LinkedIn profiles appear beside available names.</p></div>{hasExperiences && <InviteWriter company={c} />}</aside></div>
     {c.announcements.map(p => <article className="announcement-block" key={p.placement_id}><div className="announcement-head"><div className="a-date">{date(p.result.declared_date, true)}</div><div className="a-role">{p.roles.join(' / ') || 'Role not provided'}{campusLabel([p]) && <Tag>{campusLabel([p])}</Tag>}</div><div className="a-ctc">{ctcLabel(p)}</div></div><Table rows={p.candidates} rowKey={(candidate, index) => `${candidate.roll_number}-${index}`} columns={[
       { label: 'Candidate', render: row => row.name }, { label: 'LinkedIn', render: row => <CandidateLinkedIn roll={row.roll_number} name={row.name} year={year} /> }, { label: 'Roll No.', render: row => <span className="mono">{row.roll_number}</span> }, { label: 'Branch', render: row => <Tag>{row.branch}</Tag> }, { label: 'Role', render: row => row.role || "Not provided" },

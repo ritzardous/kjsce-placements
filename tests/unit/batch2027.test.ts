@@ -1,3 +1,4 @@
+import { companyHighestCtc } from '../../shared/company-highest-ctc.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -98,4 +99,12 @@ test('December update preserves the six source announcements and branch counts',
   }
   assert.deepEqual(Object.fromEntries(counts), { COMP: 13, IT: 8, EXCP: 4, 'AI & DS': 3, CCE: 1, EXTC: 1, MECH: 1 });
   assert.equal(added.at(-1)?.source.email_sent_at, data.metadata.source_updated_at);
+});
+
+test('company detail and list use the highest documented KPMG and Deloitte bands', () => {
+  for (const [name, expected] of [['KPMG', 6], ['Deloitte India', 7.6]] as const) {
+    const company = s.companies.find(c => c.name === name)!;
+    assert.equal(companyHighestCtc(company), expected);
+    assert.equal(company.announcements[0].compensation.ctc_value_lpa, null);
+  }
 });
