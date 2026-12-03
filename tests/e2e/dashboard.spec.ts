@@ -40,9 +40,9 @@ test('ongoing 2027 season stays explicit across routes, reload, refresh and year
   await expect(page).toHaveURL(/#2027\/overview$/);
   await expect(page.getByRole('heading', { name: /KJSCE '27/ })).toBeVisible();
   await expect(page.locator('.live-notice')).toContainText('Placements ongoing');
-  await expect(page.locator('.live-notice')).toContainText('06 Nov 2026');
+  await expect(page.locator('.live-notice')).toContainText('03 Dec 2026');
   await expect(page.locator('.season-linkedin-note')).toHaveText('LinkedIn profiles for this batch are coming soon.');
-  await expect(page.locator('.stat').filter({ hasText: 'Candidate selections recorded' }).locator('.stat-value')).toHaveText('142');
+  await expect(page.locator('.stat').filter({ hasText: 'Candidate selections recorded' }).locator('.stat-value')).toHaveText('173');
   await expect(page.locator('.stat').filter({ hasText: 'Placement rate' }).locator('.stat-value')).toHaveText('Not available');
   await chooseSection(page,'Companies');
   await expect(page).toHaveURL(/#2027\/companies/);
@@ -94,10 +94,10 @@ test('year switching keeps 2025 links, refresh, missing data and campus filters 
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
-test('2027 November results remain available across all statistics sections', async ({page}) => {
+test('2027 results through the December update remain available across all statistics sections', async ({page}) => {
   for(const section of ['overview','companies','branches','candidates','timeline','insights','explore']) {
     await page.goto('/#2027/'+section);
-    await expect(page.locator('.live-notice')).toContainText('06 Nov 2026');
+    await expect(page.locator('.live-notice')).toContainText('03 Dec 2026');
     await expect(page).toHaveURL(new RegExp('#2027/'+section));
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   }
@@ -114,9 +114,9 @@ test('2027 November results remain available across all statistics sections', as
   await expect(page.getByRole('cell',{name:/^(?:Role\s+)?Tech Engineer$/})).toHaveCount(4);
   await expect(page.getByRole('cell',{name:/^(?:Role\s+)?Business Analyst$/})).toHaveCount(3);
   await page.goto('/#2027/candidates');
-  await expect(page.locator('.result-count')).toHaveText('142 / 142');
+  await expect(page.locator('.result-count')).toHaveText('173 / 173');
   await page.getByRole('button',{name:'Next',exact:true}).click();
-  await expect(page.getByText('Page 2 of 6')).toBeVisible();
+  await expect(page.getByText('Page 2 of 7')).toBeVisible();
 });
 test('overview renders legacy totals, chart series, and fits viewport', async ({ page }) => {
   await page.goto('/#overview');

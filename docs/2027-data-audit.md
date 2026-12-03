@@ -2,7 +2,22 @@
 
 > Current visibility: the maintainer re-enabled Class of 2027 on 15 November 2026. It appears in batch selection and all statistics routes. LIVE identifies the ongoing season, not automatic ingestion. Source changes require a separate immutable publication. See [features](features.md) and [operations](operations.md).
 
-## 16 November 2026 source recheck
+## 3 December 2026 source update
+
+The supplied KJSSE Placement News transcription adds six announcements and 31 selections. The latest result date is 26 November, and the latest included email is 3 December at 15:47 IST. The [source manifest](../data/sources-2027/source-manifest.json) preserves the earlier PDF provenance.
+
+| Company | Selections | Annual CTC (LPA) | Running counter |
+| --- | ---: | ---: | ---: |
+| Pravaayu Health Care | 5 | 6.00 | 147 |
+| Galvor AI | 1 | 5.00 | 148 |
+| MUFG Pension & Market Services | 13 | 6.00 | 161 |
+| Saint Gobain India | 1 | 7.13 | 162 |
+| Mathco | 3 | 8.00 | 165 |
+| TATA Capital | 8 | 12.15 | 173 |
+
+The reviewed dataset contains 36 announcements, 173 selections, 173 distinct students and 31 company identities. Saint Gobain India retains its source identity pending a reviewed alias decision. Of the 36 announcements, 33 report single-value CTC. The batch overview has an announcement-weighted average of 10.39 LPA, median of 8.50 LPA and maximum of 31.79 LPA. The six new announcements alone have a selection-weighted average of 7.78 LPA when calculated from the listed CTC and selection counts.
+
+## 16 November 2026 source recheck (historical)
 
 The replacement PDF was exported on 16 November at 08:38:32 IST. Its SHA-256 is recorded in [the source manifest](../data/sources-2027/source-manifest.json), alongside the preserved 15 November and October export metadata. It still contains 30 messages across 21 image-based pages, ending with Framatome's 4 November result in the 6 November email. A new export date does not extend the underlying result coverage.
 

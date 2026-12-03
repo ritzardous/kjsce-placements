@@ -5,13 +5,21 @@
     "degree_scope": "UG",
     "season_status": "ongoing",
     "source_manifest": {
-      "source_file": "27batch all placements till now.pdf",
-      "pages": 21,
-      "sha256": "4653e074dbc06c047a01fbc4fffdcd42983b1b95411c4e3a88173862cbb4ddd0",
-      "exported_at": "2026-11-16T08:38:32+05:30",
-      "latest_email_at": "2026-11-06T15:05:00+05:30",
-      "messages": 30,
+      "source_file": "Maintainer-supplied KJSSE Placement News 2026–27 transcription",
+      "pages": null,
+      "sha256": null,
+      "exported_at": null,
+      "latest_email_at": "2026-12-03T15:47:00+05:30",
+      "messages": 6,
       "previous_sources": [
+        {
+          "source_file": "27batch all placements till now.pdf",
+          "pages": 21,
+          "sha256": "4653e074dbc06c047a01fbc4fffdcd42983b1b95411c4e3a88173862cbb4ddd0",
+          "exported_at": "2026-11-16T08:38:32+05:30",
+          "latest_email_at": "2026-11-06T15:05:00+05:30",
+          "messages": 30
+        },
         {
           "source_file": "27batch all placements till now.pdf",
           "pages": 21,
@@ -30,11 +38,11 @@
         }
       ]
     },
-    "source_updated_at": "2026-11-06T15:05:00+05:30",
+    "source_updated_at": "2026-12-03T15:47:00+05:30",
     "extraction_notes": [
-      "Ongoing placement season: this is the supplied email snapshot, not an automatic real-time email feed. Latest included email: 2026-11-06T15:05:00+05:30; latest declared result: 2026-11-04.",
-      "The reviewed transcription contains 30 announcements and 142 candidate rows. The latest source is 27batch all placements till now.pdf (21 image-based pages); earlier records retain their original source file and page references.",
-      "Every sourced running TPO counter reconciles to the cumulative candidate selections; the final counter is 142. Distinct students are counted independently by roll number; no milestone poster is counted as a separate result.",
+      "Ongoing placement season: this is the supplied email snapshot, not an automatic real-time email feed. Latest included email: 2026-12-03T15:47:00+05:30; latest declared result: 2026-11-26.",
+      "The reviewed transcription contains 36 announcements and 173 candidate rows. The latest source is Maintainer-supplied KJSSE Placement News 2026–27 transcription; earlier records retain their original source file and page references.",
+      "Every sourced running TPO counter reconciles to the cumulative candidate selections; the final counter is 173. Distinct students are counted independently by roll number; no milestone poster is counted as a separate result.",
       "Registration total is absent, so placement rate and unplaced count remain unavailable. Branch labels, including AI & DS, CCE, EXCP and RAI, follow the printed tables rather than older-batch branch assumptions.",
       "TCS Prime/Digital, KPMG, and Deloitte announcements contain mixed CTC bands and have no single numerical announcement CTC. Their source package text and role groups are preserved; these 52 selections are excluded from numerical compensation statistics.",
       "Average and median overview CTC remain announcement-weighted, consistent with the 2026 email dashboard. Branch CTC is selection-weighted; both exclude mixed/unknown numerical CTC. These are not official college averages.",
@@ -2007,6 +2015,405 @@
         ],
         "raw_announcement_text": null,
         "email_sent_at": "2026-11-06T15:05:00+05:30"
+      },
+      "notes": null
+    },
+    {
+      "placement_id": "Y27-0031",
+      "company": {
+        "name": "Pravaayu Health Care",
+        "normalized_name": "pravaayu-healthcare",
+        "type": "Health Care"
+      },
+      "result": {
+        "declared_date": "2026-11-14",
+        "original_date_text": "14-Nov-2026"
+      },
+      "compensation": {
+        "ctc_text": "6.00 LPA",
+        "ctc_value_lpa": 6,
+        "currency": "INR",
+        "period": "year"
+      },
+      "roles": [
+        "Product & AI",
+        "Workflow Automations using AI",
+        "Operations",
+        "BD + AI"
+      ],
+      "hiring": {
+        "students_hired": 5,
+        "placement_count": 147
+      },
+      "candidates": [
+        {
+          "name": "Parth Kapil Sharma",
+          "roll_number": "16010423066",
+          "branch": "IT",
+          "role": "Product & AI"
+        },
+        {
+          "name": "Sahil Shridhar Kanchan",
+          "roll_number": "16010123039",
+          "branch": "COMP",
+          "role": "Product & AI"
+        },
+        {
+          "name": "Moksha Kamlesh Jain",
+          "roll_number": "16010124809",
+          "branch": "COMP",
+          "role": "Workflow Automations using AI"
+        },
+        {
+          "name": "Ashish Kumar",
+          "roll_number": "16010123084",
+          "branch": "COMP",
+          "role": "Operations"
+        },
+        {
+          "name": "Anam - Khan",
+          "roll_number": "16010123290",
+          "branch": "COMP",
+          "role": "BD + AI"
+        }
+      ],
+      "source": {
+        "source_file": "Maintainer-supplied KJSSE Placement News 2026–27 transcription",
+        "page": null,
+        "pages": [],
+        "raw_announcement_text": null,
+        "email_sent_at": "2026-11-16T16:56:00+05:30"
+      },
+      "notes": null
+    },
+    {
+      "placement_id": "Y27-0032",
+      "company": {
+        "name": "Galvor AI",
+        "normalized_name": "galvor-ai",
+        "type": "IT"
+      },
+      "result": {
+        "declared_date": "2026-11-17",
+        "original_date_text": "17-Nov-2026"
+      },
+      "compensation": {
+        "ctc_text": "5.00 LPA",
+        "ctc_value_lpa": 5,
+        "currency": "INR",
+        "period": "year"
+      },
+      "roles": [
+        "AI Engineering Intern"
+      ],
+      "hiring": {
+        "students_hired": 1,
+        "placement_count": 148
+      },
+      "candidates": [
+        {
+          "name": "Ayush Manoj Tiwari",
+          "roll_number": "16010423124",
+          "branch": "IT",
+          "role": "AI Engineering Intern"
+        }
+      ],
+      "source": {
+        "source_file": "Maintainer-supplied KJSSE Placement News 2026–27 transcription",
+        "page": null,
+        "pages": [],
+        "raw_announcement_text": null,
+        "email_sent_at": "2026-11-25T15:16:00+05:30"
+      },
+      "notes": null
+    },
+    {
+      "placement_id": "Y27-0033",
+      "company": {
+        "name": "MUFG Pension & Market Services",
+        "normalized_name": "mufg-pension-market-services",
+        "type": "BFSI"
+      },
+      "result": {
+        "declared_date": "2026-11-18",
+        "original_date_text": "18-Nov-2026"
+      },
+      "compensation": {
+        "ctc_text": "6.00 LPA",
+        "ctc_value_lpa": 6,
+        "currency": "INR",
+        "period": "year"
+      },
+      "roles": [
+        "Trainee - Technology"
+      ],
+      "hiring": {
+        "students_hired": 13,
+        "placement_count": 161
+      },
+      "candidates": [
+        {
+          "name": "Sahil Nitin Jawale",
+          "roll_number": "16010123287",
+          "branch": "COMP",
+          "role": "Trainee - Technology"
+        },
+        {
+          "name": "Shouryaa Amit Jain",
+          "roll_number": "16014123046",
+          "branch": "CCE",
+          "role": "Trainee - Technology"
+        },
+        {
+          "name": "Swarna Sandeep Makwana",
+          "roll_number": "16010423102",
+          "branch": "IT",
+          "role": "Trainee - Technology"
+        },
+        {
+          "name": "Ayaan Sajid Banatwalla",
+          "roll_number": "16014223025",
+          "branch": "AI & DS",
+          "role": "Trainee - Technology"
+        },
+        {
+          "name": "Saarth Mahesh Jagtap",
+          "roll_number": "16014224808",
+          "branch": "AI & DS",
+          "role": "Trainee - Technology"
+        },
+        {
+          "name": "Jaiee Amol Paradkar",
+          "roll_number": "16014023026",
+          "branch": "EXCP",
+          "role": "Trainee - Technology"
+        },
+        {
+          "name": "Siddhant Shivram Iyer",
+          "roll_number": "16010423095",
+          "branch": "IT",
+          "role": "Trainee - Technology"
+        },
+        {
+          "name": "Divisha Yadav",
+          "roll_number": "16014023022",
+          "branch": "EXCP",
+          "role": "Trainee - Technology"
+        },
+        {
+          "name": "Shlok Ramesh Gawade",
+          "roll_number": "16010123315",
+          "branch": "COMP",
+          "role": "Trainee - Technology"
+        },
+        {
+          "name": "Abhinav Dharmesh Ranade",
+          "roll_number": "16010323002",
+          "branch": "EXTC",
+          "role": "Trainee - Technology"
+        },
+        {
+          "name": "Samruddhi Vijay Shewale",
+          "roll_number": "16014023047",
+          "branch": "EXCP",
+          "role": "Trainee - Technology"
+        },
+        {
+          "name": "Ananya Prashant Patade",
+          "roll_number": "16010123042",
+          "branch": "COMP",
+          "role": "Trainee - Technology"
+        },
+        {
+          "name": "Shlok Sachin Baraskar",
+          "roll_number": "16014224802",
+          "branch": "AI & DS",
+          "role": "Trainee - Technology"
+        }
+      ],
+      "source": {
+        "source_file": "Maintainer-supplied KJSSE Placement News 2026–27 transcription",
+        "page": null,
+        "pages": [],
+        "raw_announcement_text": null,
+        "email_sent_at": "2026-11-26T13:56:00+05:30"
+      },
+      "notes": null
+    },
+    {
+      "placement_id": "Y27-0034",
+      "company": {
+        "name": "Saint Gobain India",
+        "normalized_name": "saint-gobain-india",
+        "type": "Core"
+      },
+      "result": {
+        "declared_date": "2026-11-25",
+        "original_date_text": "25-Nov-2026"
+      },
+      "compensation": {
+        "ctc_text": "7.13 LPA",
+        "ctc_value_lpa": 7.13,
+        "currency": "INR",
+        "period": "year"
+      },
+      "roles": [
+        "Graduate Engineer Trainee"
+      ],
+      "hiring": {
+        "students_hired": 1,
+        "placement_count": 162
+      },
+      "candidates": [
+        {
+          "name": "Rabiya Siraj Darvesh",
+          "roll_number": "16010523035",
+          "branch": "MECH",
+          "role": "Graduate Engineer Trainee"
+        }
+      ],
+      "source": {
+        "source_file": "Maintainer-supplied KJSSE Placement News 2026–27 transcription",
+        "page": null,
+        "pages": [],
+        "raw_announcement_text": null,
+        "email_sent_at": "2026-12-01T11:26:00+05:30"
+      },
+      "notes": null
+    },
+    {
+      "placement_id": "Y27-0035",
+      "company": {
+        "name": "Mathco",
+        "normalized_name": "mathco",
+        "type": "IT"
+      },
+      "result": {
+        "declared_date": "2026-11-26",
+        "original_date_text": "26-Nov-2026"
+      },
+      "compensation": {
+        "ctc_text": "8.00 LPA",
+        "ctc_value_lpa": 8,
+        "currency": "INR",
+        "period": "year"
+      },
+      "roles": [
+        "AI-Analyst"
+      ],
+      "hiring": {
+        "students_hired": 3,
+        "placement_count": 165
+      },
+      "candidates": [
+        {
+          "name": "Saksham Varshney",
+          "roll_number": "16010423080",
+          "branch": "IT",
+          "role": "AI-Analyst"
+        },
+        {
+          "name": "Yuvraj Pandey",
+          "roll_number": "16010123339",
+          "branch": "COMP",
+          "role": "AI-Analyst"
+        },
+        {
+          "name": "Nitisha Goyal",
+          "roll_number": "16014023034",
+          "branch": "EXCP",
+          "role": "AI-Analyst"
+        }
+      ],
+      "source": {
+        "source_file": "Maintainer-supplied KJSSE Placement News 2026–27 transcription",
+        "page": null,
+        "pages": [],
+        "raw_announcement_text": null,
+        "email_sent_at": "2026-12-02T16:04:00+05:30"
+      },
+      "notes": null
+    },
+    {
+      "placement_id": "Y27-0036",
+      "company": {
+        "name": "TATA Capital",
+        "normalized_name": "tata-capital",
+        "type": "BFSI"
+      },
+      "result": {
+        "declared_date": "2026-11-26",
+        "original_date_text": "26-Nov-2026"
+      },
+      "compensation": {
+        "ctc_text": "12.15 LPA",
+        "ctc_value_lpa": 12.15,
+        "currency": "INR",
+        "period": "year"
+      },
+      "roles": [
+        "Program Analyst / Program Manager - Business Transformation"
+      ],
+      "hiring": {
+        "students_hired": 8,
+        "placement_count": 173
+      },
+      "candidates": [
+        {
+          "name": "Anushka Shekhar",
+          "roll_number": "16010123054",
+          "branch": "COMP",
+          "role": "Program Analyst / Program Manager - Business Transformation"
+        },
+        {
+          "name": "Aryan Abhinandan Bage",
+          "roll_number": "16010123079",
+          "branch": "COMP",
+          "role": "Program Analyst / Program Manager - Business Transformation"
+        },
+        {
+          "name": "Atharv Santosh Patil",
+          "roll_number": "16010423020",
+          "branch": "IT",
+          "role": "Program Analyst / Program Manager - Business Transformation"
+        },
+        {
+          "name": "Dishita Dinesh Runwal",
+          "roll_number": "16010123114",
+          "branch": "COMP",
+          "role": "Program Analyst / Program Manager - Business Transformation"
+        },
+        {
+          "name": "Ishita Ninad Jog",
+          "roll_number": "16010123153",
+          "branch": "COMP",
+          "role": "Program Analyst / Program Manager - Business Transformation"
+        },
+        {
+          "name": "Neha Sachin Paranjape",
+          "roll_number": "16010423058",
+          "branch": "IT",
+          "role": "Program Analyst / Program Manager - Business Transformation"
+        },
+        {
+          "name": "Piyush Sahu",
+          "roll_number": "16010123235",
+          "branch": "COMP",
+          "role": "Program Analyst / Program Manager - Business Transformation"
+        },
+        {
+          "name": "Swapnil Ramgopal Chejara",
+          "roll_number": "16010423101",
+          "branch": "IT",
+          "role": "Program Analyst / Program Manager - Business Transformation"
+        }
+      ],
+      "source": {
+        "source_file": "Maintainer-supplied KJSSE Placement News 2026–27 transcription",
+        "page": null,
+        "pages": [],
+        "raw_announcement_text": null,
+        "email_sent_at": "2026-12-03T15:47:00+05:30"
       },
       "notes": null
     }

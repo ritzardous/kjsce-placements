@@ -10,7 +10,7 @@ Visible choices are 2025, 2026 and the ongoing 2027 season. Dashboards provide o
 | --- | --- |
 | 2025 | 360 official report selections, 323 distinct students; email-enriched dates/roles; no registration denominator; overall CTC selection-weighted |
 | 2026 | 100 announcements, 311 selections, 299 distinct students, 82 companies; B.Tech registration base 524; overall CTC announcement-weighted |
-| 2027 | 30 announcements, 142 selections/distinct roll numbers, 25 companies; ongoing, results through 4 November 2026; no denominator |
+| 2027 | 36 announcements, 173 selections/distinct roll numbers, 31 companies in the reviewed dataset; ongoing, results through 26 November 2026; no denominator |
 
 Counts describe source coverage, not current college-wide outcomes. 2027's LIVE label means an ongoing source season, not automatic ingestion. Unknown/mixed CTC is excluded from numeric aggregates; unknown dates are excluded from timelines. See the [dictionary](data-dictionary.md).
 
