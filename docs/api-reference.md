@@ -132,7 +132,8 @@ The [admin dispatcher](../functions/src/admin.ts) calls the sources linked below
 | `publish`, `rollback` | `{id,reason}` | `{auditId}`; expected active version checked |
 | `operations` | `{cursor?:{time,id}}` | Jobs page and sampled failures |
 | `audit` | `{admin?,moderation?,record?,kind?}` | Merged audit records; kind all/users/data/moderation |
-| `analytics` | `{days:7|30|90}` | Bounded UTC-period aggregates |
+| `accountStats` | `{}` | Admin-only Firebase Auth counts, signup weeks and last sign-in buckets, capped at 5,000 accounts |
+| `analytics` | `{days:7|30|90}` | Bounded UTC-period events, review times, report reasons and current publication and vote totals |
 
 Import jobs require year, source name and chunk count (1–100). Repair requires a reviewed alias; recovery requires a completed repair ID. `runJob` must be called repeatedly until done; a 60-second lease rejects concurrent steps. Publication and rollback are separate, reasoned actions. Owner-only role management, self-change blocks and final-admin protection apply. Exact responses and auxiliary cursor contracts: [users](../functions/src/admin-users.ts), [jobs](../functions/src/admin-jobs.ts), [metrics](../functions/src/admin-metrics.ts), [quality](../functions/src/admin-quality.ts). Operational limits are in [admin workspace](admin-workspace-implementation.md).
 

@@ -10,6 +10,12 @@ The application now exposes `#admin` with Overview, Moderation, Users, Data, Ana
 - Suspending an account preserves its content. Server endpoints check current Auth state and `accountAccess`; database rules deny suspended and revoked sessions. Restoration does not restore old sessions: the user signs in again.
 - Deploy the updated API/functions and Firestore rules together after review. No deployment or live account/data changes are part of this implementation task.
 
+## Daily workspace
+
+Overview links to the unfiltered pending queue, reports and operations. Reviewers can clear queue filters, expand the checklist and enter feedback before deciding. Report actions require a reason. Users shows account status and refreshes results after confirmed changes. Analytics supports switching daily UTC metrics, inspecting a day with the slider and filtering all-time coverage by company or year.
+
+Moderation displays eight submissions or three reports per page. Load more fetches another batch on demand. Users scans up to 5,000 Firebase Auth accounts independently of directory searches. Signup and last sign-in windows are rolling intervals. Disabled counts use the Auth disabled flag. Analytics includes moderation action and report breakdowns, median turnaround and current votes and distinct authors across published posts. Results indicate when a source exceeds its limit.
+
 ## Maintenance flows
 
 | Task | Flow |

@@ -4,17 +4,18 @@ import {z} from 'zod';
 import {HttpsError,type Actor} from './service.js';
 import {currentActor,recordServiceFailure} from './access.js';
 import {parse,id} from './admin-common.js';
-import {userList,userDetail,changeUser} from './admin-users.js';
+import {accountStats,userList,userDetail,changeUser} from './admin-users.js';
 import {createJob,uploadChunk,validateImport,runJob,jobDetails,publish} from './admin-jobs.js';
 import {repairPreview} from './admin-quality.js';
 import {dashboard,operations,auditTrail,analytics} from './admin-metrics.js';
 import {setCompanyHiring} from './admin-company-hiring.js';
 export async function adminApi(db:Firestore,auth:Auth,value:Actor|undefined,input:unknown) {
   const actor=await currentActor(db,auth,value,true);
-  const request=parse(z.object({action:z.enum(['overview','users','user','changeUser','repairPreview','createJob','uploadChunk','validateImport','runJob','job','publish','rollback','operations','audit','analytics','setCompanyHiring']),payload:z.unknown().default({})}).strict(),input);
+  const request=parse(z.object({action:z.enum(['overview','accountStats','users','user','changeUser','repairPreview','createJob','uploadChunk','validateImport','runJob','job','publish','rollback','operations','audit','analytics','setCompanyHiring']),payload:z.unknown().default({})}).strict(),input);
   try {
     switch(request.action){
       case 'overview':parse(z.object({}).strict(),request.payload);return await dashboard(db,actor);
+      case 'accountStats':parse(z.object({}).strict(),request.payload);return await accountStats(auth);
       case 'users':return await userList(auth,request.payload);
       case 'user':return await userDetail(db,auth,request.payload);
       case 'changeUser':return await changeUser(db,auth,actor,request.payload);

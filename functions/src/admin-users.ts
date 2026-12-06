@@ -6,6 +6,32 @@ import {type Actor} from './service.js';
 import {isOwner} from './access.js';
 import {id,reason,after,parse,requireValue,hash,audit} from './admin-common.js';
 function safeUser(user:UserRecord) {return {uid:user.uid,name:user.displayName||'',email:user.email||'',role:String(user.customClaims?.role||'user'),disabled:user.disabled,createdAt:user.metadata.creationTime,lastSignIn:user.metadata.lastSignInTime||null,verified:user.emailVerified};}
+export async function accountStats(auth: Auth) {
+  const checkedAt = Date.now();
+  const day = 86400000;
+  const weeks = Array<number>(8).fill(0);
+  const signIns = [0, 0, 0, 0];
+  let total = 0, disabled = 0, verified = 0, admins = 0, new30 = 0, previous30 = 0;
+  let cursor: string | undefined;
+  do {
+    const page = await auth.listUsers(Math.min(1000, 5000-total), cursor);
+    for (const user of page.users) {
+      total++;
+      if (user.disabled) disabled++;
+      if (user.emailVerified) verified++;
+      if (user.customClaims?.role === 'admin') admins++;
+      const age = (checkedAt - Date.parse(user.metadata.creationTime)) / day;
+      if (age >= 0 && age < 56) weeks[7-Math.floor(age/7)]++;
+      if (age >= 0 && age < 30) new30++;
+      if (age >= 30 && age < 60) previous30++;
+      const since = (checkedAt - Date.parse(user.metadata.lastSignInTime)) / day;
+      signIns[!Number.isFinite(since) || since < 0 ? 3 : since < 7 ? 0 : since < 30 ? 1 : 2]++;
+    }
+    cursor = page.pageToken;
+  } while (cursor && total < 5000);
+  return { total, disabled, verified, admins, new30, previous30, weeks, signIns, checkedAt, limited: Boolean(cursor) };
+}
+
 export async function userList(auth:Auth,input:unknown) {
   const data=parse(z.object({search:z.string().trim().max(120).default(''),cursor:after}).strict(),input);
   if(data.search.includes('@')) {try{return {rows:[safeUser(await auth.getUserByEmail(data.search))],cursor:null,scanned:1};}catch(error){if((error as {code?:string}).code==='auth/user-not-found')return {rows:[],cursor:null,scanned:1};throw error;}}
