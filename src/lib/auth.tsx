@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import { GoogleAuthProvider, onIdTokenChanged, signInWithPopup, signInWithCredential, signOut, type User } from 'firebase/auth';
+import { GoogleAuthProvider, onIdTokenChanged, signInWithRedirect, getRedirectResult, signInWithCredential, signOut, type User } from 'firebase/auth';
 import { firebaseMessage, getFirebase } from './firebase';
 import { withTimeout } from './request-timeout';
 import { trackProductEvent } from './analytics';
@@ -8,6 +8,7 @@ import { useBackgroundSync } from './background-sync';
 
 type AuthState = { user: User | null; ready: boolean; allowed: boolean; admin: boolean; busy: boolean; error: string; profileError: boolean; login: () => Promise<void>; logout: () => Promise<void>; betaLogin: (role: string) => Promise<void> };
 const AuthContext = createContext<AuthState | null>(null);
+let redirectResult: ReturnType<typeof getRedirectResult> | undefined;
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
@@ -37,7 +38,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let identity: string | undefined;
     const startupTimer = setTimeout(() => { if (!disposed) { setError('Your session could not load. Check your connection and reload.'); setReady(true); } }, 15000);
     try {
-      const unsubscribe = onIdTokenChanged(getFirebase().auth, current => {
+      const auth = getFirebase().auth;
+      const redirect = redirectResult ??= getRedirectResult(auth);
+      const unsubscribe = onIdTokenChanged(auth, current => {
         const request = ++revision;
         clearTimeout(startupTimer);
         if (identity !== current?.uid) { setReady(false); setAllowed(false); setAdmin(false); }
@@ -49,10 +52,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               setAllowed(token?.signInProvider === 'google.com' && token.claims.email_verified === true);
               setAdmin(token?.claims.role === 'admin');
               setReady(true); setError('');
+              void redirect.catch(cause => { if (!disposed && request === revision) setError(firebaseMessage(cause)); });
             }
           } catch (cause) { if (!disposed && request === revision) { setError(firebaseMessage(cause)); setReady(true); } }
         })();
       }, cause => { setError(firebaseMessage(cause)); setReady(true); });
+      void redirect.then(result => {
+        if (result?.user.emailVerified) trackProductEvent('login', { method: 'Google' });
+      }).catch(() => {});
       return () => { disposed = true; revision++; clearTimeout(startupTimer); unsubscribe(); };
     } catch (cause) { setError(firebaseMessage(cause)); setReady(true); }
   }, []);
@@ -67,10 +74,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     provider.setCustomParameters({ prompt: 'select_account' });
     trackProductEvent('auth_start', { method: 'Google' });
     try {
-      const result = await signInWithPopup(getFirebase().auth, provider);
-      if (result.user.emailVerified && result.user.providerData.some(entry => entry.providerId === 'google.com')) trackProductEvent('login', { method: 'Google' });
-      else trackProductEvent('auth_result', { method: 'Google', outcome: 'not_authorized' });
-      return result;
+      // Fail before leaving the page when the browser cannot retain redirect state.
+      try {
+        sessionStorage.setItem('placement-auth-storage-check', '1');
+        sessionStorage.removeItem('placement-auth-storage-check');
+      } catch {
+        throw new Error('Google sign-in needs browser storage. Open this page directly in Safari or Chrome and allow website storage, then try again.');
+      }
+      await signInWithRedirect(getFirebase().auth, provider);
     } catch (cause) {
       const code = (cause as { code?: string })?.code;
       trackProductEvent('auth_result', { method: 'Google', outcome: ['auth/popup-closed-by-user', 'auth/cancelled-popup-request'].includes(code ?? '') ? 'cancelled' : 'failed' });

@@ -38,6 +38,6 @@ Application rate limits are per-user/action Firestore transactions; they do not 
 
 No repository configuration establishes scheduled backups, notification delivery monitoring, independent penetration testing or guaranteed incident response. These are verification/ownership gaps, not silently implemented controls. Configure HTTPS through the actual host and confirm it before use.
 
-Federated Google sign-in uses Firebase Authentication popups communicating across `accounts.google.com` and `firebaseapp.com`; strict host-level CSP and `Cross-Origin-Opener-Policy` headers are not applied globally on Vercel to preserve popup opener communication and script loading required by the auth SDK. The document shell keeps bootstrap scripts external in `/theme-init.js`. Dedicated edge rate limiting, App Check and operational monitoring remain operational decisions.
+Federated Google sign-in uses a same-tab Firebase redirect. The canonical Vercel domain proxies Firebase authentication helpers to keep browser state on the same origin. Strict host-level CSP and Cross-Origin-Opener-Policy headers are not applied globally. The document shell keeps bootstrap scripts external in `/theme-init.js`. Dedicated edge rate limiting, App Check and operational monitoring remain operational decisions.
 
 For suspected vulnerabilities use [SECURITY.md](../SECURITY.md); do not disclose exploit details or personal data in public issues. See [maintainer decisions](maintainer-decisions.md) for the missing private reporting channel and support commitments.

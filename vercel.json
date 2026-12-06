@@ -10,13 +10,29 @@
   },
   "headers": [
     {
+      "source": "/__/auth/:path*",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    },
+    {
       "source": "/share/:path*",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
       ]
     }
   ],
   "rewrites": [
+    {
+      "source": "/__/auth/:path*",
+      "destination": "https://placement-stats-kjsce.firebaseapp.com/__/auth/:path*"
+    },
     {
       "source": "/share",
       "destination": "/share/index.html"

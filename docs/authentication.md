@@ -4,7 +4,7 @@
 
 ## Google-only application access
 
-`src/lib/auth.tsx` uses Firebase Google popup sign-in with account selection. `onIdTokenChanged` resolves sessions; a qualified session has provider `google.com` and `email_verified == true`. The application has no email/password registration UI. Historical password-related error translations do not imply a supported password login flow.
+`src/lib/auth.tsx` uses Firebase Google same-tab redirect sign-in with account selection. The canonical production domain proxies /__/auth/* to the Firebase project so Safari can retain the authentication state on the same origin. getRedirectResult completes the return flow and reports failures. `onIdTokenChanged` resolves sessions; a qualified session has provider `google.com` and `email_verified == true`. The application has no email/password registration UI. Historical password-related error translations do not imply a supported password login flow.
 
 Signed-out visitors see the public landing. Protected deep links preserve the hash destination until authentication succeeds. Signed-in landing/login visitors go Home. Logout calls Firebase sign-out and navigates to `#landing`; protected components unmount. Firebase SDK session persistence handles reloads; no custom cookie session or application password store is implemented.
 
@@ -45,4 +45,8 @@ Direct Firestore admin reads rely on token claims and account policy; the API ad
 
 For an authorized live project, sign in with Google once, then use the trusted role command described in [operations](operations.md). Sign out/in afterward. Configure owner UIDs separately in server hosting. The trusted CLI is more powerful than in-app safeguards and must be operated by an authorized maintainer.
 
-Local beta imports three emulator accounts and signs in through development-only mock Google credentials. It does not exercise real popup OAuth, authorized domains or production IAM. Verify real Google sign-in manually after deployment. Do not delete an existing UID to resolve an account-provider conflict; review an authenticated account-linking migration instead.
+Local beta imports three emulator accounts and signs in through development-only mock Google credentials. It does not exercise real redirect OAuth, authorized domains or production IAM. Verify real Google sign-in manually after deployment. Do not delete an existing UID to resolve an account-provider conflict; review an authenticated account-linking migration instead.
+
+## Redirect deployment prerequisite
+
+Before deploying the redirect change, add https://kjsce-placements.vercel.app/__/auth/handler to the existing Google web OAuth client’s authorized redirect URIs in project placement-stats-kjsce. Keep existing URIs. Verify kjsce-placements.vercel.app is an authorized domain in Firebase Authentication. The Vercel proxy must serve the helper transparently, with no HTTP redirect and no caching. Development and emulator environments retain their configured auth domain.
