@@ -91,7 +91,7 @@ test('notification counts and bounded batch read operations stay private to the 
   assert.equal((await call(owner,'notifications')).rows.length,2);
 });
 
-test('indexed unread pagination, archive restore and cutoff batches preserve new arrivals', async () => {
+test('indexed unread pagination, archive restore and bulk read preserve newer items', async () => {
   const owner = actor(), other = actor(), base = Date.now() - 10000, batch = db.batch();
   for (let i = 0; i < 121; i++) batch.set(db.doc(`procedureNotifications/${owner.uid}/items/read-${i}`), { title: 'Old read update', read: true, createdAt: base + 1 });
   for (let i = 0; i < 61; i++) batch.set(db.doc(`procedureNotifications/${owner.uid}/items/unread-${i}`), { title: 'Needs review', read: false, createdAt: base });
@@ -110,11 +110,9 @@ test('indexed unread pagination, archive restore and cutoff batches preserve new
   assert.equal((await call(owner, 'notifications', { view: 'archived' })).rows[0].id, 'unread-0');
   await assert.rejects(call(owner, 'updateNotifications', { ids: ['unread-0'], read: false }));
   await call(owner, 'updateNotifications', { ids: ['unread-0'], archived: false, read: false });
-  const first = await call(owner, 'readAllNotifications', { cutoff: base, cursor: null });
-  assert.equal(first.count, 50); assert.equal(first.more, true);
   await db.doc(`procedureNotifications/${owner.uid}/items/new-arrival`).set({ title: 'New update', read: false, createdAt: base + 5 });
-  const second = await call(owner, 'readAllNotifications', { cutoff: base, cursor: first.cursor });
-  assert.equal(second.count, 11); assert.equal(second.more, false);
+  const result = await call(owner, 'readAllNotifications', { cutoff: base, cursor: null });
+  assert.deepEqual(result, { count: 61, more: false, cursor: null, cutoff: base });
   assert.equal((await call(owner, 'notificationSummary')).unread, 1);
   assert.equal((await call(owner, 'notifications', { unread: true })).rows[0].id, 'new-arrival');
 });
@@ -152,6 +150,8 @@ test('following settings survive draft saves; discovery is opt-in, deduplicated 
   await call(reader, 'notificationSummary');
   assert.equal((await call(reader, 'notifications', { view: 'following' })).rows.length, 1);
   await call(owner, 'saveNotificationSettings', { discovery: true, following: [{ kind: 'experience', key: id, label: 'My experience', muted: false, since: 0 }] });
+  // Age the fixture's last save so this test does not depend on emulator speed.
+  await db.doc('procedureLimits/'+owner.uid+'-draft').update({at:0});
   await saveDraft(db, owner, { id, expectedVersion: 1, draft });
   assert.equal((await call(owner, 'notificationSettings')).following.length, 1);
 });

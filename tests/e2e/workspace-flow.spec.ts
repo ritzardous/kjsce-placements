@@ -25,7 +25,7 @@ test('contributor workspace has one filter, compact rows and confirmed secondary
  await page.screenshot({path:`artifacts/workspace-contributions-${info.project.name}.png`,fullPage:true});
  await rows.nth(0).getByRole('link',{name:'Continue writing',exact:true}).click();
  await expect(page.getByRole('link',{name:'← Back to My contributions',exact:true})).toBeVisible();
- await page.locator('.studio-details > summary').click();await expect(page.getByLabel('Year you appeared',{exact:true})).toBeVisible();
+ await page.locator('.studio-optional > summary').click();await expect(page.getByLabel('Year you appeared',{exact:true})).toBeVisible();
  await page.screenshot({path:`artifacts/workspace-editor-${info.project.name}.png`,fullPage:true});
  await page.getByRole('link',{name:'← Back to My contributions',exact:true}).click();await expect(rows).toHaveCount(2);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
@@ -39,8 +39,8 @@ test('pending submission is read-only and account no longer duplicates writing m
 test('notifications keep secondary actions tucked away and the global bell has one trigger',async({page},info)=>{
  await signInGoogle(page);await page.goto('/#procedures/notifications');
  await expect(page.getByRole('button',{name:'All notifications',exact:true})).toBeVisible();await expect(page.getByRole('button',{name:'Unread notifications',exact:true})).toBeVisible();await expect(page.getByRole('combobox',{name:'Activity type',exact:true})).toBeVisible();
- await expect(page.getByRole('button',{name:'Following',exact:true})).toHaveCount(0);await expect(page.getByRole('button',{name:/Mark all read/})).toHaveCount(0);
- await page.locator('.notification-toolbar .action-disclosure>summary').click();await expect(page.getByRole('button',{name:/Mark all read/})).toBeVisible();await page.keyboard.press('Escape');
+ await expect(page.getByRole('button',{name:'Following',exact:true})).toHaveCount(0);await expect(page.getByRole('button',{name:/Mark all as read/})).toHaveCount(0);
+ await page.locator('.notification-toolbar .action-disclosure>summary').click();await expect(page.getByRole('button',{name:/Mark all as read/})).toBeVisible();await page.keyboard.press('Escape');
  await expect(page.locator('.notification-preview-toggle')).toHaveCount(0);
  const filtered=page.waitForRequest(request=>{try{const data=request.postDataJSON()?.data;return data?.action==='notifications'&&data.payload?.view==='reports'&&data.payload?.unread===true;}catch{return false;}});
  await page.getByRole('combobox',{name:'Activity type',exact:true}).selectOption('reports');await page.getByRole('button',{name:'Unread notifications',exact:true}).click();await filtered;await expect(page.getByRole('combobox',{name:'Activity type',exact:true})).toHaveValue('reports');await expect(page.getByRole('button',{name:'Unread notifications',exact:true})).toHaveAttribute('aria-pressed','true');
