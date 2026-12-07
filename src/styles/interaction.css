@@ -38,3 +38,17 @@
 @media(forced-colors:active) {
   :is(#app,.portal-shell,.mobile-statistics-sheet,.ps-landing) :focus-visible { outline:2px solid Highlight; }
 }
+
+.batch-search-panel { margin-top: 18px; padding: clamp(16px, 3vw, 28px); border: 1px solid var(--line-soft); border-radius: 12px; background: var(--surface); }
+.batch-search-heading { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+.batch-search-heading > div { flex: 1 1 240px; min-width: 0; }
+.batch-search-heading h3 { margin: 0 0 4px; font-size: 18px; }
+.batch-search-heading p, .batch-search-status { margin: 0; color: var(--ink-soft); }
+.batch-search-icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 8px; background: var(--accent-soft); color: var(--accent); }
+.batch-search-status { margin-top: 16px; }
+.batch-search-results { list-style: none; padding: 0; margin: 16px 0 0; display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,260px),1fr)); gap: 10px; }
+.batch-search-results a { display: flex; height: 100%; box-sizing: border-box; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--line-soft); border-radius: 8px; }
+.batch-search-results a:hover, .batch-search-results a:focus-visible { background: var(--accent-soft); border-color: var(--accent); }
+.batch-search-results a > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.batch-search-results small { display: block; margin-top: 4px; color: var(--ink-soft); }
+.batch-search-arrow { color: var(--accent); }

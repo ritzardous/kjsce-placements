@@ -54,3 +54,5 @@ Community listings add Gracenote (Nielsen), Marico Limited and Morgan Stanley lo
 ## Wissen Technology community listing
 
 The `wissen-technology` key uses the square logo linked from [Wissen’s official website](https://www.wissen.com), bundled as `public/company-logos/wissen-technology.png`. Its original CDN URL is recorded in `src/data/company-logos.json` and the targeted download script. Refresh only this asset with `node scripts/fetch-company-logos.mjs --only=wissen-technology`. This adds community-listing coverage without changing any historical batch coverage or placement records.
+
+For a TPO announcement with no bundled logo, Admin Data accepts an optional PNG, JPEG or WebP file after the JSON is recognized. The browser previews and converts it to WebP at up to 128 pixels per side and 8 KiB. It becomes visible in the selected batch when the announcement publication goes live. Bundled logos take precedence. Uploaded logos are stored with the batch publication, so rollback restores the previous logos as well. The metadata size limit still applies.

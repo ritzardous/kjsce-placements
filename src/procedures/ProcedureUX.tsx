@@ -40,14 +40,15 @@ export function BackToExperiences({ children = '← Back to experiences' }: { ch
 // Native dialog supplies focus containment, Escape and focus restoration without a new visual system.
 export function ConfirmAction({ label, title, description, confirmLabel, onConfirm, disabled = false, tone = 'danger', icon }: {
   label: string; title: string; description: string; confirmLabel: string;
-  onConfirm: () => void; disabled?: boolean; tone?: 'danger' | 'warning'; icon?:IconName;
+  onConfirm: () => void; disabled?: boolean; tone?: 'danger' | 'warning' | 'primary'; icon?:IconName;
 }) {
   const dialog = useRef<HTMLDialogElement>(null), heading = useId();
-  return <><button className={`control-${tone}`} type="button" disabled={disabled} aria-haspopup="dialog" onClick={event => openTaskDialog(dialog.current,event.currentTarget)}><AppIcon name={icon|| (tone==='danger'?'trash':'back')}/>{label}</button>
+  const buttonClass = tone==='primary' ? 'action-button' : `control-${tone}`;
+  return <><button className={buttonClass} type="button" disabled={disabled} aria-haspopup="dialog" onClick={event => openTaskDialog(dialog.current,event.currentTarget)}><AppIcon name={icon|| (tone==='danger'?'trash':'back')}/>{label}</button>
     <DialogPortal><dialog className="procedure-card procedure-confirmation" ref={dialog} aria-labelledby={heading}>
       <h2 id={heading}>{title}</h2><p>{description}</p>
       <div className="procedure-actions"><button type="button" autoFocus onClick={() => dialog.current?.close()}>Cancel</button>
-        <button className={`control-${tone}`} type="button" onClick={() => { dialog.current?.close(); onConfirm(); }}>{confirmLabel}</button></div>
+        <button className={buttonClass} type="button" onClick={() => { dialog.current?.close(); onConfirm(); }}>{confirmLabel}</button></div>
     </dialog></DialogPortal></>;
 }
 

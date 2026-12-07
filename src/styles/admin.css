@@ -138,3 +138,19 @@
   .inbox-open { grid-area:1/2; }
   .admin-queue-toolbar>button:nth-child(4) { margin-left:0; }
 }
+
+.announcement-import-form { display: grid; gap: 14px; margin-top: 16px; }
+.announcement-import-form label { display: grid; gap: 6px; }
+.announcement-import-form button { justify-self: start; }
+.announcement-prompt { width: 100%; }
+
+.announcement-prompt-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-block: 14px; }
+.announcement-prompt-tools button { display: inline-flex; align-items: center; gap: 8px; }
+.announcement-prompt-tools [role=status], .publication-title-field p { color: var(--ink-soft); font-size: 13px; }
+.publication-title-field { max-width: 620px; }
+.publication-title-field label { display: grid; gap: 6px; }
+.announcement-import-form textarea[spellcheck=false], .announcement-prompt { font-family: var(--font-mono); }
+
+.announcement-logo { display: grid; gap: 10px; min-width: 0; margin: 0; padding: 12px; border: 1px solid var(--line-soft); }
+.announcement-logo-preview { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.announcement-logo-preview img { object-fit: contain; }

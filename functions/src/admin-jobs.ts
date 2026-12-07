@@ -1,5 +1,6 @@
 import {randomUUID} from 'node:crypto';
 import type {Firestore,DocumentData} from 'firebase-admin/firestore';
+import {announcementSchema} from '../../shared/dataset.js';
 import {z} from 'zod';
 import {HttpsError,type Actor} from './service.js';
 import {canonicalCompanyKey} from '../../shared/company-identity.js';
@@ -13,13 +14,61 @@ export async function readDashboard(db:Firestore,year:number,version:string) {
   const payload=rows.map(row=>row.data()?.payload||'').join('');requireValue(sha256(payload)===manifest.payloadHash,'Published version failed integrity checks.');
   const dashboard=parseDashboard(JSON.parse(payload));requireValue(dashboard.statistics.batch.year===year,'The publication belongs to another year.');return dashboard;
 }
+function validAnnouncementLogo(value: unknown): value is string {
+  if (typeof value !== 'string' || value.length > 11000 || !/^data:image\/webp;base64,[A-Za-z0-9+/]+={0,2}$/.test(value)) return false;
+  const image = Buffer.from(value.slice('data:image/webp;base64,'.length), 'base64');
+  if (image.length < 30 || image.length > 8192 || image.toString('ascii',0,4) !== 'RIFF' ||
+    image.readUInt32LE(4) !== image.length-8 || image.toString('ascii',8,12) !== 'WEBP') return false;
+  const format=image.toString('ascii',12,16);
+  if (format==='VP8 ' && image.readUIntLE(23,3)===0x2a019d) {
+    return (image.readUInt16LE(26)&0x3fff)<=128 && (image.readUInt16LE(28)&0x3fff)<=128;
+  }
+  if (format==='VP8L' && image[20]===0x2f) {
+    const dimensions=image.readUInt32LE(21);
+    return (dimensions&0x3fff)<128 && ((dimensions>>>14)&0x3fff)<128;
+  }
+  if (format==='VP8X' && !(image[20]&2)) return image.readUIntLE(24,3)<128 && image.readUIntLE(27,3)<128;
+  return false;
+}
+
 async function loadImport(db:Firestore,jobId:string,data:DocumentData):Promise<Publication> {
   const chunks=await db.collection(`adminJobs/${jobId}/uploads`).orderBy('__name__').limit(101).get();requireValue(chunks.size===data.chunkCount,'Upload incomplete. Resume the upload before validation.');
   const raw=chunks.docs.map(doc=>doc.data().text).join('');requireValue(Buffer.byteLength(raw)<=5_000_000,'Upload exceeds 5 MB.');
-  try{return prepareUploadedPublication(raw,data.year);}catch(error){const detail=error instanceof z.ZodError?error.issues.slice(0,5).map(issue=>`${issue.path.join('.')}: ${issue.message}`).join('; '):error instanceof Error?error.message:'Invalid dataset';throw new HttpsError('invalid-argument',`Dataset validation failed: ${detail.slice(0,1200)}`);}
+  try {
+    if (!data.appendAnnouncement) return prepareUploadedPublication(raw,data.year);
+    const {uploadedLogo, ...input} = announcementSchema.parse(JSON.parse(raw));
+    const record = input;
+    if (uploadedLogo !== undefined && !validAnnouncementLogo(uploadedLogo)) {
+      throw new Error('Upload a compressed WebP logo using the announcement form.');
+    }
+    const rolls = new Set(record.candidates.map(candidate => candidate.roll_number));
+    if (!record.company.name.trim() || !rolls.size || rolls.size !== record.candidates.length || rolls.size !== record.hiring.students_hired) {
+      throw new Error('Check the company, unique candidate roll numbers and selection count.');
+    }
+    const path = 'imports/' + data.year + '-' + data.previousVersion;
+    const [source, records] = await Promise.all([
+      db.doc(path).get(),
+      db.collection(path + '/announcements').orderBy('__name__').limit(5001).get(),
+    ]);
+    const metadata = source.data();
+    if (!metadata || records.size !== metadata.recordCount) throw new Error('The active publication source is incomplete.');
+    const placements = records.docs.map(doc => announcementSchema.parse(doc.data().record));
+    const matching = placements.filter(existing => canonicalCompanyKey(existing.company.normalized_name) === canonicalCompanyKey(record.company.normalized_name));
+    if (matching.some(existing => existing.result.declared_date === record.result.declared_date && existing.candidates.some(candidate => rolls.has(candidate.roll_number)))) {
+      throw new Error('This announcement overlaps an existing result for the same company and date.');
+    }
+    if (matching.length) record.company.normalized_name = matching[0].company.normalized_name;
+    const companyKey = canonicalCompanyKey(record.company.normalized_name);
+    const companyLogos = metadata.metadata.company_logos ?? {};
+    if (uploadedLogo && !Object.hasOwn(companyLogos,companyKey)) {
+      if (!/^[a-z0-9][a-z0-9-]{0,119}$/.test(companyKey)) throw new Error('The company key is invalid for a logo.');
+      companyLogos[companyKey] = uploadedLogo;
+    }
+    return prepareUploadedPublication(JSON.stringify({metadata:{...metadata.metadata,company_logos:companyLogos,source_updated_at:new Date(data.createdAt).toISOString()}, placements:[...placements,record]}),data.year);
+  }catch(error){const detail=error instanceof z.ZodError?error.issues.slice(0,5).map(issue=>`${issue.path.join('.')}: ${issue.message}`).join('; '):error instanceof Error?error.message:'Invalid dataset';throw new HttpsError('invalid-argument',`Dataset validation failed: ${detail.slice(0,1200)}`);}
 }
 export async function createJob(db:Firestore,actor:Actor,input:unknown) {
-  const data=parse(z.object({type:z.enum(['quality','import','repair','recover']),requestId:id,reason,year:year.optional(),sourceName:z.string().trim().min(1).max(120).optional(),chunkCount:z.number().int().min(1).max(100).optional(),company:id.optional(),repairId:id.optional()}).strict(),input);
+  const data=parse(z.object({type:z.enum(['quality','import','repair','recover']),requestId:id,reason,year:year.optional(),sourceName:z.string().trim().min(1).max(120).optional(),appendAnnouncement:z.literal(true).optional(),chunkCount:z.number().int().min(1).max(100).optional(),company:id.optional(),repairId:id.optional()}).strict(),input);
   if(data.type==='import')requireValue(data.year&&data.chunkCount&&data.sourceName,'Choose a batch and source file.');
   if(data.type==='repair')requireValue(data.company&&canonicalCompanyKey(data.company)!==data.company,'Only reviewed aliases can be repaired automatically.');
   if(data.type==='recover')requireValue(data.repairId,'Choose the repair to recover.');
@@ -28,6 +77,7 @@ export async function createJob(db:Firestore,actor:Actor,input:unknown) {
   return db.runTransaction(async tx=>{const existing=await tx.get(ref);if(existing.exists){requireValue(existing.data()!.inputHash===digest&&existing.data()!.createdBy===actor.uid,'Job ID is already used.');return {id:ref.id};}
     let previousVersion:string|null=null;
     if(data.type==='import'){const active=await tx.get(db.doc(`batches/${data.year}`));previousVersion=active.data()?.activeVersion||null;}
+    if(data.appendAnnouncement)requireValue(data.type==='import'&&previousVersion,'Choose a batch with an active publication.');
     const entry=audit(db,actor,`job.${data.type}.created`,ref.id,data.reason);
     tx.create(ref,{...data,inputHash:digest,createdBy:actor.uid,createdAt:Date.now(),updatedAt:Date.now(),state:data.type==='import'?'uploading':'queued',progress:0,total:0,phase:0,cursor:null,previousVersion,preview,leaseUntil:0,auditId:entry.ref.id});writeAudit(tx,entry);return {id:ref.id,auditId:entry.ref.id};});
 }
@@ -39,7 +89,9 @@ export async function validateImport(db:Firestore,actor:Actor,input:unknown) {
   const {id:jobId}=parse(z.object({id}).strict(),input),ref=db.doc(`adminJobs/${jobId}`),snapshot=await ref.get(),data=snapshot.data();requireValue(data?.type==='import','Import not found.');if(data.state!=='uploading'&&data.state!=='invalid')return {id:jobId};
   try {
   const publication=await loadImport(db,jobId,data);const active=data.previousVersion?await readDashboard(db,data.year,data.previousVersion):null;
-  const preview={before:active?.statistics.summary||null,after:publication.dashboard.statistics.summary,announcements:publication.dataset.placements.length,sourceHash:publication.sourceHash};
+  const added = data.appendAnnouncement ? publication.dataset.placements.at(-1) : undefined;
+  const announcement = added && {company:added.company.name,date:added.result.declared_date,ctc:added.compensation.ctc_text,selections:added.hiring.students_hired,cumulative:added.hiring.placement_count};
+  const preview={...(announcement?{announcement}:{}),before:active?.statistics.summary||null,after:publication.dashboard.statistics.summary,announcements:publication.dataset.placements.length,sourceHash:publication.sourceHash};
   const entry=audit(db,actor,'import.validated',jobId,data.reason,{version:publication.version});
   await db.runTransaction(async tx=>{const latest=await tx.get(ref);requireValue(['uploading','invalid'].includes(latest.data()?.state),'Import validation already completed.');tx.update(ref,{state:'queued',message:'',preview,version:publication.version,lastAuditId:entry.ref.id,updatedAt:Date.now()});writeAudit(tx,entry);});return {id:jobId,preview,auditId:entry.ref.id};
   }catch(error){await db.runTransaction(async tx=>{const current=await tx.get(ref);if(['uploading','invalid'].includes(current.data()?.state)){const entry=audit(db,actor,'import.validation_failed',jobId,data.reason,{},'failed');tx.update(ref,{lastAuditId:entry.ref.id,state:'invalid',message:error instanceof HttpsError?error.message:'Validation could not finish. Retry or start a new source import.',updatedAt:Date.now()});writeAudit(tx,entry);}});throw error;}

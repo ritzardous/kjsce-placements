@@ -51,3 +51,7 @@ Run `npm run test:admin` for emulator seeding, backend/rules tests and the focus
 Mutating job steps record their executor and expose an audit link. Admin unpublishing and permanent deletion require the exact approved revision being reviewed, so a stale screen cannot take a newer version offline or delete a newer publication.
 
 Validation completed on 9 November 2026: production build and typecheck passed; 52 unit checks, 42 Firebase/backend checks and 20 desktop/mobile browser checks passed. Browser coverage includes keyboard focus return, dark mode, 320–1280px reflow, readable selected-row contrast and fully visible publication comparison columns. Screenshots were inspected during verification. No production deployment, import or account change was performed.
+
+### Append a TPO announcement
+
+Open Data and copy the extraction prompt. Use an approved external tool and check the output against the TPO announcement. Paste one announcement JSON object, choose its graduation year and validate. The import uses the private source pinned to the active version when the job starts. Review the publication preview, stage it and explicitly publish. If another version goes live first, start a new import against that version. Logo uploads are separate.

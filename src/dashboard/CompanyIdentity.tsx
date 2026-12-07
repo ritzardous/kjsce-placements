@@ -1,14 +1,23 @@
-import { useState } from 'react';
+import { createContext, useContext, useState } from 'react';
 import brands from '../data/company-logos.json';
 
 // Explicit aliases only: do not guess a parent brand for an unrelated company.
 type Brand = { file: string; background?: string };
 const logos = new Map<string, Brand>(brands.flatMap(brand => brand.aliases.map(alias => [alias, brand] as const)));
+import { canonicalCompanyKey } from '../../shared/company-identity';
+
 const normalize = (key: string) => key.replaceAll('_', '-');
+export const hasBundledCompanyLogo = (key: string) => logos.has(normalize(key)) || logos.has(canonicalCompanyKey(key));
+export const PublicationLogos = createContext<unknown>(null);
 
 export function CompanyLogo({ companyKey, name, size = 'regular' }: { companyKey: string; name: string; size?: 'regular' | 'small' | 'large' }) {
   const brand = logos.get(normalize(companyKey));
-  const source = brand?.file;
+  const uploaded = useContext(PublicationLogos);
+  const key = canonicalCompanyKey(companyKey);
+  const value = uploaded && typeof uploaded === 'object' && Object.hasOwn(uploaded,key)
+    ? (uploaded as Record<string,unknown>)[key] : undefined;
+  const source = brand?.file ?? logos.get(key)?.file ??
+    (typeof value === 'string' && value.length <= 11000 && /^data:image\/webp;base64,[A-Za-z0-9+/]+={0,2}/.test(value) ? value : undefined);
   const [failedSource, setFailedSource] = useState<string>();
   const initials = name.replace(/[^\p{L}\p{N}\s]/gu, ' ').trim().split(/\s+/).slice(0, 2).map(word => word[0]).join('').toUpperCase();
   const showImage = source && failedSource !== source;

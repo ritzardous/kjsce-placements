@@ -1,3 +1,4 @@
+import { OtherBatchMatches } from './OtherBatchMatches';
 import { InviteWriter } from '../procedures/InviteWriter';
 import { trackFilter, trackProductEvent } from '../lib/analytics';
 import { companyAnalytics } from '../lib/analytics-events';
@@ -189,13 +190,13 @@ export function Companies({ statistics: s, filters, setFilters }: { statistics: 
         setShowSortTip(false);
       }}>×</button>
     </div>}
-    <Table rows={rows.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)} columns={columns} rowHref={c => companyHref(c.key)} rowKey={c => c.key} sort={filters.sort} onSort={key => {
+    {!rows.length && searchTrimmed ? <OtherBatchMatches year={s.batch.year} query={searchTrimmed} kind="companies" /> : <Table rows={rows.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)} columns={columns} rowHref={c => companyHref(c.key)} rowKey={c => c.key} sort={filters.sort} onSort={key => {
       setShowSortTip(false);
       set({ sort: {
         key,
         direction: key === filters.sort.key ? (filters.sort.direction === 'asc' ? 'desc' : 'asc') : ['name', 'type', 'roles'].includes(key) ? 'asc' : 'desc',
       } });
-    }} />
+    }} />}
     <Pagination page={currentPage} total={rows.length} onChange={setPage} />
   </Section>;
 }
@@ -256,7 +257,7 @@ export function Candidates({ statistics: s, filters, setFilters }: { statistics:
     <div className="role-summary">{s.roles.slice(0, 10).map(r => <button key={r.label} className={'role-chip ' + (filters.role === r.label ? 'active' : '')} aria-pressed={filters.role === r.label} onClick={() => update({ ...filters, role: filters.role === r.label ? null : r.label, search: '' })}><span>{r.label}</span><span className="rc-n">{r.value}</span></button>)}</div>
     <div className="controls"><div className="search-box"><AppIcon name="search" /><input aria-label="Search candidates" placeholder="Search name, roll no., branch, role or company…" value={filters.search} onChange={e => update({ ...filters, search: e.target.value, role: null })} /></div><div className="result-count">{filtered.length} / {s.candidates.length}</div></div>
     {hasCampus && <label className="campus-filter">Campus status <select className="filter" aria-label="Campus status" value={filters.campus ?? 'ALL'} onChange={e => update({ ...filters, campus: e.target.value })}><option value="ALL">All selections</option><option>On campus</option><option>Off campus</option></select></label>}
-    <Table rows={filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)} columns={hasCampus ? [...candidateColumns, { label: 'Campus', render: c => c.campus ?? 'Not provided' }] : candidateColumns} rowKey={(c, i) => `${c.placementId}-${c.roll}-${i}`} />
+    {!filtered.length && filters.search.trim() ? <OtherBatchMatches year={s.batch.year} query={filters.search.trim()} kind="candidates" /> : <Table rows={filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)} columns={hasCampus ? [...candidateColumns, { label: 'Campus', render: c => c.campus ?? 'Not provided' }] : candidateColumns} rowKey={(c, i) => `${c.placementId}-${c.roll}-${i}`} />}
     <Pagination page={currentPage} total={filtered.length} onChange={setPage} />
   </Section>;
 }
