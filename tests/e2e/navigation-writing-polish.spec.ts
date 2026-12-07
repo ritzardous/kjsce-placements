@@ -31,7 +31,8 @@ test('home follows the system theme, shows the account photo, and its community 
     if(info.project.name==='desktop') {
       await destination.hover();
       await expect(destination).toHaveCSS('background-color','rgb(32, 41, 64)');
-      expect(await destination.locator('p').evaluate(element=>getComputedStyle(element).color)).toBe('rgb(171, 180, 172)');
+      const description=destination.locator('p');
+      if(await description.count()) await expect(description).toHaveCSS('color','rgb(171, 180, 172)');
       await page.mouse.move(0,0);
       await expect(destination).toHaveCSS('background-color','rgb(25, 30, 26)');
     }

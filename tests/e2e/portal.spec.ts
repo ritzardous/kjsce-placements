@@ -39,7 +39,7 @@ test('main navigation has two areas, company stats own contacts, and account own
   await expect(page.getByRole('button', { name: 'Submit for review' })).toBeVisible();
   const appNav = page.locator('nav.area-nav');
   await expect(appNav.locator('a')).toHaveCount(2);
-  if(await page.getByRole('navigation',{name:'Quick navigation'}).isVisible())await expect(appNav).not.toBeVisible();else await expect(appNav.getByRole('link', { name: 'Placement Stats', exact: true })).toBeVisible();
+  await expect(appNav).not.toBeVisible();
   await expect(appNav.getByRole('link', { name: /Alumni Contacts|My Contributions/ })).toHaveCount(0);
   await page.goto('/#2025/company/google');
   await expect(page.getByRole('heading', { name: 'Selected candidates', exact: true })).toBeVisible();

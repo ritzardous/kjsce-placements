@@ -162,10 +162,10 @@ test('companies search, type and CTC filters work; old detail URLs load', async 
   await page.goBack();
   await page.getByRole('textbox', { name: 'Search companies' }).fill('Barclays');
   await page.getByRole('combobox', { name: 'Salary range' }).selectOption('<5L');
-  await expect(page.getByText('No matches', { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'No matches in the Class of 2026', exact: true })).toBeVisible();
   await page.getByRole('combobox', { name: 'Salary range' }).selectOption('ALL');
   await page.getByRole('combobox', { name: 'Company type' }).selectOption('IT');
-  await expect(page.getByText('No matches', { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'No matches in the Class of 2026', exact: true })).toBeVisible();
 });
 test('company list page survives detail navigation and back links', async ({ page }) => {
   await page.goto('/#companies');
@@ -249,8 +249,8 @@ test('company candidate LinkedIn links stay with the 2026 batch and missing prof
   await page.screenshot({path:`artifacts/candidate-linkedin-${test.info().project.name}.png`});
   await page.goto('/#2025/company/barclays');
   await expect(page.getByRole('heading',{name:'Barclays',exact:true})).toBeVisible();
-  await expect(page.locator('a.candidate-linkedin')).toHaveCount(0);
-  await expect(page.locator('.candidate-linkedin-pending').first()).toBeVisible();
+  await expect(page.locator('a.candidate-linkedin[href="https://www.linkedin.com/in/prithviraj-sawant-boby/"]')).toHaveCount(0);
+  await expect(page.locator('a.candidate-linkedin').first()).toBeVisible();
 });
 
 test('source notes close across routes and campus labels stay inside company details', async ({page}) => {

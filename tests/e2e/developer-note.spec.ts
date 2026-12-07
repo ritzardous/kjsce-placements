@@ -71,7 +71,10 @@ test('footer story invitation is aligned and easy to open',async ({page})=>{
   const a=await link.boundingBox(),b=await footer.boundingBox();
   expect(a!.height).toBeGreaterThanOrEqual(44);
   await expect(link).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
-  if(page.viewportSize()!.width>980) expect(Math.abs(a!.x+a!.width/2-b!.x-b!.width/2)).toBeLessThan(2);
+  if(page.viewportSize()!.width>980) {
+    const links=await footer.getByRole('navigation',{name:'Project'}).boundingBox();
+    expect(Math.abs(links!.x+links!.width/2-b!.x-b!.width/2)).toBeLessThan(2);
+  }
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   await link.click();
   await expect(page).toHaveURL(/#about$/);

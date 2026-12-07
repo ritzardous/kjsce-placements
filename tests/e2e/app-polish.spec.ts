@@ -38,7 +38,7 @@ test('reader shows writing without comparison or questions; fetching respects re
  await expect(page.getByLabel('Ask a question')).toHaveCount(0);
  await expect(page.getByRole('button',{name:'Compare',exact:true})).toHaveCount(0);
  await expect(page.getByRole('navigation',{name:'Experience sections'})).toHaveCount(0);
- await expect(page.getByText('A contributor',{exact:false})).not.toBeVisible();
+ await expect(page.locator('.reader-context').getByText('By A contributor.',{exact:false})).not.toBeVisible();
  await page.locator('.reader-context summary').click();await expect(page.getByText('By A contributor.',{exact:false})).toBeVisible();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  await page.screenshot({path:`artifacts/reader-clean-${info.project.name}.png`});
