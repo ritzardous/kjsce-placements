@@ -45,6 +45,8 @@ Direct Firestore admin reads rely on token claims and account policy; the API ad
 
 For an authorized live project, sign in with Google once, then use the trusted role command described in [operations](operations.md). Sign out/in afterward. Configure owner UIDs separately in server hosting. The trusted CLI is more powerful than in-app safeguards and must be operated by an authorized maintainer.
 
+When running the Vite development server, the Google button uses Firebase popup sign-in because localhost does not host the same-origin redirect helper. Allow popups for localhost if prompted. The production build continues to use same-tab redirect sign-in.
+
 Local beta imports three emulator accounts and signs in through development-only mock Google credentials. It does not exercise real redirect OAuth, authorized domains or production IAM. Verify real Google sign-in manually after deployment. Do not delete an existing UID to resolve an account-provider conflict; review an authenticated account-linking migration instead.
 
 ## Redirect deployment prerequisite

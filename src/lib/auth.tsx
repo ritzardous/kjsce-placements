@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import { GoogleAuthProvider, onIdTokenChanged, signInWithRedirect, getRedirectResult, signInWithCredential, signOut, type User } from 'firebase/auth';
+import { GoogleAuthProvider, onIdTokenChanged, signInWithRedirect, signInWithPopup, getRedirectResult, signInWithCredential, signOut, type User } from 'firebase/auth';
 import { firebaseMessage, getFirebase } from './firebase';
 import { withTimeout } from './request-timeout';
 import { trackProductEvent } from './analytics';
@@ -7,6 +7,8 @@ import { syncGoogleProfile } from './account-profile';
 import { useBackgroundSync } from './background-sync';
 
 type AuthState = { user: User | null; ready: boolean; allowed: boolean; admin: boolean; busy: boolean; error: string; profileError: boolean; login: () => Promise<void>; logout: () => Promise<void>; betaLogin: (role: string) => Promise<void> };
+// Vite development does not serve the Firebase helper on the app origin.
+const useRedirect = !import.meta.env.DEV;
 const AuthContext = createContext<AuthState | null>(null);
 let redirectResult: ReturnType<typeof getRedirectResult> | undefined;
 
@@ -39,7 +41,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const startupTimer = setTimeout(() => { if (!disposed) { setError('Your session could not load. Check your connection and reload.'); setReady(true); } }, 15000);
     try {
       const auth = getFirebase().auth;
-      const redirect = redirectResult ??= getRedirectResult(auth);
+      const redirect = useRedirect ? (redirectResult ??= getRedirectResult(auth)) : undefined;
       const unsubscribe = onIdTokenChanged(auth, current => {
         const request = ++revision;
         clearTimeout(startupTimer);
@@ -52,12 +54,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               setAllowed(token?.signInProvider === 'google.com' && token.claims.email_verified === true);
               setAdmin(token?.claims.role === 'admin');
               setReady(true); setError('');
-              void redirect.catch(cause => { if (!disposed && request === revision) setError(firebaseMessage(cause)); });
+              void redirect?.catch(cause => { if (!disposed && request === revision) setError(firebaseMessage(cause)); });
             }
           } catch (cause) { if (!disposed && request === revision) { setError(firebaseMessage(cause)); setReady(true); } }
         })();
       }, cause => { setError(firebaseMessage(cause)); setReady(true); });
-      void redirect.then(result => {
+      void redirect?.then(result => {
         if (result?.user.emailVerified) trackProductEvent('login', { method: 'Google' });
       }).catch(() => {});
       return () => { disposed = true; revision++; clearTimeout(startupTimer); unsubscribe(); };
@@ -74,6 +76,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     provider.setCustomParameters({ prompt: 'select_account' });
     trackProductEvent('auth_start', { method: 'Google' });
     try {
+      if (!useRedirect) {
+        const result = await signInWithPopup(getFirebase().auth, provider);
+        if (result.user.emailVerified) trackProductEvent('login', { method: 'Google' });
+        else trackProductEvent('auth_result', { method: 'Google', outcome: 'not_authorized' });
+        return;
+      }
       // Fail before leaving the page when the browser cannot retain redirect state.
       try {
         sessionStorage.setItem('placement-auth-storage-check', '1');
