@@ -44,7 +44,7 @@ The callable wrapper is actively used by isolated emulators. Deploying it as a p
 
 ## CI and manual cloud workflow
 
-[Verification CI](../.github/workflows/ci.yml) runs on pushes/PRs with Node 22, Java 21, both dependency installations, unit tests, build, Chromium installation and full emulator checks.
+[Verification CI](../.github/workflows/ci.yml) runs on pushes/PRs with Node 22, both dependency installations, unit tests and the production build. Use [Verify Firebase and browsers](../.github/workflows/verify-browser.yml) from the Actions tab to run the full emulator and Chromium suite on demand. Manual runs report their own result, including any failures.
 
 [Cloud maintenance](../.github/workflows/firebase-cloud.yml) is manually dispatched against the `firebase-production` environment. It accepts verify/rules/publish/set-role, batch 2025/2026/2027 and optional UID/role. Configure the environment project variable and service-account JSON secret, and any desired required reviewers in GitHub settings. The file alone does not establish environment protection. Production maintenance is serialized with no cancellation. The helper writes a temporary credential and removes it after execution.
 
