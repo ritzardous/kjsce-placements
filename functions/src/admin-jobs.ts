@@ -35,7 +35,31 @@ async function loadImport(db:Firestore,jobId:string,data:DocumentData):Promise<P
   const chunks=await db.collection(`adminJobs/${jobId}/uploads`).orderBy('__name__').limit(101).get();requireValue(chunks.size===data.chunkCount,'Upload incomplete. Resume the upload before validation.');
   const raw=chunks.docs.map(doc=>doc.data().text).join('');requireValue(Buffer.byteLength(raw)<=5_000_000,'Upload exceeds 5 MB.');
   try {
-    if (!data.appendAnnouncement) return prepareUploadedPublication(raw,data.year);
+    if (!data.appendAnnouncement && !data.importLinkedIn) return prepareUploadedPublication(raw,data.year);
+    const path = 'imports/' + data.year + '-' + data.previousVersion;
+    const [source, records] = await Promise.all([
+      db.doc(path).get(),
+      db.collection(path + '/announcements').orderBy('__name__').limit(5001).get(),
+    ]);
+    const metadata = source.data();
+    if (!metadata || records.size !== metadata.recordCount) throw new Error('The active publication source is incomplete.');
+    const placements = records.docs.map(doc => announcementSchema.parse(doc.data().record));
+    if (data.importLinkedIn) {
+      const links = z.array(z.object({
+        roll: z.string().regex(/^\d{5,20}$/),
+        url: z.string().regex(/^https:\/\/www\.linkedin\.com\/in\/[A-Za-z0-9-]{1,120}\/$/),
+      }).strict()).min(1).max(250).parse(JSON.parse(raw));
+      const candidates = new Set(placements.flatMap(record=>record.candidates.map(candidate=>candidate.roll_number)));
+      if (new Set(links.map(link=>link.roll)).size !== links.length) throw new Error('Use one row per roll number.');
+      const missingRows = links.flatMap((link,index)=>candidates.has(link.roll)?[]:[index+1]);
+      if (missingRows.length) throw new Error('Roll numbers on these rows are absent from the selected batch: '+missingRows.join(', ')+'.');
+      if (new Set(links.map(link=>link.url.toLowerCase())).size !== links.length) throw new Error('A LinkedIn profile URL appears more than once. Check the matching rows.');
+      if (links.every(link=>metadata.metadata.candidate_linkedin?.[link.roll]===link.url)) throw new Error('All submitted profiles already match the published links.');
+      const metadataWithLinks = {...metadata.metadata, candidate_linkedin:{
+        ...metadata.metadata.candidate_linkedin, ...Object.fromEntries(links.map(link=>[link.roll,link.url])),
+      }};
+      return prepareUploadedPublication(JSON.stringify({metadata:metadataWithLinks,placements}),data.year);
+    }
     const {uploadedLogo, ...input} = announcementSchema.parse(JSON.parse(raw));
     const record = input;
     if (uploadedLogo !== undefined && !validAnnouncementLogo(uploadedLogo)) {
@@ -45,14 +69,6 @@ async function loadImport(db:Firestore,jobId:string,data:DocumentData):Promise<P
     if (!record.company.name.trim() || !rolls.size || rolls.size !== record.candidates.length || rolls.size !== record.hiring.students_hired) {
       throw new Error('Check the company, unique candidate roll numbers and selection count.');
     }
-    const path = 'imports/' + data.year + '-' + data.previousVersion;
-    const [source, records] = await Promise.all([
-      db.doc(path).get(),
-      db.collection(path + '/announcements').orderBy('__name__').limit(5001).get(),
-    ]);
-    const metadata = source.data();
-    if (!metadata || records.size !== metadata.recordCount) throw new Error('The active publication source is incomplete.');
-    const placements = records.docs.map(doc => announcementSchema.parse(doc.data().record));
     const matching = placements.filter(existing => canonicalCompanyKey(existing.company.normalized_name) === canonicalCompanyKey(record.company.normalized_name));
     if (matching.some(existing => existing.result.declared_date === record.result.declared_date && existing.candidates.some(candidate => rolls.has(candidate.roll_number)))) {
       throw new Error('This announcement overlaps an existing result for the same company and date.');
@@ -68,7 +84,7 @@ async function loadImport(db:Firestore,jobId:string,data:DocumentData):Promise<P
   }catch(error){const detail=error instanceof z.ZodError?error.issues.slice(0,5).map(issue=>`${issue.path.join('.')}: ${issue.message}`).join('; '):error instanceof Error?error.message:'Invalid dataset';throw new HttpsError('invalid-argument',`Dataset validation failed: ${detail.slice(0,1200)}`);}
 }
 export async function createJob(db:Firestore,actor:Actor,input:unknown) {
-  const data=parse(z.object({type:z.enum(['quality','import','repair','recover']),requestId:id,reason,year:year.optional(),sourceName:z.string().trim().min(1).max(120).optional(),appendAnnouncement:z.literal(true).optional(),chunkCount:z.number().int().min(1).max(100).optional(),company:id.optional(),repairId:id.optional()}).strict(),input);
+  const data=parse(z.object({type:z.enum(['quality','import','repair','recover']),requestId:id,reason,year:year.optional(),sourceName:z.string().trim().min(1).max(120).optional(),appendAnnouncement:z.literal(true).optional(),importLinkedIn:z.literal(true).optional(),chunkCount:z.number().int().min(1).max(100).optional(),company:id.optional(),repairId:id.optional()}).strict(),input);
   if(data.type==='import')requireValue(data.year&&data.chunkCount&&data.sourceName,'Choose a batch and source file.');
   if(data.type==='repair')requireValue(data.company&&canonicalCompanyKey(data.company)!==data.company,'Only reviewed aliases can be repaired automatically.');
   if(data.type==='recover')requireValue(data.repairId,'Choose the repair to recover.');
@@ -77,7 +93,7 @@ export async function createJob(db:Firestore,actor:Actor,input:unknown) {
   return db.runTransaction(async tx=>{const existing=await tx.get(ref);if(existing.exists){requireValue(existing.data()!.inputHash===digest&&existing.data()!.createdBy===actor.uid,'Job ID is already used.');return {id:ref.id};}
     let previousVersion:string|null=null;
     if(data.type==='import'){const active=await tx.get(db.doc(`batches/${data.year}`));previousVersion=active.data()?.activeVersion||null;}
-    if(data.appendAnnouncement)requireValue(data.type==='import'&&previousVersion,'Choose a batch with an active publication.');
+    if(data.appendAnnouncement||data.importLinkedIn)requireValue(data.type==='import'&&previousVersion,'Choose a batch with an active publication.');
     const entry=audit(db,actor,`job.${data.type}.created`,ref.id,data.reason);
     tx.create(ref,{...data,inputHash:digest,createdBy:actor.uid,createdAt:Date.now(),updatedAt:Date.now(),state:data.type==='import'?'uploading':'queued',progress:0,total:0,phase:0,cursor:null,previousVersion,preview,leaseUntil:0,auditId:entry.ref.id});writeAudit(tx,entry);return {id:ref.id,auditId:entry.ref.id};});
 }
@@ -91,7 +107,13 @@ export async function validateImport(db:Firestore,actor:Actor,input:unknown) {
   const publication=await loadImport(db,jobId,data);const active=data.previousVersion?await readDashboard(db,data.year,data.previousVersion):null;
   const added = data.appendAnnouncement ? publication.dataset.placements.at(-1) : undefined;
   const announcement = added && {company:added.company.name,date:added.result.declared_date,ctc:added.compensation.ctc_text,selections:added.hiring.students_hired,cumulative:added.hiring.placement_count};
-  const preview={...(announcement?{announcement}:{}),before:active?.statistics.summary||null,after:publication.dashboard.statistics.summary,announcements:publication.dataset.placements.length,sourceHash:publication.sourceHash};
+  const updatedLinks = publication.dataset.metadata.candidate_linkedin as Record<string,string> | undefined;
+  const previousLinks = active?.metadata.candidate_linkedin as Record<string,string> | undefined;
+  const candidates = new Map(publication.dashboard.statistics.candidates.map(candidate=>[candidate.roll,candidate.name]));
+  const profileLinks = data.importLinkedIn ? Object.entries(updatedLinks ?? {})
+    .filter(([roll,url])=>previousLinks?.[roll]!==url)
+    .map(([roll,url])=>({roll,url,name:candidates.get(roll)??''})) : undefined;
+  const preview={...(profileLinks!==undefined?{profileLinks}:{}),...(announcement?{announcement}:{}),before:active?.statistics.summary||null,after:publication.dashboard.statistics.summary,announcements:publication.dataset.placements.length,sourceHash:publication.sourceHash};
   const entry=audit(db,actor,'import.validated',jobId,data.reason,{version:publication.version});
   await db.runTransaction(async tx=>{const latest=await tx.get(ref);requireValue(['uploading','invalid'].includes(latest.data()?.state),'Import validation already completed.');tx.update(ref,{state:'queued',message:'',preview,version:publication.version,lastAuditId:entry.ref.id,updatedAt:Date.now()});writeAudit(tx,entry);});return {id:jobId,preview,auditId:entry.ref.id};
   }catch(error){await db.runTransaction(async tx=>{const current=await tx.get(ref);if(['uploading','invalid'].includes(current.data()?.state)){const entry=audit(db,actor,'import.validation_failed',jobId,data.reason,{},'failed');tx.update(ref,{lastAuditId:entry.ref.id,state:'invalid',message:error instanceof HttpsError?error.message:'Validation could not finish. Retry or start a new source import.',updatedAt:Date.now()});writeAudit(tx,entry);}});throw error;}

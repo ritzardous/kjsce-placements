@@ -55,3 +55,9 @@ Validation completed on 9 November 2026: production build and typecheck passed; 
 ### Append a TPO announcement
 
 Open Data and copy the extraction prompt. Use an approved external tool and check the output against the TPO announcement. Paste one announcement JSON object, choose its graduation year and validate. The import uses the private source pinned to the active version when the job starts. Review the publication preview, stage it and explicitly publish. If another version goes live first, start a new import against that version. Logo uploads are separate.
+
+### LinkedIn profiles and operations
+
+Open Add or update a LinkedIn profile in Data. Choose the graduation year, search for a candidate by name and select the matching student. Paste the profile URL and save. In Company mode, search for a company to see a field for every candidate selected in that batch, with existing profile links filled in. Save up to 250 changed links together. Blank and unedited rows are skipped. The app validates, stages and publishes the profile in one action. Links are attached to the selected batch and resolve by roll number. The publication guard and rollback workflow also cover these profile updates.
+
+Operations separates job history, audit history and recorded request errors. Full dataset replacement and quality scans are under Advanced tools in Data.

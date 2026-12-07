@@ -154,3 +154,16 @@
 .announcement-logo { display: grid; gap: 10px; min-width: 0; margin: 0; padding: 12px; border: 1px solid var(--line-soft); }
 .announcement-logo-preview { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .announcement-logo-preview img { object-fit: contain; }
+
+.admin-data-task { margin-block: 14px; }
+.admin-data-task > summary { cursor: pointer; font-weight: 650; }
+.admin-data-task[open] > summary { margin-bottom: 14px; }
+.admin-operations-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 0 18px; }
+.admin-operations-tabs [aria-pressed=true] { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+
+.linkedin-search-controls { display: grid; grid-template-columns: repeat(2,minmax(0,155px)) minmax(0,1fr); gap: 12px; }
+.linkedin-profile-fields { display: grid; gap: 12px; max-height: 480px; overflow-y: auto; padding: 4px; }
+@media (max-width: 640px) {
+  .linkedin-search-controls { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .linkedin-search-controls > label:last-child { grid-column: 1 / -1; }
+}
