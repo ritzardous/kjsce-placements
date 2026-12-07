@@ -3,6 +3,7 @@ import {useEffect,useMemo,useState} from 'react';
 import {companyMatchScore,matchesSearch} from '../../shared/search';
 import {loadDashboard} from '../dashboard/repository';
 import type {DashboardResponse} from '../../shared/statistics';
+import {withTimeout} from '../lib/request-timeout';
 import {procedureError} from '../procedures/procedures-api';
 import {adminCall} from './admin-api';
 
@@ -22,6 +23,7 @@ export function AdminLinkedIn({onSaved}:{onSaved:()=>void}) {
   const [busy,setBusy]=useState(false);
   const [message,setMessage]=useState('');
   const [error,setError]=useState('');
+  const [published,setPublished]=useState(false);
   const [jobId,setJobId]=useState('');
   const searching=query.trim().length>=2;
 
@@ -57,7 +59,7 @@ export function AdminLinkedIn({onSaved}:{onSaved:()=>void}) {
   const changed=candidates.filter(({roll})=>edits[roll]?.trim() && edits[roll].trim()!==currentUrl(roll));
 
   function resetSelection() {
-    setCompany(undefined);setSelection(undefined);setEdits({});setMessage('');setError('');setJobId('');
+    setCompany(undefined);setSelection(undefined);setEdits({});setMessage('');setError('');setJobId('');setPublished(false);
   }
 
   async function save() {
@@ -72,7 +74,7 @@ export function AdminLinkedIn({onSaved}:{onSaved:()=>void}) {
     }
     if(!profiles.length){setError('These links already match the current profiles.');return;}
     if(profiles.length>250){setError('Save up to 250 changed links at a time.');return;}
-    setBusy(true);setError('');setMessage('Saving and publishing LinkedIn changes…');setJobId('');
+    setBusy(true);setError('');setMessage('Checking LinkedIn changes…');setJobId('');setPublished(false);
     try {
       const reason=company?'Update LinkedIn profiles for '+company.name:'Update a reviewed LinkedIn profile';
       const job=await adminCall<{id:string}>('createJob',{
@@ -82,13 +84,20 @@ export function AdminLinkedIn({onSaved}:{onSaved:()=>void}) {
       setJobId(job.id);
       await adminCall('uploadChunk',{id:job.id,index:0,text:JSON.stringify(profiles)});
       await adminCall('validateImport',{id:job.id});
+      setMessage('Preparing the updated batch…');
       for(let step=0;step<200;step++){
         const result=await adminCall<{done:boolean}>('runJob',{id:job.id});
         if(result.done){
+          setMessage('Publishing and checking the company pages…');
           await adminCall('publish',{id:job.id,reason});
-          setData(previous=>previous ? {...previous,metadata:{...previous.metadata,candidate_linkedin:{...(previous.metadata.candidate_linkedin as Record<string,string> | undefined),...Object.fromEntries(profiles.map(link=>[link.roll,link.url]))}}} : previous);
+          const live=await withTimeout(loadDashboard(year,{fresh:true}));
+          const liveLinks=live.metadata.candidate_linkedin as Record<string,unknown>|undefined;
+          if(!profiles.every(({roll,url})=>liveLinks?.[roll]===url)){
+            throw Error('The job completed, but the updated profiles are missing from the active batch. Check the publication before retrying.');
+          }
+          setData(live);
+          setPublished(true);
           setEdits({});
-          setAttempt(value=>value+1);
           setMessage(profiles.length===1?'LinkedIn profile saved.':profiles.length+' LinkedIn profiles saved.');
           onSaved();
           return;
@@ -131,7 +140,7 @@ export function AdminLinkedIn({onSaved}:{onSaved:()=>void}) {
       </label>)}</div>
       <button className="action-button" disabled={busy||!changed.length}>{busy?'Saving…':company?'Save LinkedIn changes':'Save LinkedIn profile'}</button>
     </>}
-    {message&&<p role="status">{message}</p>}
+    {message&&<p role="status">{message} {published&&company&&<a href={'#'+year+'/company/'+encodeURIComponent(company.key)}>View company page →</a>}</p>}
     {error&&<p role="alert">{error} {jobId&&<a href={'#admin/operations?job='+jobId}>View job →</a>}</p>}
   </form>;
 }

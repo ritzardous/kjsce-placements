@@ -6,10 +6,10 @@ import type { DashboardResponse } from '../../shared/statistics';
 
 const dashboards = new Map<string, {version:string;data:DashboardResponse}>();
 const pending = new Map<string, Promise<DashboardResponse>>();
-export function loadDashboard(year:number):Promise<DashboardResponse> {
+export function loadDashboard(year:number, { fresh = false }: { fresh?: boolean } = {}):Promise<DashboardResponse> {
   const key = `${getFirebase().auth.currentUser?.uid}:${year}`;
   const existing = pending.get(key);
-  if (existing) return existing;
+  if (existing && !fresh) return existing;
   const request = fetchDashboard(year).finally(() => { if (pending.get(key) === request) pending.delete(key); });
   pending.set(key, request);
   return request;
@@ -51,8 +51,9 @@ async function fetchDashboard(year: number): Promise<DashboardResponse> {
 
 /** Observe only the tiny publication pointer; download the dataset only when it changes. */
 export function watchDashboardVersion(year: number, changed: () => void) {
-  let version: string | undefined;
-  return onSnapshot(doc(getFirebase().db, 'batches', String(year)), snapshot => {
+  const {db,auth}=getFirebase();
+  let version = dashboards.get(auth.currentUser?.uid+':'+year)?.version;
+  return onSnapshot(doc(db, 'batches', String(year)), {includeMetadataChanges:true}, snapshot => {
     if (snapshot.metadata.fromCache) return;
     const next = snapshot.data()?.activeVersion as string | undefined;
     if (version !== undefined && next !== version) changed();

@@ -90,3 +90,22 @@ test('keyboard navigation, user-panel focus return and dark compact layouts stay
  await expect(page.locator('.admin-record-list button')).toHaveCount(1);const row=page.locator('.admin-record-list button').filter({hasText:'Test Student'});await row.focus();await page.keyboard.press('Enter');const panel=page.getByRole('region',{name:'User details',exact:true});await expect(panel.getByRole('heading',{name:'Test Student',exact:true})).toBeFocused();await panel.getByRole('button',{name:'← Back to user results',exact:true}).focus();await page.keyboard.press('Enter');await expect(row).toBeFocused();
  await page.getByRole('button',{name:'Switch to dark mode',exact:true}).click();await expect(page.locator('html')).toHaveAttribute('data-theme','dark');await row.click();const contrast=await row.evaluate(button=>{const luminance=(rgb:string)=>{const values=rgb.match(/[0-9.]+/g)!.slice(0,3).map(Number).map(value=>{value/=255;return value<=.04045?value/12.92:((value+.055)/1.055)**2.4;});return values[0]*.2126+values[1]*.7152+values[2]*.0722;};const a=luminance(getComputedStyle(button.querySelector('strong')!).color),b=luminance(getComputedStyle(button).backgroundColor);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);});expect(contrast).toBeGreaterThanOrEqual(4.5);for(const width of [320,640,1280]){await page.setViewportSize({width,height:800});await contained(page);}await page.setViewportSize(info.project.name==='mobile'?{width:393,height:851}:{width:1280,height:800});await page.screenshot({animations:'disabled',path:'artifacts/admin-dark-'+info.project.name+'.png',fullPage:true});
 });
+
+test('saved LinkedIn profiles appear on the company page',async({page})=>{
+  await admin(page);
+  const dataset=await import('../../shared/dataset');
+  const source=dataset.datasetSchema.parse(JSON.parse(await readFile('data/placements-2027.json','utf8')));
+  const placement=source.placements.find(item=>item.candidates.length>0)!;
+  const candidate=placement.candidates[0];
+  const url='https://www.linkedin.com/in/emulator-test-'+randomUUID()+'/';
+  await page.goto('/#admin/data');
+  await page.getByText('Add or update a LinkedIn profile',{exact:true}).click();
+  await page.getByRole('searchbox',{name:'Search candidate by name'}).fill(candidate.name);
+  await page.getByRole('button',{name:new RegExp(candidate.roll_number)}).click();
+  await page.getByRole('textbox',{name:'LinkedIn profile URL'}).fill(url);
+  await page.getByRole('button',{name:'Save LinkedIn profile',exact:true}).click();
+  await expect(page.getByText('LinkedIn profile saved.',{exact:true})).toBeVisible({timeout:75000});
+  await page.goto('/#2027/company/'+encodeURIComponent(placement.company.normalized_name));
+  const row=page.getByRole('row').filter({hasText:candidate.roll_number}).first();
+  await expect(row.getByRole('link',{name:/LinkedIn/})).toHaveAttribute('href',url);
+});
