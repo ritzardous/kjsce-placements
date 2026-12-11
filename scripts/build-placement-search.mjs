@@ -13,6 +13,13 @@ const approvedPages = z.array(z.object({
 const escape = value => String(value).replace(/[&<>"']/g, character =>
   ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[character]);
 
+function candidateLabel(name) {
+  const words = name.trim().split(/\s+/).filter(word => /[\p{L}\p{N}]/u.test(word));
+  if (words.length <= 2) return escape(name);
+  const shortName = words[0]+' '+words.at(-1);
+  return escape(shortName)+' <small>(listed as '+escape(name)+')</small>';
+}
+
 export async function buildPlacementSearch(output, input = '[]') {
   const parsed = approvedPages.safeParse(JSON.parse(input));
   if (!parsed.success) throw new Error('Invalid approved placement search export. Check its fields and limits.');
@@ -26,17 +33,18 @@ export async function buildPlacementSearch(output, input = '[]') {
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escape(title)}</title><meta name="description" content="${escape(description)}">
 <link rel="canonical" href="${origin+path}">${indexable?'':'<meta name="robots" content="noindex">'}
-<style>:root{color-scheme:light dark}body{font:1rem/1.6 system-ui;max-width:48rem;margin:3rem auto;padding:0 1.25rem}li{margin:.3rem 0}</style>
+<style>:root{color-scheme:light dark}body{font:1rem/1.6 system-ui;max-width:48rem;margin:3rem auto;padding:0 1.25rem}li{margin:.3rem 0}small{font-size:.875em}.company-link{display:inline-block;padding:.65rem 1rem;border:1px solid currentColor;border-radius:.45rem;font-weight:650;text-decoration:none}.company-link:hover{text-decoration:underline}</style>
 <body><header><a href="/">Placement Stats KJSCE</a></header><main>${body}</main></body></html>`);
   }
   for(const entry of entries) {
     const heading=entry.company+' placement results · Class of '+entry.year;
     const dashboard='/#'+entry.year+'/company/'+encodeURIComponent(entry.key);
-    await page(entry.path,heading+' | Somaiya',heading+' at '+college,
+    await page(entry.path,heading+' | Somaiya KJSCE',heading+' at '+college,
       '<p><a href="/placements/">All published results</a></p><h1>'+escape(heading)+'</h1><p>'+escape(college)+
-      '</p><h2>On-campus selections approved for public listing</h2><ul>'+
-      [...new Set(entry.candidates)].map(name=>'<li>'+escape(name)+'</li>').join('')+
-      '</ul><p><a href="'+dashboard+'">Sign in to view full company results</a></p>');
+      '</p><p><a class="company-link" href="'+dashboard+'">Open '+escape(entry.company)+' in Placement Stats →</a></p>'+
+      '<h2>On-campus selections approved for public listing</h2><ul>'+
+      [...new Set(entry.candidates)].map(name=>'<li>'+candidateLabel(name)+'</li>').join('')+
+      '</ul>');
   }
   const list = [2027,2026,2025].map(year=>{
     const rows=entries.filter(entry=>entry.year===year).sort((a,b)=>a.company.localeCompare(b.company));

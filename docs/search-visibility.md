@@ -32,3 +32,5 @@ Each export row has year (2025, 2026 or 2027), company (display name), key (the 
 After the first approved release, submit the sitemap and inspect representative company URLs in Search Console. Monitor impressions for candidate and company queries before expanding the export. Indexing and rankings depend on Google.
 
 The default production export is derived from the three maintainer-approved source snapshots in scripts/approved-placement-export.mjs. Class of 2025 requires an explicit on-campus label. Unlabeled Class of 2026 and 2027 records are included by maintainer approval, with known off-campus records excluded. If a snapshot changes, its public pages are omitted until reviewed again. Set APPROVED_PLACEMENT_SEARCH_JSON to [] to turn off the public listings.
+
+The public results show a first-and-last-name form for names with middle words and preserve the approved full name alongside it. The company and batch heading is followed by a direct link to the signed-in company view. The public page remains the canonical search landing page.
