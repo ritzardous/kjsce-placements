@@ -20,7 +20,8 @@ await writeFile(new URL('share/index.html', output), share);
 console.log(`Social preview: /share/ and /${imagePath}`);
 
 const { buildPlacementSearch } = await import('./build-placement-search.mjs');
-const placementPageCount = await buildPlacementSearch(output, process.env.APPROVED_PLACEMENT_SEARCH_JSON);
+const { approvedPlacementExport } = await import('./approved-placement-export.mjs');
+const placementPageCount = await buildPlacementSearch(output, process.env.APPROVED_PLACEMENT_SEARCH_JSON ?? await approvedPlacementExport());
 if (placementPageCount) {
   await writeFile(new URL('index.html', output), html.replace('</body>', '<footer><a href="/placements/">Public placement results</a></footer></body>'));
 }
