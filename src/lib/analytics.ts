@@ -70,6 +70,8 @@ export function analyticsEnabled(settings: { production: boolean; enabled?: stri
 export function analyticsReferrer(value: string): string {
   try {
     const url = new URL(value);
+    // Group referrals from the public directory without sending company or candidate details.
+    if (url.origin === analyticsOrigin && /^\/placements(?:\/|$)/.test(url.pathname)) return analyticsOrigin + '/placements/';
     // Authentication redirects must not become acquisition sources.
     if (!['http:', 'https:'].includes(url.protocol) || url.origin === analyticsOrigin || url.hostname === 'accounts.google.com' || url.hostname.endsWith('.firebaseapp.com')) return '';
     return url.origin + '/';

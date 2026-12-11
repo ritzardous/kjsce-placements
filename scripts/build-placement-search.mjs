@@ -39,12 +39,14 @@ export async function buildPlacementSearch(output, input = '[]') {
   for(const entry of entries) {
     const heading=entry.company+' placement results · Class of '+entry.year;
     const dashboard='/#'+entry.year+'/company/'+encodeURIComponent(entry.key);
+    const related = entries.filter(other=>other.key===entry.key && other.year!==entry.year);
+    const otherYears = related.length ? '<nav aria-label="Other batches"><h2>Other batches at '+escape(entry.company)+'</h2><ul>'+related.map(other=>'<li><a href="'+other.path+'">Class of '+other.year+'</a></li>').join('')+'</ul></nav>' : '';
     await page(entry.path,heading+' | Somaiya KJSCE',heading+' at '+college,
       '<p><a href="/placements/">All published results</a></p><h1>'+escape(heading)+'</h1><p>'+escape(college)+
       '</p><p><a class="company-link" href="'+dashboard+'">Open '+escape(entry.company)+' in Placement Stats →</a></p>'+
       '<h2>On-campus selections approved for public listing</h2><ul>'+
       [...new Set(entry.candidates)].map(name=>'<li>'+candidateLabel(name)+'</li>').join('')+
-      '</ul>');
+      '</ul>'+otherYears);
   }
   const list = [2027,2026,2025].map(year=>{
     const rows=entries.filter(entry=>entry.year===year).sort((a,b)=>a.company.localeCompare(b.company));

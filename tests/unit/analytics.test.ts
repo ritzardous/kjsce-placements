@@ -132,6 +132,7 @@ test('excessive product events are capped without suppressing real page views', 
   assert.ok(!JSON.stringify(commands).includes('private-'));
 });
 test('referrers discard paths, credentials, queries, fragments and authentication redirects', () => {
+  assert.equal(analyticsReferrer(analyticsOrigin + '/placements/2027/example/?query=private'), analyticsOrigin + '/placements/');
   assert.equal(analyticsReferrer('https://name:password@example.org/private/person?email=a#secret'), 'https://example.org/');
   for (const value of ['', 'invalid', 'javascript:alert(1)', analyticsOrigin + '/#account', 'https://accounts.google.com/login', 'https://placement-stats-kjsce.firebaseapp.com/__/auth/handler']) assert.equal(analyticsReferrer(value), '');
 });
