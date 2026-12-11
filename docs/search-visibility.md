@@ -22,3 +22,11 @@ Do not add keyword lists, fabricated salary figures, unreviewed recruiter claims
 4. Monitor indexing, query coverage and Core Web Vitals in Search Console. Repository metadata cannot guarantee rankings or indexing.
 
 The homepage includes the maintainer-supplied Google Search Console verification meta tag directly in `index.html`'s `<head>`. Retain it while the URL-prefix property uses HTML-tag verification. The tag is public ownership proof; it is not a server credential. Deploying it does not confirm that ownership verification, sitemap submission or indexing requests have been completed in Search Console; those steps remain with the property owner.
+
+## Approved placement search pages
+
+The build reads the optional server-side Vercel build variable APPROVED_PLACEMENT_SEARCH_JSON. This must be a reviewed export of on-campus selections approved for public indexing. Never populate it directly from the private dataset. The generator uses no Firebase credentials, API calls or Firestore reads. Its HTML and sitemap are served as static files. The signed-in dashboard remains separate.
+
+Each export row has year (2025, 2026 or 2027), company (display name), key (the exact dashboard company key), and candidates (an array of approved display names). Combine all approved entries for one company and batch into one row. Leave the variable unset until the public names are approved. With no export, the directory is noindex and the sitemap contains only the homepage. Remove names from the export and redeploy if approval is withdrawn, then request removal of outdated Google results as needed.
+
+After the first approved release, submit the sitemap and inspect representative company URLs in Search Console. Monitor impressions for candidate and company queries before expanding the export. Indexing and rankings depend on Google.

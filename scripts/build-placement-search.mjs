@@ -1,0 +1,50 @@
+import { mkdir, writeFile } from 'node:fs/promises';
+import { z } from 'zod';
+
+const origin = 'https://kjsce-placements.vercel.app';
+const college = 'K. J. Somaiya College of Engineering (KJSCE / KJSSE)';
+const label = z.string().trim().min(1).max(160);
+const approvedPages = z.array(z.object({
+  year: z.union([z.literal(2025), z.literal(2026), z.literal(2027)]),
+  company: label,
+  key: z.string().regex(/^[a-z0-9]+(?:[-_][a-z0-9]+)*$/).max(120),
+  candidates: z.array(label).min(1).max(1000),
+}).strict()).max(1000);
+const escape = value => String(value).replace(/[&<>"']/g, character =>
+  ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[character]);
+
+export async function buildPlacementSearch(output, input = '[]') {
+  const parsed = approvedPages.safeParse(JSON.parse(input));
+  if (!parsed.success) throw new Error('Invalid approved placement search export. Check its fields and limits.');
+  const entries = parsed.data.map(entry => ({...entry, path: '/placements/'+entry.year+'/'+entry.key.replaceAll('_','-')+'/'}));
+  if (new Set(entries.map(entry=>entry.path)).size !== entries.length) throw new Error('Duplicate placement search page.');
+  const indexPath = '/placements/';
+  async function page(path, title, description, body, indexable = true) {
+    const directory = new URL('.'+path,output);
+    await mkdir(directory,{recursive:true});
+    await writeFile(new URL('index.html',directory),`<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${escape(title)}</title><meta name="description" content="${escape(description)}">
+<link rel="canonical" href="${origin+path}">${indexable?'':'<meta name="robots" content="noindex">'}
+<style>:root{color-scheme:light dark}body{font:1rem/1.6 system-ui;max-width:48rem;margin:3rem auto;padding:0 1.25rem}li{margin:.3rem 0}</style>
+<body><header><a href="/">Placement Stats KJSCE</a></header><main>${body}</main></body></html>`);
+  }
+  for(const entry of entries) {
+    const heading=entry.company+' placement results · Class of '+entry.year;
+    const dashboard='/#'+entry.year+'/company/'+encodeURIComponent(entry.key);
+    await page(entry.path,heading+' | Somaiya',heading+' at '+college,
+      '<p><a href="/placements/">All published results</a></p><h1>'+escape(heading)+'</h1><p>'+escape(college)+
+      '</p><h2>On-campus selections approved for public listing</h2><ul>'+
+      [...new Set(entry.candidates)].map(name=>'<li>'+escape(name)+'</li>').join('')+
+      '</ul><p><a href="'+dashboard+'">Sign in to view full company results</a></p>');
+  }
+  const list = [2027,2026,2025].map(year=>{
+    const rows=entries.filter(entry=>entry.year===year).sort((a,b)=>a.company.localeCompare(b.company));
+    return rows.length ? '<h2>Class of '+year+'</h2><ul>'+rows.map(entry=>'<li><a href="'+entry.path+'">'+escape(entry.company)+'</a></li>').join('')+'</ul>' : '';
+  }).join('');
+  await page(indexPath,'Placement results | Somaiya KJSCE','Public on-campus placement results from '+college,
+    '<h1>Placement results</h1><p>'+escape(college)+'</p>'+(list||'<p>No results have been approved for public listing yet.</p>'),entries.length>0);
+  const paths=['/',...(entries.length?[indexPath,...entries.map(entry=>entry.path)]:[])];
+  await writeFile(new URL('sitemap.xml',output),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+paths.map(path=>'  <url><loc>'+origin+path+'</loc></url>').join('\n')+'\n</urlset>\n');
+  return entries.length;
+}

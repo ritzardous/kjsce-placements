@@ -18,3 +18,9 @@ const share = html
 await mkdir(new URL('share/', output), { recursive: true });
 await writeFile(new URL('share/index.html', output), share);
 console.log(`Social preview: /share/ and /${imagePath}`);
+
+const { buildPlacementSearch } = await import('./build-placement-search.mjs');
+const placementPageCount = await buildPlacementSearch(output, process.env.APPROVED_PLACEMENT_SEARCH_JSON);
+if (placementPageCount) {
+  await writeFile(new URL('index.html', output), html.replace('</body>', '<footer><a href="/placements/">Public placement results</a></footer></body>'));
+}

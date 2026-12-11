@@ -42,7 +42,7 @@
       "destination": "/share/index.html"
     },
     {
-      "source": "/((?!api/|assets/|social/).*)",
+      "source": "/((?!api/|assets/|social/|placements(?:/|$)).*)",
       "destination": "/index.html"
     }
   ]
