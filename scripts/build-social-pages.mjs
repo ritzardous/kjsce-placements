@@ -25,3 +25,5 @@ const placementPageCount = await buildPlacementSearch(output, process.env.APPROV
 if (placementPageCount) {
   await writeFile(new URL('index.html', output), html.replace('</head>', '<meta name="placement-directory" content="available"></head>').replace('</body>', '<noscript><a href="/placements/">Public placement results</a></noscript></body>'));
 }
+
+await import('./verify-placement-seo.mjs');

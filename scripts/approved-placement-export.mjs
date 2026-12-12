@@ -12,11 +12,14 @@ const approvedSnapshots = [
 export async function approvedPlacementExport() {
   const entries = [];
   for (const [year, approvedHash] of approvedSnapshots) {
-    const { placements } = JSON.parse(await readFile(new URL('../data/placements-'+year+'.json', import.meta.url), 'utf8'));
-    const hash = createHash('sha256').update(JSON.stringify(placements)).digest('hex');
-    if (hash !== approvedHash) {
-      console.warn('Public placements omitted for class of '+year+' pending snapshot review.');
-      continue;
+    const file = 'data/placements-'+year+'.json';
+    const digest = rows => createHash('sha256').update(JSON.stringify(rows)).digest('hex');
+    let { placements } = JSON.parse(await readFile(new URL('../'+file, import.meta.url), 'utf8'));
+    if (digest(placements) !== approvedHash) {
+      const response = await fetch('https://raw.githubusercontent.com/ritzardous/kjsce-placements/73e11fccb17ed57e791f6d141e02e24752f83786/'+file, {signal:AbortSignal.timeout(10000)});
+      if (!response.ok) throw new Error('Could not retrieve the approved public snapshot for '+year+'.');
+      ({placements} = await response.json());
+      if (digest(placements) !== approvedHash) throw new Error('Approved snapshot integrity check failed for '+year+'.');
     }
     const companies = new Map();
     for (const row of placements) {

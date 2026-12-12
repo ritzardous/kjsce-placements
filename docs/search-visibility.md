@@ -4,7 +4,7 @@
 
 ## Current public search surface
 
-The public, canonical landing page is `https://kjsce-placements.vercel.app/`. Its HTML provides a concise KJSCE placement title and description, a canonical URL and Open Graph/Twitter sharing metadata. The external `public/seo-init.js` bootstrap appends `WebSite` JSON-LD structured data to the document head. The XML sitemap intentionally lists only this page, and `robots.txt` advertises that sitemap.
+The public, canonical landing page is `https://kjsce-placements.vercel.app/`. Its HTML provides a concise KJSCE placement title and description, a canonical URL and Open Graph/Twitter sharing metadata. The external `public/seo-init.js` bootstrap appends `WebSite` JSON-LD structured data to the document head. The XML sitemap lists the homepage and the approved public placement pages, and `robots.txt` advertises that sitemap.
 
 The generated `/share/` page exists for social previews, not as a second search result. It carries `noindex, follow` and the landing page's canonical URL.
 
@@ -29,10 +29,16 @@ The build reads the optional server-side Vercel build variable APPROVED_PLACEMEN
 
 Each export row has year (2025, 2026 or 2027), company (display name), key (the exact dashboard company key), and candidates (an array of approved display names). Combine all approved entries for one company and batch into one row. An explicitly empty export makes the directory noindex and leaves only the homepage in the sitemap. Remove names from the export and redeploy if approval is withdrawn, then request removal of outdated Google results as needed.
 
-After the first approved release, submit the sitemap and inspect representative company URLs in Search Console. Monitor impressions for candidate and company queries before expanding the export. Indexing and rankings depend on Google.
+After the first approved release, submit the sitemap and inspect representative company URLs in Search Console. In Search Console Performance, filter Page with the regex /placements/(2025|2026|2027)/ and export a 28-day baseline. Repeat per batch and compare impressions, clicks and CTR against the prior 28 days. Inspect representative URLs in Page Indexing and record the report date when comparing results. Indexing and rankings depend on Google.
 
-The default production export is derived from the three maintainer-approved source snapshots in scripts/approved-placement-export.mjs. Class of 2025 requires an explicit on-campus label. Unlabeled Class of 2026 and 2027 records are included by maintainer approval, with known off-campus records excluded. If a snapshot changes, its public pages are omitted until reviewed again. Set APPROVED_PLACEMENT_SEARCH_JSON to [] to turn off the public listings.
+The default production export is derived from the three maintainer-approved source snapshots in scripts/approved-placement-export.mjs. Class of 2025 requires an explicit on-campus label. Unlabeled Class of 2026 and 2027 records are included by maintainer approval, with known off-campus records excluded. If the local snapshot changes, the build retrieves the pinned repository revision and verifies its hash. The previous production deployment stays available if the approved snapshot cannot be verified. Update the snapshot approval and revision together. To withdraw a listing, deploy an updated approved export or disable listings before requesting search removal. Set APPROVED_PLACEMENT_SEARCH_JSON to [] to turn off the public listings.
 
 The public results show a first-and-last-name form for names with middle words and preserve the approved full name alongside it. The company and batch heading is followed by a direct link to the signed-in company view. The public page remains the canonical search landing page.
 
 The public footer links to the placement directory when listings exist. Company pages link to matching company pages in other batches. Search Console measures organic impressions and clicks. Existing GA4 page views group entries from the static pages under the /placements/ referrer without sending company paths, queries, or candidate names. The directory itself loads no analytics script.
+
+## Outreach draft
+
+Subject: Public KJSCE placement results by batch
+
+Hi, Placement Stats has published the approved on-campus results for the Classes of 2025, 2026, and 2027. Students can browse by batch and company at https://kjsce-placements.vercel.app/placements/. If you maintain a placement or alumni resources page, could you include this link where it would help students find the results?

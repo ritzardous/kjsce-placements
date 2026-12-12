@@ -42,19 +42,28 @@ export async function buildPlacementSearch(output, input = '[]') {
     const related = entries.filter(other=>other.key===entry.key && other.year!==entry.year);
     const otherYears = related.length ? '<nav aria-label="Other batches"><h2>Other batches at '+escape(entry.company)+'</h2><ul>'+related.map(other=>'<li><a href="'+other.path+'">Class of '+other.year+'</a></li>').join('')+'</ul></nav>' : '';
     await page(entry.path,heading+' | Somaiya KJSCE',heading+' at '+college,
-      '<p><a href="/placements/">All published results</a></p><h1>'+escape(heading)+'</h1><p>'+escape(college)+
+      '<p><a href="/placements/'+entry.year+'/">Class of '+entry.year+' results</a></p><h1>'+escape(heading)+'</h1><p>'+escape(college)+
       '</p><p><a class="company-link" href="'+dashboard+'">Open '+escape(entry.company)+' in Placement Stats →</a></p>'+
       '<h2>On-campus selections approved for public listing</h2><ul>'+
       [...new Set(entry.candidates)].map(name=>'<li>'+candidateLabel(name)+'</li>').join('')+
       '</ul>'+otherYears);
   }
-  const list = [2027,2026,2025].map(year=>{
-    const rows=entries.filter(entry=>entry.year===year).sort((a,b)=>a.company.localeCompare(b.company));
-    return rows.length ? '<h2>Class of '+year+'</h2><ul>'+rows.map(entry=>'<li><a href="'+entry.path+'">'+escape(entry.company)+'</a></li>').join('')+'</ul>' : '';
-  }).join('');
+  const batches = [];
+  for (const year of [2027,2026,2025]) {
+    const rows = entries.filter(entry=>entry.year===year).sort((a,b)=>a.company.localeCompare(b.company));
+    if (!rows.length) continue;
+    const path = '/placements/'+year+'/';
+    const title = 'Class of '+year+' placement results';
+    batches.push({path,title});
+    await page(path,title+' | Somaiya KJSCE',title+' at '+college,
+      '<p><a href="/placements/">All batches</a></p><h1>'+title+'</h1><p>'+escape(college)+'</p>'+
+      '<p>Browse '+rows.length+' companies with approved public listings from reviewed on-campus placement announcements. Coverage is limited to those listings.</p><ul>'+
+      rows.map(entry=>'<li><a href="'+entry.path+'">'+escape(entry.company)+'</a></li>').join('')+'</ul>');
+  }
+  const list = batches.length ? '<ul>'+batches.map(batch=>'<li><a href="'+batch.path+'">'+batch.title+'</a></li>').join('')+'</ul>' : '';
   await page(indexPath,'Placement results | Somaiya KJSCE','Public on-campus placement results from '+college,
     '<h1>Placement results</h1><p>'+escape(college)+'</p>'+(list||'<p>No results have been approved for public listing yet.</p>'),entries.length>0);
-  const paths=['/',...(entries.length?[indexPath,...entries.map(entry=>entry.path)]:[])];
+  const paths=['/',...(entries.length?[indexPath,...batches.map(batch=>batch.path),...entries.map(entry=>entry.path)]:[])];
   await writeFile(new URL('sitemap.xml',output),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+paths.map(path=>'  <url><loc>'+origin+path+'</loc></url>').join('\n')+'\n</urlset>\n');
   return entries.length;
 }
