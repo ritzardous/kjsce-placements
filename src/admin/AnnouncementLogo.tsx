@@ -23,24 +23,25 @@ async function compressLogo(file: File) {
   } finally { bitmap.close(); }
 }
 
-export function AnnouncementLogo({text,logo,setLogo,disabled}:{
-  text:string;
+export function announcementCompany(text:string) {
+  try {
+    const fence=String.fromCharCode(96).repeat(3);
+    const clean=text.trim();
+    const payload=clean.startsWith(fence)&&clean.endsWith(fence) ? clean.slice(3,-3).replace(/^json\s*/i,'') : clean;
+    const result=announcementSchema.safeParse(JSON.parse(payload));
+    return result.success ? result.data.company : undefined;
+  } catch { return undefined; }
+}
+
+export function AnnouncementLogo({company,logo,inheritedLogo,setLogo,disabled}:{
+  company:{name:string;normalized_name:string}|undefined;
   logo:string;
+  inheritedLogo?:boolean;
   setLogo:(value:string)=>void;
   disabled:boolean;
 }) {
   const [error,setError]=useState('');
   const revision=useRef(0);
-  let company;
-  try {
-    const fence=String.fromCharCode(96).repeat(3);
-    const clean=text.trim();
-    const payload=clean.startsWith(fence)&&clean.endsWith(fence)
-      ? clean.slice(3,-3).replace(/^json\s*/i,'') : clean;
-    const result=announcementSchema.safeParse(JSON.parse(payload));
-    if(result.success)company=result.data.company;
-  } catch { /* Show the logo controls once the announcement can be read. */ }
-
   if(!company)return null;
   const existing=hasBundledCompanyLogo(company.normalized_name);
   return <fieldset className="announcement-logo">
@@ -57,7 +58,7 @@ export function AnnouncementLogo({text,logo,setLogo,disabled}:{
         catch(cause){if(current===revision.current)setError(cause instanceof Error?cause.message:'Could not read the image.');}
         finally{input.value='';}
       }}/></label>
-      {logo && <div className="announcement-logo-preview"><img src={logo} width={48} height={48} alt={company.name+' logo preview'}/><button type="button" disabled={disabled} onClick={()=>setLogo('')}>Remove logo</button></div>}
+      {logo && <div className="announcement-logo-preview"><img src={logo} width={48} height={48} alt={company.name+' logo preview'}/>{inheritedLogo?<span>Using the matched company’s logo</span>:<button type="button" disabled={disabled} onClick={()=>setLogo('')}>Remove logo</button>}</div>}
       {error && <p role="alert">{error}</p>}
     </>}
   </fieldset>;

@@ -11,6 +11,8 @@ export const companyGroups = [
   ['synergetics-it-services-india', 'Synergetics IT Services India', 'synergetics-information-technology-services-india-pvt-ltd'],
   ['icici-prudential-amc', 'ICICI Prudential AMC', 'icici-prudential-amc-ltd'],
   ['edra-labs', 'EDRA Labs', 'edra-labs-llp'],
+  // Maintainer confirmed the 2027 All Home result matches the 2026 employer.
+  ['all-home-bharat-platform-pvt-ltd', 'All Home Bharat Platform Pvt. Ltd', 'all-home', 'all-homes', 'all-home-bharat-platform'],
   // Maintainer confirmed these five identities on 14 November 2026.
   ['aptia', 'Aptia', 'aptia-india'],
   ['impactguru', 'ImpactGuru', 'impact-guru-technology-venture'],

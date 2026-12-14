@@ -1,5 +1,6 @@
+import { AnnouncementCompanyMatch, type CompanyMatch } from './AnnouncementCompanyMatch';
 import { AdminLinkedIn } from './AdminLinkedIn';
-import { AnnouncementLogo } from './AnnouncementLogo';
+import { AnnouncementLogo, announcementCompany } from './AnnouncementLogo';
 import { AppIcon } from '../ui/AppIcon';
 import { announcementSchema } from '../../shared/dataset';
 import {useEffect,useRef,useState} from 'react';
@@ -23,6 +24,7 @@ const announcementPrompt = `Transcribe one TPO placement announcement from the a
 
 export function AdminData({jobId}:{jobId?:string}) {
   const [announcementYear,setAnnouncementYear]=useState(2027);
+  const [companyMatch,setCompanyMatch]=useState<CompanyMatch|null>(null);
   const [announcement,setAnnouncement]=useState('');
   const [logo,setLogo]=useState('');
   const [announcementError,setAnnouncementError]=useState('');
@@ -33,6 +35,9 @@ export function AdminData({jobId}:{jobId?:string}) {
   const resume=useAdminQuery<{type:string;state:string;year:number;reason:string;sourceName:string}>('job',{id:jobId||'none'},!!jobId);
   useEffect(()=>{if(jobId&&resume.data&&['uploading','invalid'].includes(resume.data?.state||'')){setYear(resume.data.year);setReason(resume.data.reason);}},[jobId,resume.data?.year,resume.data?.reason]);
   async function scan(){setBusy(true);setError('');try{const job=await adminCall<{id:string}>('createJob',{type:'quality',reason:'Review company identities and current content validation',requestId:crypto.randomUUID()});location.hash=`#admin/data?job=${job.id}`;}catch(cause){setError(procedureError(cause));}finally{setBusy(false);}}
+  const parsedCompany=announcementCompany(announcement);
+  const chosenLogo=logo||companyMatch?.logo;
+  const chosenCompany=companyMatch&&parsedCompany ? {...parsedCompany,name:companyMatch.name,normalized_name:companyMatch.key} : parsedCompany;
   async function upload(mode: 'dataset'|'announcement' = 'dataset'){
     const appendAnnouncement=mode==='announcement';
     if(busy)return;
@@ -47,7 +52,7 @@ export function AdminData({jobId}:{jobId?:string}) {
       catch { throw Error('Paste only the single JSON object from the AI reply. Leave out the prompt, the example object and any surrounding chat text.'); }
       const parsed = announcementSchema.safeParse(value);
       if(!parsed.success) throw Error(parsed.error.issues.slice(0,4).map(issue=>issue.path.join('.')+': '+issue.message).join(' · '));
-      source=new File([JSON.stringify({...parsed.data, ...(logo?{uploadedLogo:logo}:{})})],'announcement.json',{type:'application/json'});
+      source=new File([JSON.stringify({...parsed.data, company:chosenCompany??parsed.data.company, ...(chosenLogo?{uploadedLogo:chosenLogo}:{})})],'announcement.json',{type:'application/json'});
     }
     if(!source)return;
     if(source.size>4_500_000)throw Error('Choose a placement JSON file up to 4.5 MB.');
@@ -68,7 +73,7 @@ export function AdminData({jobId}:{jobId?:string}) {
     // The URL is the recovery handle if the connection fails midway.
     location.hash=`#admin/data?job=${result.id}`;
     for(let index=0;index<chunks.length;index++){setUploadProgress(`Uploading source ${index+1} of ${chunks.length}…`);await adminCall('uploadChunk',{id:result.id,index,text:chunks[index]});}
-    setUploadProgress('Validating source and calculating changes…');await adminCall('validateImport',{id:result.id});setFile(null);if(appendAnnouncement){setAnnouncement('');setLogo('');}if(fileInput.current)fileInput.current.value='';state.refresh();resume.refresh();
+    setUploadProgress('Validating source and calculating changes…');await adminCall('validateImport',{id:result.id});setFile(null);if(appendAnnouncement){setAnnouncement('');setLogo('');setCompanyMatch(null);}if(fileInput.current)fileInput.current.value='';state.refresh();resume.refresh();
   }catch(cause){(appendAnnouncement?setAnnouncementError:setError)(procedureError(cause));resume.refresh();}finally{setBusy(false);setUploadProgress('');}}
   return <section>{jobId&&!busy&&<JobPanel key={`${jobId}-${resume.data?.state}`} id={jobId}/>}
   <details id="announcement-import" className="procedure-card admin-data-task" open={!jobId}>
@@ -83,9 +88,10 @@ export function AdminData({jobId}:{jobId?:string}) {
     </div>
     <details ref={promptDetails}><summary>View extraction prompt</summary><textarea aria-label="Extraction prompt" rows={10} readOnly value={announcementPrompt} className="announcement-prompt"/></details>
     <form className="announcement-import-form" onSubmit={event=>{event.preventDefault();void upload('announcement');}}>
-      <label>Graduation year<select value={announcementYear} disabled={busy} onChange={event=>setAnnouncementYear(Number(event.target.value))}>{[2027,2026,2025].map(value=><option key={value}>{value}</option>)}</select></label>
-      <label>Announcement JSON<textarea spellCheck={false} placeholder="Paste the JSON object from the AI reply" rows={7} value={announcement} disabled={busy} onChange={event=>{setAnnouncement(event.target.value);setLogo('');}}/></label>
-      <AnnouncementLogo text={announcement} logo={logo} setLogo={setLogo} disabled={busy}/>
+      <label>Graduation year<select value={announcementYear} disabled={busy} onChange={event=>{setAnnouncementYear(Number(event.target.value));setCompanyMatch(null);setLogo('');}}>{[2027,2026,2025].map(value=><option key={value}>{value}</option>)}</select></label>
+      <label>Announcement JSON<textarea spellCheck={false} placeholder="Paste the JSON object from the AI reply" rows={7} value={announcement} disabled={busy} onChange={event=>{setAnnouncement(event.target.value);setLogo('');setCompanyMatch(null);}}/></label>
+      <AnnouncementCompanyMatch key={announcementYear+':'+parsedCompany?.name} name={parsedCompany?.name??''} year={announcementYear} selected={companyMatch} onSelect={match=>{setCompanyMatch(match);setLogo('');}} disabled={busy}/>
+      <AnnouncementLogo company={chosenCompany} logo={chosenLogo??''} inheritedLogo={!logo&&Boolean(companyMatch?.logo)} setLogo={setLogo} disabled={busy}/>
       <label>Source and reason<textarea rows={2} value={reason} maxLength={500} disabled={busy} onChange={event=>setReason(event.target.value)}/></label>
       <button className="action-button" disabled={busy||!announcement.trim()||reason.trim().length<8}>Validate and preview</button>
     </form>
