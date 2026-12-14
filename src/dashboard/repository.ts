@@ -2,7 +2,7 @@ import { companyHighestCtc } from '../../shared/company-highest-ctc';
 import { doc, getDocFromServer, onSnapshot } from 'firebase/firestore';
 import { getFirebase } from '../lib/firebase';
 import { chunkId, manifestSchema, parseDashboard, versionSchema } from '../../shared/publication';
-import type { DashboardResponse } from '../../shared/statistics';
+import { combineAptiaResults, type DashboardResponse } from '../../shared/statistics';
 
 const dashboards = new Map<string, {version:string;data:DashboardResponse}>();
 const pending = new Map<string, Promise<DashboardResponse>>();
@@ -40,6 +40,7 @@ async function fetchDashboard(year: number): Promise<DashboardResponse> {
   if (hash !== version.payloadHash) throw new Error('Published data integrity check failed. Please ask the owner to run db:verify.');
   const dashboard = parseDashboard(JSON.parse(json));
   if (dashboard.statistics.batch.year !== year) throw new Error('Dashboard data belongs to a different batch.');
+  dashboard.statistics = combineAptiaResults(dashboard.statistics);
   // Derive company display values only after verifying the immutable publication.
   for (const company of dashboard.statistics.companies) {
     company.highestCtc = companyHighestCtc(company);

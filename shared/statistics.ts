@@ -1,3 +1,4 @@
+import { canonicalCompanyKey } from './company-identity.js';
 import type { Announcement, BatchConfig, Dataset } from './dataset.js';
 
 export const histogramBands = [
@@ -20,6 +21,9 @@ const ranking = (values: string[]) => {
 };
 const known = (values: (number | null)[]) => values.filter((v): v is number => v !== null);
 const max = (values: number[]) => values.length ? Math.max(...values) : null;
+
+const techKeywords = ['software', 'developer', 'engineer', 'sde', 'data', 'tech', 'it ', 'analyst', 'programmer', 'full stack', 'cloud', 'devops', 'ai', 'machine learning', 'ml '];
+const isTechCompany = (company: { roles: string[] }) => company.roles.some(role => techKeywords.some(keyword => (' ' + role.toLowerCase() + ' ').includes(keyword)));
 
 export function buildStatistics(dataset: Dataset, batch: BatchConfig) {
   const placements = dataset.placements;
@@ -66,7 +70,6 @@ export function buildStatistics(dataset: Dataset, batch: BatchConfig) {
   const values = known(batch.ctcWeighting === 'selection' ? candidates.map(c => c.ctc) : placements.map(p => p.compensation.ctc_value_lpa));
   const rolls = ranking(candidates.map(c => c.roll));
   const uniqueStudents = rolls.length;
-  const techKeywords = ['software', 'developer', 'engineer', 'sde', 'data', 'tech', 'it ', 'analyst', 'programmer', 'full stack', 'cloud', 'devops', 'ai', 'machine learning', 'ml '];
   return {
     batch, candidates, companies, branches, timeline,
     roles: ranking(candidates.map(c => c.role).filter(Boolean)),
@@ -84,7 +87,7 @@ export function buildStatistics(dataset: Dataset, batch: BatchConfig) {
       notConfirmedPlaced: batch.registeredStudents !== null ? Math.max(0, batch.registeredStudents - uniqueStudents) : null,
       firstDate: sorted.length ? sorted[0].result.declared_date : null, latestDate: sorted.at(-1)?.result.declared_date ?? null,
       multiBranchCompanies: companies.filter(c => c.branches.length > 1).length,
-      techCompanies: companies.filter(c => c.roles.some(r => techKeywords.some(k => (' ' + r.toLowerCase() + ' ').includes(k)))).length,
+      techCompanies: companies.filter(isTechCompany).length,
     },
   };
 }
@@ -98,4 +101,35 @@ export interface DashboardResponse { metadata: Dataset['metadata']; statistics: 
 export function highestCtcCompanies(companies: Company[], limit = 8) {
   return [...companies].filter(c => c.highestCtc !== null)
     .sort((a,b) => b.highestCtc! - a.highestCtc! || a.name.localeCompare(b.name)).slice(0,limit);
+}
+
+/** Group the reviewed Aptia aliases in dashboard views of existing publications. */
+export function combineAptiaResults(statistics: Statistics): Statistics {
+  if (statistics.batch.year !== 2026) return statistics;
+  const isAptia = (key: string) => canonicalCompanyKey(key) === 'aptia';
+  const aptia = statistics.companies.filter(company => isAptia(company.key));
+  if (aptia.length < 2) return statistics;
+
+  const announcements = aptia.flatMap(company => company.announcements);
+  const combined = buildStatistics({ metadata: {}, placements: announcements.map(announcement => ({
+    ...announcement, company: { ...announcement.company, normalized_name: 'aptia', name: 'Aptia' },
+  })) }, statistics.batch).companies[0];
+  // Preserve each original announcement, including the employer name as reported.
+  combined.announcements = announcements.sort((a, b) =>
+    (a.result.declared_date ?? '9999').localeCompare(b.result.declared_date ?? '9999'));
+  const companies = statistics.companies.flatMap(company =>
+    company === aptia[0] ? [combined] : isAptia(company.key) ? [] : [company]);
+  const normalize = <T extends { company: string; companyKey: string }>(row: T): T =>
+    isAptia(row.companyKey) ? { ...row, company: 'Aptia', companyKey: 'aptia' } : row;
+  const branches = statistics.branches.map(branch => {
+    if (!branch.candidates.some(row => isAptia(row.companyKey))) return branch;
+    const candidates = branch.candidates.map(normalize);
+    return { ...branch, candidates, companiesCount: new Set(candidates.map(row => row.companyKey)).size,
+      companyRanking: ranking(candidates.map(row => row.company)) };
+  });
+  return { ...statistics, companies, branches, candidates: statistics.candidates.map(normalize),
+    timeline: statistics.timeline.map(normalize), types: ranking(companies.map(company => company.type)),
+    summary: { ...statistics.summary, companies: companies.length,
+      multiBranchCompanies: companies.filter(company => company.branches.length > 1).length,
+      techCompanies: companies.filter(isTechCompany).length } };
 }

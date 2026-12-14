@@ -10,6 +10,8 @@ The company picker, client catalog, draft validation, statistics preview lookup,
 
 Do not infer identity from logos, fuzzy similarity or common parent brands. Oracle/Oracle Financial Services, ICICI AMC/life insurance, Godrej subsidiaries and hiring programmes such as TCS Ninja remain distinct unless explicitly reviewed. A later maintainer review on 14 November 2026 confirmed the Aptia, ImpactGuru, ION, Pravaayu and TransBnk pairs listed in the [catalog audit](company-catalog-audit.md). Those explicit mappings are now implemented. Colgate/Colgate Palmolive and the other unlinked identities remain separate. This is a bounded audit, not a claim that all historical facts are verified.
 
+The Class of 2026 dashboard groups Aptia and Aptia India under Aptia after verifying the publication. Both source announcements remain visible on the company page, and either company URL opens the combined view.
+
 Reproduce the catalog audit using `npx tsx scripts/repair-company-directory.ts --project placement-stats-kjsce --allow-production --cli-auth`. Add `--apply` for the idempotent additive repair. Audit and pre-run catalog backup files are written under ignored `artifacts/`; copy a backup before another run if retaining multiple versions. No private user content is written to the report.
 
 ## Ingestion defenses
