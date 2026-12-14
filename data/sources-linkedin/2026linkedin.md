@@ -280,6 +280,7 @@ ACG Inspection
 https://www.linkedin.com/in/mahesh-salunke/
 
 Aptia
+https://www.linkedin.com/in/ajit-pillai-53a43133b/
 https://www.linkedin.com/in/manitdoshi/
 https://www.linkedin.com/in/divaygalani/
 
