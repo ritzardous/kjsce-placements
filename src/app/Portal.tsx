@@ -41,7 +41,7 @@ export function PortalShell({ active, children, writing = false }: { active: str
   return <div className={`portal-shell${writing?' writing-workspace':''}`} data-app-page={active}><a className="skip-link" href="#portal-main" onClick={event => { event.preventDefault(); document.getElementById('portal-main')?.focus(); }}>Skip to content</a><AppHeader active={active}/><main className="portal-main" id="portal-main" tabIndex={-1}>{active !== 'home' && active !== 'admin' && !writing && <PageBack href={inProcedures ? '#procedures' : '#home'} label={inProcedures ? 'Company Procedures' : 'Home'}/>}{children}</main><PortalFooter />{!writing&&<MobileAppNav active={active}/>}<AppUtilities/></div>;
 }
 export function Landing({ deepLink = false }: { deepLink?: boolean }) { return <LandingPage deepLink={deepLink}/>; }
-function LiveBatchStatus() {
+function PlacementDataSync() {
   const [updated, setUpdated] = useState('');
   useEffect(() => {
     let active = true;
@@ -52,13 +52,26 @@ function LiveBatchStatus() {
     }).catch(() => { /* Batch selection stays available if the publication cannot load. */ });
     return () => { active = false; };
   }, []);
-  return <span className="year-live-status">
-    <SeasonStatus/>
-    {updated && <time dateTime={updated}>Synced {date(updated, true)}</time>}
-  </span>;
+  if (!updated) return null;
+  return <p className="placement-data-sync">
+    <span className="placement-data-sync-icon"><AppIcon name="clock" /></span>
+    <span className="placement-data-sync-copy">
+      <span>Latest data sync <span aria-hidden="true">·</span> Class of 2027</span>
+      <time dateTime={updated}>{date(updated, true)}</time>
+    </span>
+  </p>;
 }
 export function YearChoices() {
-  return <section aria-labelledby="years-title"><div className="portal-section-heading"><h2 id="years-title">Choose a batch</h2></div><div className="year-grid">{visibleYears.map(year => <a className={`year-card home-card ${year === 2027 ? 'year-card-live' : ''}`} key={year} href={routeHref('overview',year)}><div className="year-card-top"><span>{academicYear(year)}</span>{year === 2027 ? <LiveBatchStatus/> : <span className="year-status">HISTORICAL</span>}</div><h3>Class of {year}</h3><span className="year-card-link">View statistics <span aria-hidden="true">↗</span></span></a>)}</div></section>;
+  return <section aria-labelledby="years-title">
+    <div className="portal-section-heading batch-picker-heading">
+      <h2 id="years-title">Choose a batch</h2>
+      <PlacementDataSync />
+    </div>
+    <div className="year-grid">{visibleYears.map(year => <a className={`year-card home-card ${year === 2027 ? 'year-card-live' : ''}`} key={year} href={routeHref('overview',year)}>
+      <div className="year-card-top"><span>{academicYear(year)}</span>{year === 2027 ? <SeasonStatus /> : <span className="year-status">HISTORICAL</span>}</div>
+      <h3>Class of {year}</h3><span className="year-card-link">View statistics <span aria-hidden="true">↗</span></span>
+    </a>)}</div>
+  </section>;
 }
 export function Home({ statisticsOnly = false }: { statisticsOnly?: boolean }) {
   const { user } = useAuth();

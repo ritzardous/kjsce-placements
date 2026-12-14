@@ -236,12 +236,61 @@
   #app .company-table-controls ~ .table-wrap .card-table :is(th,td) { padding-inline:8px; }
 }
 
-.year-card-top .year-live-status {
-  display:inline-flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:2px 9px;
+.batch-picker-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 24px;
 }
-.year-card-top .year-live-status time {
-  font:400 11px/1.4 var(--font-body, sans-serif); color:var(--ink-soft);
-  white-space:nowrap; text-transform:none; letter-spacing:normal;
+.batch-picker-heading #years-title { margin: 0; }
+.batch-picker-heading .placement-data-sync {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px 10px 10px;
+  border: 1px solid color-mix(in srgb, var(--accent) 32%, var(--line-soft));
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+  line-height: 1.35;
+}
+.placement-data-sync-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+}
+.placement-data-sync .app-icon { width: 18px; height: 18px; }
+.placement-data-sync-copy { display: grid; gap: 3px; }
+.placement-data-sync time {
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .batch-picker-heading { gap: 10px 16px; }
+  .batch-picker-heading .placement-data-sync {
+    gap: 8px;
+    padding: 6px 10px 6px 6px;
+    border-radius: 8px;
+    font-size: 0.75rem;
+  }
+  .placement-data-sync-icon {
+    width: 26px;
+    height: 26px;
+    border-radius: 5px;
+  }
+  .placement-data-sync .app-icon { width: 14px; height: 14px; }
+  .placement-data-sync-copy { gap: 1px; }
+  .placement-data-sync time { font-size: 0.875rem; }
 }
 
 .company-cell {
