@@ -36,7 +36,7 @@ Community listings add Gracenote (Nielsen), Marico Limited and Morgan Stanley lo
 
 - **Brokentusk Technologies → Setu:** Setu publishes [Brokentusk's annual return](https://setu.co/Brokentusk_MGT-7_2023-24_certified.pdf). The asset comes from Setu's own website asset host.
 - **Transpure Solutions → Tranzily:** the company's [LinkedIn profile](https://in.linkedin.com/company/transpure) links its website to Tranzily. The logo is the header image on [Tranzily's website](https://tranzily.com).
-- **All Home Bharat Platform → Fiamarc:** the [official Fiamarc storefront](https://fiamarc.zohoecommerce.in/) identifies All Home Bharat Platform Pvt Ltd in its company description.
+- **All Home Bharat Platform** uses the [maintainer-supplied company logo](https://s3.ap-south-1.amazonaws.com/assets.ynos.in/startup-logos/YNOS587673.jpg) for both batches.
 - **Novel Jewels → Indriya:** the brand's [official governance document](https://www.igp.indriya.com/content/dam/njis/Governance.pdf) identifies Aditya Birla Novel Jewels. The asset is Indriya's official app icon.
 - **Watsun Infrabuild → Continuum group:** Continuum's [published financial statements](https://www.continuumenergy.in/uploads/assign_document/1710496766_Combined%20Financial%20Statements%20-%209M%20FY%202023-24.pdf) identify Watsun as a group subsidiary. Its entry uses the parent group's emblem; the displayed employer name remains Watsun.
 - **Sure Financial:** the [official Android listing](https://play.google.com/store/apps/details?id=com.sure.financial) links to `sure.financial`; this avoids an unrelated similarly named overseas firm.

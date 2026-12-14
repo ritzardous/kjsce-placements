@@ -81,6 +81,14 @@
     "source": "https://www.google.com/s2/favicons?domain_url=https%3A%2F%2Fakademika.in&sz=128"
   },
   {
+    "id": "all-home",
+    "aliases": [
+      "all-home-bharat-platform-pvt-ltd"
+    ],
+    "file": "/company-logos/all-home.jpg",
+    "source": "https://s3.ap-south-1.amazonaws.com/assets.ynos.in/startup-logos/YNOS587673.jpg"
+  },
+  {
     "id": "amazon",
     "aliases": [
       "amazon-india"
@@ -472,15 +480,6 @@
     "file": "/company-logos/ey.png",
     "website": "https://ey.com",
     "source": "https://www.google.com/s2/favicons?domain_url=https%3A%2F%2Fey.com&sz=128"
-  },
-  {
-    "id": "fiamarc",
-    "aliases": [
-      "all-home-bharat-platform-pvt-ltd"
-    ],
-    "file": "/company-logos/fiamarc.png",
-    "website": "https://fiamarc.zohoecommerce.in",
-    "source": "https://fiamarc.zohoecommerce.in/fiamarc_logo.png"
   },
   {
     "id": "fileago",

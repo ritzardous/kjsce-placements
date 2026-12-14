@@ -177,7 +177,7 @@ const brands = [
   ['setu', 'setu.co', ['brokentusk-technologies-pvt-ltd']],
   ['transpure', 'tranzily.com', ['transpure-solutions-pvt-ltd']],
   ['sure-financial', 'sure.financial', ['sure-financial']],
-  ['fiamarc', 'fiamarc.zohoecommerce.in', ['all-home-bharat-platform-pvt-ltd']],
+  ['all-home', '', ['all-home-bharat-platform-pvt-ltd']],
   ['lloyds-defence', 'lloydsdefence.in', ['lloyds-advance-defence-systems']],
   ['novel-jewels', 'indriya.com', ['novel-jewels-aditya-birla-jewellery']],
   ['rk-control', 'rkcipl.co.in', ['r-k-control-instruments-pvt-ltd']],
@@ -196,7 +196,7 @@ const directAssets = {
   fileago: ['https://fileago.com', 'svg'],
   setu: ['https://framerusercontent.com/images/mbFRne9qNTrOhiqc0h2DJuE0FDw.png', 'png'],
   transpure: ['https://tranzily.com/assets/img/logo.png', 'png'],
-  fiamarc: ['https://fiamarc.zohoecommerce.in/fiamarc_logo.png', 'png'],
+  'all-home': ['https://s3.ap-south-1.amazonaws.com/assets.ynos.in/startup-logos/YNOS587673.jpg', 'jpg'],
   'lloyds-defence': ['https://lloydsdefence.si/wp-content/uploads/2026/09/LADS-logo.png', 'png'],
   'novel-jewels': ['https://www.indriya.com/etc.clientlibs/noveljewels/clientlibs/clientlib-site/resources/images/196.png', 'png'],
   taabi: ['https://www.taabi.ai/assets/taabi-logo.png', 'png'],
@@ -285,7 +285,7 @@ for (let start = 0; start < selected.length; start += 6) {
       await writeFile(`public${file}`, bytes);
       const oldIndex = entries.findIndex(entry => entry.id === id);
       if (oldIndex !== -1) entries.splice(oldIndex, 1);
-      entries.push({ id, aliases: [...new Set([...aliases, ...(previous.find(entry => entry.id === id)?.aliases ?? [])])], file, website: `https://${domain}`, source, ...presentation[id] });
+      entries.push({ id, aliases: [...new Set([...aliases, ...(previous.find(entry => entry.id === id)?.aliases ?? [])])], file, ...(domain ? { website: `https://${domain}` } : {}), source, ...presentation[id] });
       console.log(`${id}: ${extension}`);
     } catch (error) { console.log(`${id}: skipped (${error.message})`); }
   }));
