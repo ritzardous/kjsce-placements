@@ -8,6 +8,7 @@ import { canonicalCompanyKey } from '../../shared/company-identity';
 
 const normalize = (key: string) => key.replaceAll('_', '-');
 export const hasBundledCompanyLogo = (key: string) => logos.has(normalize(key)) || logos.has(canonicalCompanyKey(key));
+export const PublicationLogoOverrides = createContext<unknown>(null);
 export const PublicationLogos = createContext<unknown>(null);
 
 export function CompanyLogo({ companyKey, name, size = 'regular' }: { companyKey: string; name: string; size?: 'regular' | 'small' | 'large' }) {
@@ -16,12 +17,16 @@ export function CompanyLogo({ companyKey, name, size = 'regular' }: { companyKey
   const key = canonicalCompanyKey(companyKey);
   const value = uploaded && typeof uploaded === 'object' && Object.hasOwn(uploaded,key)
     ? (uploaded as Record<string,unknown>)[key] : undefined;
-  const source = brand?.file ?? logos.get(key)?.file ??
+  const overrides = useContext(PublicationLogoOverrides);
+  const override = overrides && typeof overrides==='object' && Object.hasOwn(overrides,key)
+    ? (overrides as Record<string,unknown>)[key] : undefined;
+  const replacement = typeof override==='string' && override.length<=11000 && /^data:image\/webp;base64,[A-Za-z0-9+/]+={0,2}$/.test(override) ? override : undefined;
+  const source = replacement ?? brand?.file ?? logos.get(key)?.file ??
     (typeof value === 'string' && value.length <= 11000 && /^data:image\/webp;base64,[A-Za-z0-9+/]+={0,2}/.test(value) ? value : undefined);
   const [failedSource, setFailedSource] = useState<string>();
   const initials = name.replace(/[^\p{L}\p{N}\s]/gu, ' ').trim().split(/\s+/).slice(0, 2).map(word => word[0]).join('').toUpperCase();
   const showImage = source && failedSource !== source;
-  return <span className={`company-logo company-logo--${size}`} style={showImage && brand?.background ? { background: brand.background } : undefined} aria-hidden="true">
+  return <span className={`company-logo company-logo--${size}`} style={showImage && !replacement && brand?.background ? { background: brand.background } : undefined} aria-hidden="true">
     {showImage
       ? <img src={source} alt="" width="32" height="32" loading={size === 'large' ? 'eager' : 'lazy'} decoding="async" onError={() => setFailedSource(source)} />
       : <span className="company-logo-initials">{initials || '?'}</span>}

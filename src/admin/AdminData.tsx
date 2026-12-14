@@ -1,3 +1,4 @@
+import { AdminCompanyLogo } from './AdminCompanyLogo';
 import { AnnouncementCompanyMatch, type CompanyMatch } from './AnnouncementCompanyMatch';
 import { AdminLinkedIn } from './AdminLinkedIn';
 import { AnnouncementLogo, announcementCompany } from './AnnouncementLogo';
@@ -23,6 +24,7 @@ const announcementPrompt = `Transcribe one TPO placement announcement from the a
 }`;
 
 export function AdminData({jobId}:{jobId?:string}) {
+  const [logoEditorOpened,setLogoEditorOpened]=useState(false);
   const [announcementYear,setAnnouncementYear]=useState(2027);
   const [companyMatch,setCompanyMatch]=useState<CompanyMatch|null>(null);
   const [announcement,setAnnouncement]=useState('');
@@ -100,6 +102,9 @@ export function AdminData({jobId}:{jobId?:string}) {
   <details className="procedure-card admin-data-task">
     <summary>Add or update a LinkedIn profile</summary>
     <AdminLinkedIn onSaved={state.refresh} />
+  </details>
+  <details className="procedure-card admin-data-task" onToggle={event=>{if(event.currentTarget.open)setLogoEditorOpened(true);}}>
+    <summary>Replace a company logo</summary>{logoEditorOpened&&<AdminCompanyLogo/>}
   </details>
   <details className="procedure-card admin-data-task" open={resume.data?.state==='uploading'||undefined}>
     <summary>Advanced tools</summary><div className="admin-data-tools"><section className="procedure-card"><h2>Data quality</h2><p>Review company aliases, unknown references and invalid drafts. A scan reports issues without changing user content.</p><button type="button" disabled={busy} onClick={()=>void scan()}>Start quality scan</button></section><section className="procedure-card"><h2>{jobId&&resume.data?.state==='uploading'?'Resume source upload':'Replace a batch dataset'}</h2><p>Upload a complete batch dataset JSON file, up to 4.5 MB. For one announcement, use the paste form above. Validation and a comparison preview come before publication.</p><a href="#admin/data">Start a new import</a><form onSubmit={event=>{event.preventDefault();void upload();}}><label>Batch year<select value={year} disabled={busy||!!(jobId&&resume.data?.state==='uploading')} onChange={event=>setYear(Number(event.target.value))}>{[2025,2026,2027].map(value=><option key={value}>{value}</option>)}</select></label><label>Placement source JSON<input ref={fileInput} type="file" accept=".json,application/json" disabled={busy} onChange={event=>setFile(event.target.files?.[0]||null)}/></label><label>Import reason<textarea rows={2} value={reason} maxLength={500} disabled={busy} onChange={event=>setReason(event.target.value)}/></label><button className="action-button" type="submit" disabled={busy||!file||reason.trim().length<8}>Upload and validate</button></form></section></div></details>{busy&&<OperationStatus label={uploadProgress||'Preparing quality scan…'}/>} {error&&<p role="alert">{error}</p>}<details className="procedure-card admin-data-task"><summary>Published versions</summary><QueryState state={state}>{state.data&&<div className="admin-table-scroll"><table><caption>Placement publications by batch</caption><thead><tr><th>Batch</th><th>Active version</th><th>Published</th></tr></thead><tbody>{state.data.batches.map(batch=><tr key={batch.year}><th>{batch.year}</th><td><code>{batch.activeVersion?.slice(0,16)||'Not published'}</code></td><td>{batch.publishedAt?new Date(batch.publishedAt).toLocaleString('en-GB'):'—'}</td></tr>)}</tbody></table></div>}</QueryState></details></section>;

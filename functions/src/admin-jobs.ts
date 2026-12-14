@@ -14,7 +14,7 @@ export async function readDashboard(db:Firestore,year:number,version:string) {
   const payload=rows.map(row=>row.data()?.payload||'').join('');requireValue(sha256(payload)===manifest.payloadHash,'Published version failed integrity checks.');
   const dashboard=parseDashboard(JSON.parse(payload));requireValue(dashboard.statistics.batch.year===year,'The publication belongs to another year.');return dashboard;
 }
-function validAnnouncementLogo(value: unknown): value is string {
+export function validAnnouncementLogo(value: unknown): value is string {
   if (typeof value !== 'string' || value.length > 11000 || !/^data:image\/webp;base64,[A-Za-z0-9+/]+={0,2}$/.test(value)) return false;
   const image = Buffer.from(value.slice('data:image/webp;base64,'.length), 'base64');
   if (image.length < 30 || image.length > 8192 || image.toString('ascii',0,4) !== 'RIFF' ||

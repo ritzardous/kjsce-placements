@@ -15,10 +15,10 @@ export function procedureError(cause: unknown) {
   if (code.includes('permission-denied')) return 'You do not have access to this action. Ask the app owner to check your role and the community setup.';
   return cause instanceof Error ? cause.message : 'Could not complete the request. Please retry.';
 }
-export async function callProcedure<T>(name: string, data: unknown): Promise<T> {
-  if (import.meta.env.VITE_USE_FIREBASE_EMULATORS === 'true') return (await httpsCallable<unknown, T>(getFirebase().functions, name, { timeout: 20000 })(data)).data;
+export async function callProcedure<T>(name: string, data: unknown, timeout = 20000): Promise<T> {
+  if (import.meta.env.VITE_USE_FIREBASE_EMULATORS === 'true') return (await httpsCallable<unknown, T>(getFirebase().functions, name, { timeout })(data)).data;
   const token = await withTimeout(getFirebase().auth.currentUser?.getIdToken() ?? Promise.reject(new Error('Sign in with Google.')));
-  const response = await fetch('/api/procedures', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ name, data }), signal: AbortSignal.timeout(20000) });
+  const response = await fetch('/api/procedures', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ name, data }), signal: AbortSignal.timeout(timeout) });
   const result = await response.json().catch(() => null) as { data: T; error?: { code: string; message: string } } | null;
   if (!response.ok || !result || result.error) {
     const error = new Error(result?.error?.message || 'The community API is unavailable. Check its server setup and retry.') as Error & { code: string };

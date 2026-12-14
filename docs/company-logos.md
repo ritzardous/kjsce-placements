@@ -10,6 +10,10 @@
 - Logo mapping changes do not alter placement datasets, published statistics or authentication configuration. Catalog/profile updates use the separate [community company workflow](community-company-details.md). Brand assets reflect the retrieved websites' current branding, which may differ from branding during the placement year.
 - To add only missing assets, run `node scripts/fetch-company-logos.mjs --missing`. To refresh a few brands, use `--only=idfy,nsdl` (comma-separated IDs); omit flags to refresh all. Existing verified mappings remain available if a refresh fails. Review skipped downloads, inspect the resulting images, and run `npm run build`. A refresh is a manual maintenance step, not part of app startup or deployment. Company trademarks belong to their respective owners.
 
+## Replace a logo in Admin Data
+
+Open **Replace a company logo**, search by name, and select the company. Upload a PNG, JPEG, or WebP and review the compressed preview before saving. The replacement takes precedence over bundled logos in placement statistics for the Classes of 2025, 2026, and 2027. Saving stages and verifies each changed publication before switching the active versions together. Placement records keep their existing values.
+
 ## Coverage after this round
 
 Counts below refer to distinct company keys in each batch's placement dataset. Shared companies reuse assets, so the counts do not sum to the number of logo files.

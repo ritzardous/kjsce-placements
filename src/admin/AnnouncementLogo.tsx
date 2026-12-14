@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { announcementSchema } from '../../shared/dataset';
 import { CompanyLogo, hasBundledCompanyLogo } from '../dashboard/CompanyIdentity';
 
-async function compressLogo(file: File) {
+export async function compressLogo(file: File) {
   if (!['image/png','image/jpeg','image/webp'].includes(file.type) || file.size > 2_000_000) {
     throw new Error('Choose a PNG, JPEG or WebP image under 2 MB.');
   }

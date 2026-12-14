@@ -1,3 +1,4 @@
+import {replaceCompanyLogo} from './admin-company-logo.js';
 import type {Firestore} from 'firebase-admin/firestore';
 import type {Auth} from 'firebase-admin/auth';
 import {z} from 'zod';
@@ -11,7 +12,7 @@ import {dashboard,operations,auditTrail,analytics} from './admin-metrics.js';
 import {setCompanyHiring} from './admin-company-hiring.js';
 export async function adminApi(db:Firestore,auth:Auth,value:Actor|undefined,input:unknown) {
   const actor=await currentActor(db,auth,value,true);
-  const request=parse(z.object({action:z.enum(['overview','accountStats','users','user','changeUser','repairPreview','createJob','uploadChunk','validateImport','runJob','job','publish','rollback','operations','audit','analytics','setCompanyHiring']),payload:z.unknown().default({})}).strict(),input);
+  const request=parse(z.object({action:z.enum(['overview','accountStats','users','user','changeUser','repairPreview','createJob','uploadChunk','validateImport','runJob','job','publish','rollback','operations','audit','analytics','setCompanyHiring','replaceCompanyLogo']),payload:z.unknown().default({})}).strict(),input);
   try {
     switch(request.action){
       case 'overview':parse(z.object({}).strict(),request.payload);return await dashboard(db,actor);
@@ -30,6 +31,7 @@ export async function adminApi(db:Firestore,auth:Auth,value:Actor|undefined,inpu
       case 'operations':return await operations(db,request.payload);
       case 'audit':return await auditTrail(db,request.payload);
       case 'analytics':return await analytics(db,request.payload);
+      case 'replaceCompanyLogo':return await replaceCompanyLogo(db,actor,request.payload);
       case 'setCompanyHiring':return await setCompanyHiring(db,actor,request.payload);
     }
   }catch(error){await recordServiceFailure(db,actor.uid,request.action,error instanceof HttpsError?error.code:'internal','admin');throw error;}
