@@ -53,11 +53,11 @@ function PlacementDataSync() {
     return () => { active = false; };
   }, []);
   if (!updated) return null;
-  return <p className="placement-data-sync">
+  return <p className="placement-data-sync" title={`Class of 2027 data synced ${date(updated, true)}`}>
     <span className="placement-data-sync-icon"><AppIcon name="clock" /></span>
     <span className="placement-data-sync-copy">
       <span>Latest data sync <span aria-hidden="true">·</span> Class of 2027</span>
-      <time dateTime={updated}>{date(updated, true)}</time>
+      <time dateTime={updated}><span className="sync-date-full">{date(updated, true)}</span><span className="sync-date-short" aria-hidden="true">Synced {date(updated)}</span></time>
     </span>
   </p>;
 }
@@ -68,7 +68,7 @@ export function YearChoices() {
       <PlacementDataSync />
     </div>
     <div className="year-grid">{visibleYears.map(year => <a className={`year-card home-card ${year === 2027 ? 'year-card-live' : ''}`} key={year} href={routeHref('overview',year)}>
-      <div className="year-card-top"><span>{academicYear(year)}</span>{year === 2027 ? <SeasonStatus /> : <span className="year-status">HISTORICAL</span>}</div>
+      <div className="year-card-top"><span>{academicYear(year)}</span>{year === 2027 && <SeasonStatus />}</div>
       <h3>Class of {year}</h3><span className="year-card-link">View statistics <span aria-hidden="true">↗</span></span>
     </a>)}</div>
   </section>;
