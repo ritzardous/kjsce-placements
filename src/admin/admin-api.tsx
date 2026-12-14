@@ -2,7 +2,7 @@ import {useEffect,useRef,useState,type ReactNode} from 'react';
 import {callProcedure,procedureError} from '../procedures/procedures-api';
 import {FetchLoader} from '../ui/FetchLoader';
 export function adminCall<T>(action:string,payload:unknown={},timeout?:number):Promise<T>{return callProcedure<T>('adminWorkspace',{action,payload},timeout);}
-export function useAdminQuery<T>(action:string,payload:unknown={},timeout?:number,enabled=true) {
+export function useAdminQuery<T>(action:string,payload:unknown={},enabled=true) {
   const key=JSON.stringify(payload),[data,setData]=useState<T|null>(null),[error,setError]=useState(''),[loading,setLoading]=useState(true),[revision,setRevision]=useState(0);
   const generation=useRef(0);
   useEffect(()=>{if(!enabled){setLoading(false);setData(null);setError('');return;}const request=++generation.current;setLoading(true);setError('');setData(null);void adminCall<T>(action,JSON.parse(key)).then(result=>{if(request===generation.current)setData(result);}).catch(cause=>{if(request===generation.current)setError(procedureError(cause));}).finally(()=>{if(request===generation.current)setLoading(false);});return()=>{generation.current++;};},[action,key,revision,enabled]);
