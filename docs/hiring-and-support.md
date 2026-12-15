@@ -17,13 +17,13 @@ The initial selection, explicitly supplied by the maintainer, is:
 | `sharekhan-limited` | Sharekhan | Ongoing |
 | `wissen-technology` | Wissen Technology | Ongoing |
 
-Defaults apply only to existing directory records without a `hiring` field. No new company identity is created or merged, and no production data migration is required. An explicit saved `none` removes even an initial company from the section. Malformed metadata is not featured; the API requires maintainer review before overwriting it. Ongoing companies appear before upcoming ones, then alphabetically. If there are no featured companies, the section/preview is omitted.
+Defaults apply only to existing directory records without a `hiring` field. No new company identity is created or merged, and no production data migration is required. An explicit saved `none` removes even an initial company from the section. Malformed metadata is not featured; the API requires maintainer review before overwriting it. Ongoing companies always appear before upcoming ones with an animated theme-aware glow highlight (respecting `prefers-reduced-motion`), followed by custom priority order (when set) and then alphabetically. If there are no featured companies, the section/preview is omitted.
 
 ### Administrator workflow
 
 1. Open **Administration → Hiring** (`#admin/hiring`).
-2. Choose a company, or select a currently featured company to edit it.
-3. Choose **Ongoing**, **Upcoming**, or **Not featured**, then save.
+2. Drag companies (or use **Up** / **Down**) within **Ongoing companies** or **Upcoming companies** to arrange their priority order, then click **Save priority order**.
+3. Choose a company below (or click one from the priority lists) to set **Ongoing**, **Upcoming**, or **Not featured**, then save.
 
 Home and the directory listen to the verified-user company directory in Firestore and update without a page reload. Listeners are cleaned up on navigation/account changes. Errors offer retry; a stale admin form must reload the status before saving. Catalog seeding now merges directory fields so it preserves administrative hiring metadata and existing profile context.
 
@@ -36,11 +36,12 @@ The optional `procedureCompanies/{key}.hiring` object is separate from `years` (
   "status": "ongoing",
   "year": 2027,
   "version": 1,
+  "priority": 0,
   "updatedAt": 1794787200000
 }
 ```
 
-The timestamp is illustrative. The server owns version increments/timestamps. Old company records remain compatible. [company-hiring.ts](../shared/company-hiring.ts) contains the strict shared schemas and initial selection.
+The timestamp is illustrative. The server owns version increments/timestamps. `priority` is optional and set when administrators reorder companies via `reorderCompanyHiring`. Old company records remain compatible. [company-hiring.ts](../shared/company-hiring.ts) contains the strict shared schemas and initial selection.
 
 The existing authenticated `/api/procedures` endpoint accepts:
 

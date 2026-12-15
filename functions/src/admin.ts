@@ -9,10 +9,10 @@ import {accountStats,userList,userDetail,changeUser} from './admin-users.js';
 import {createJob,uploadChunk,validateImport,runJob,jobDetails,publish} from './admin-jobs.js';
 import {repairPreview} from './admin-quality.js';
 import {dashboard,operations,auditTrail,analytics} from './admin-metrics.js';
-import {setCompanyHiring} from './admin-company-hiring.js';
+import {reorderCompanyHiring, setCompanyHiring} from './admin-company-hiring.js';
 export async function adminApi(db:Firestore,auth:Auth,value:Actor|undefined,input:unknown) {
   const actor=await currentActor(db,auth,value,true);
-  const request=parse(z.object({action:z.enum(['overview','accountStats','users','user','changeUser','repairPreview','createJob','uploadChunk','validateImport','runJob','job','publish','rollback','operations','audit','analytics','setCompanyHiring','replaceCompanyLogo']),payload:z.unknown().default({})}).strict(),input);
+  const request=parse(z.object({action:z.enum(['overview','accountStats','users','user','changeUser','repairPreview','createJob','uploadChunk','validateImport','runJob','job','publish','rollback','operations','audit','analytics','setCompanyHiring','reorderCompanyHiring','replaceCompanyLogo']),payload:z.unknown().default({})}).strict(),input);
   try {
     switch(request.action){
       case 'overview':parse(z.object({}).strict(),request.payload);return await dashboard(db,actor);
@@ -33,6 +33,7 @@ export async function adminApi(db:Firestore,auth:Auth,value:Actor|undefined,inpu
       case 'analytics':return await analytics(db,request.payload);
       case 'replaceCompanyLogo':return await replaceCompanyLogo(db,actor,request.payload);
       case 'setCompanyHiring':return await setCompanyHiring(db,actor,request.payload);
+      case 'reorderCompanyHiring':return await reorderCompanyHiring(db,actor,request.payload);
     }
   }catch(error){await recordServiceFailure(db,actor.uid,request.action,error instanceof HttpsError?error.code:'internal','admin');throw error;}
 }

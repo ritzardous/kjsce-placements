@@ -1,4 +1,4 @@
-import { readCompanyHiring } from '../../shared/company-hiring';
+import { compareHiringCompanies, readCompanyHiring } from '../../shared/company-hiring';
 import {readConservation} from '../lib/read-conservation';
 import type { ProcedureCompany } from '../../shared/procedures';
 import { CompanyLogo } from '../dashboard/CompanyIdentity';
@@ -9,14 +9,14 @@ import '../styles/hiring-now.css';
 export function hiringCompanies(companies: ProcedureCompany[]) {
   return companies.filter(company=>!readConservation||company.hiring!==undefined).map(company => ({ ...company, hiring: readCompanyHiring(company.key, company.hiring) }))
     .filter(company => company.hiring.status !== 'none')
-    .sort((a, b) => Number(a.hiring.status === 'upcoming') - Number(b.hiring.status === 'upcoming') || a.name.localeCompare(b.name));
+    .sort(compareHiringCompanies);
 }
 export function HiringNow({ companies }: { companies: ProcedureCompany[] }) {
   const featured = hiringCompanies(companies);
   if (!featured.length) return null;
   return <section className="hiring-now" aria-labelledby="hiring-now-title">
     <header className="hiring-now-heading"><span className="hiring-cohort">Class of 2027 · In focus</span><h2 id="hiring-now-title"><em>A head start.</em></h2></header>
-    <div className="hiring-now-grid">{featured.map((company, index) => <a className="hiring-company" key={company.key} href={`#procedures/company?company=${encodeURIComponent(company.key)}`}>
+    <div className="hiring-now-grid">{featured.map((company, index) => <a className={`hiring-company hiring-company-${company.hiring.status}`} key={company.key} href={`#procedures/company?company=${encodeURIComponent(company.key)}`}>
       <span className="hiring-company-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span><CompanyLogo companyKey={company.key} name={company.name}/>
       <div className="hiring-company-copy"><h3>{company.name}</h3><span className={`hiring-state hiring-state-${company.hiring.status}`}>{company.hiring.status === 'ongoing' ? 'Ongoing' : 'Upcoming'}</span></div><AppIcon name="arrow"/>
     </a>)}</div>
