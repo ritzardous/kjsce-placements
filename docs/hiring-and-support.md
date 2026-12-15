@@ -17,7 +17,7 @@ The initial selection, explicitly supplied by the maintainer, is:
 | `sharekhan-limited` | Sharekhan | Ongoing |
 | `wissen-technology` | Wissen Technology | Ongoing |
 
-Defaults apply only to existing directory records without a `hiring` field. No new company identity is created or merged, and no production data migration is required. An explicit saved `none` removes even an initial company from the section. Malformed metadata is not featured; the API requires maintainer review before overwriting it. Ongoing companies always appear before upcoming ones with an animated theme-aware glow highlight (respecting `prefers-reduced-motion`), followed by custom priority order (when set) and then alphabetically. If there are no featured companies, the section/preview is omitted.
+Defaults apply only to existing directory records without a `hiring` field. No new company identity is created or merged, and no production data migration is required. An explicit saved `none` removes even an initial company from the section. Malformed metadata is not featured; the API requires maintainer review before overwriting it. Ongoing companies always appear before upcoming ones with a static theme-aware blue border and glow highlight, followed by custom priority order (when set) and then alphabetically. If there are no featured companies, the section/preview is omitted.
 
 ### Administrator workflow
 
