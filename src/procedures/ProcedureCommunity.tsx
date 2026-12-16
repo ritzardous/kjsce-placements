@@ -1,3 +1,4 @@
+import { ExperienceLike } from "./ExperienceLike";
 import { InviteWriter } from "./InviteWriter";
 import { trackProductEvent } from '../lib/analytics';
 import { trackChangedFilters, useAnalyticsContent, useAnalyticsSearch } from '../lib/analytics-hooks';
@@ -128,7 +129,7 @@ export function PostCard({
       {post.campus && <span className="procedure-badge">{post.campus}</span>}
       <RoundChips post={post} />
       <p>
-        {post.authorName} · {post.score} helpful votes
+        {post.authorName} · {post.upvotes ?? 0} {(post.upvotes ?? 0) === 1 ? "like" : "likes"}
       </p>
       <div className="procedure-actions">
         <a className="portal-link" href={`#procedures/${post.id}`}>
@@ -739,7 +740,7 @@ export function PostDetail({ id }: { id: string }) {
     return onSnapshot(
       doc(getFirebase().db, "procedurePosts", id, "votes", user.uid),
       (snap) => {
-        if (!votePending.current) setMyVote(snap.data()?.value || 0);
+        if (!votePending.current) setMyVote(snap.data()?.value === 1 ? 1 : 0);
       },
       (cause) => {
         if ((cause as { code?: string }).code?.includes("permission-denied")) {
@@ -775,10 +776,10 @@ export function PostDetail({ id }: { id: string }) {
         );
     }
   }
-  async function cast(value: number) {
+  async function toggleLike() {
     if (votePending.current || user?.uid === post?.authorUid) return;
     const previous = myVote,
-      next = previous === value ? 0 : value;
+      next = previous === 1 ? 0 : 1;
     votePending.current = true;
     setBusy(true);
     setError("");
@@ -789,12 +790,12 @@ export function PostDetail({ id }: { id: string }) {
         { id, value: next },
       );
       setMyVote(result.value);
-      trackProductEvent('vote', { action_type: next === 1 ? 'upvote' : next === -1 ? 'downvote' : 'remove' });
-      notify(next ? "Thanks for your feedback." : "Vote removed.");
+      trackProductEvent('vote', { action_type: next === 1 ? 'upvote' : 'remove' });
+      notify(next ? "Experience liked." : "Like removed.");
     } catch (cause) {
       setMyVote(previous);
       setError(procedureError(cause));
-      notify("Your vote could not be saved. Please try again.", "error");
+      notify("Your like could not be saved. Please try again.", "error");
     } finally {
       votePending.current = false;
       setBusy(false);
@@ -861,30 +862,9 @@ export function PostDetail({ id }: { id: string }) {
             </button>
             <ReportForm postId={id} context={postTitle(post)} />
           </ActionMenu>
-          <button
-            disabled={user?.uid === post.authorUid}
-            aria-disabled={busy || user?.uid === post.authorUid}
-            aria-busy={busy}
-            aria-label={`Upvote (${post.upvotes})`}
-            title="Helpful experience"
-            aria-pressed={myVote === 1}
-            onClick={() => void cast(1)}
-          >
-            <AppIcon name="up" />
-            {post.upvotes}
-          </button>
-          <button
-            disabled={user?.uid === post.authorUid}
-            aria-disabled={busy || user?.uid === post.authorUid}
-            aria-busy={busy}
-            aria-label={`Downvote (${post.downvotes})`}
-            title="Not helpful"
-            aria-pressed={myVote === -1}
-            onClick={() => void cast(-1)}
-          >
-            <AppIcon name="down" />
-            {post.downvotes}
-          </button>
+          <ExperienceLike liked={myVote === 1} count={post.upvotes ?? 0}
+            disabled={user?.uid === post.authorUid} busy={busy}
+            onToggle={() => void toggleLike()} />
         </div>
         {shareMessage && <p role="status">{shareMessage}</p>}
         {error && <p role="alert">{error}</p>}

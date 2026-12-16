@@ -18,7 +18,7 @@ On desktop, the Companies table shows a sorting tip on the first visit in a brow
 
 ## Community and administration
 
-Contributors choose a recruiter, write in a live formatted document, select attribution and save private drafts. Submission needs a valid company, recruitment route, graduation batch year, role and at least 60 meaningful body characters beyond headings/comments. Feedback supports revision/resubmission. Readers filter approved experiences, vote, bookmark and report content. Bookmarks can indicate unavailable or updated posts.
+Contributors choose a recruiter, write in a live formatted document, select attribution and save private drafts. Submission needs a valid company, recruitment route, graduation batch year, role and at least 60 meaningful body characters beyond headings/comments. Feedback supports revision/resubmission. Readers filter approved experiences, like, bookmark and report content. Bookmarks can indicate unavailable or updated posts. Existing upvotes count as likes, and the button can remove a like. The heart burst and count motion respect reduced-motion preferences. The existing helpful sort continues to use the published ranking score.
 
 Contributors choose On campus or Off campus before submitting. The choice is retained in private drafts, submitted revisions and approved posts; old untagged experiences remain unspecified rather than receiving an inferred route.
 

@@ -85,13 +85,16 @@ test('draft recovery, revision approval, voting and unpublishing work across con
     await readerPage.locator('.reader-context summary').click();
     await expect(readerPage.getByText('By Community contributor', { exact: false })).toBeVisible();
     await expect(readerPage.locator('.procedure-markdown')).toContainText('database fundamentals');
-    await readerPage.getByRole('button', { name: /Upvote/ }).click();
-    await expect(readerPage.getByRole('button', { name: /Upvote/ })).toHaveText('1');
-    await expect(readerPage.getByRole('button', { name: /Upvote/ })).toHaveAttribute('aria-busy','false');
+    const like = readerPage.getByRole('button', { name: /^(Like|Unlike) experience/ });
+    await like.click();
+    await expect(like).toHaveText('1');
+    await expect(like).toHaveAttribute('aria-busy', 'false');
+    await expect(like).toHaveAttribute('aria-pressed', 'true');
     await db.doc(`procedureLimits/${(await signInGoogleUid(readerPage))}-vote`).delete();
-    await readerPage.getByRole('button', { name: /Downvote/ }).click();
-    await expect(readerPage.getByRole('button', { name: /Downvote/ })).toHaveText('1');
-    await expect(readerPage.getByRole('button', { name: /Upvote/ })).toHaveText('0');
+    await like.click();
+    await expect(like).toHaveText('0');
+    await expect(like).toHaveAttribute('aria-pressed', 'false');
+    await expect(readerPage.getByRole('button', { name: /Downvote/ })).toHaveCount(0);
     await readerPage.screenshot({ path: `artifacts/procedures-post-${test.info().project.name}.png`, fullPage: true });
     expect(await readerPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 

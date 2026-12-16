@@ -89,7 +89,7 @@ test('optimistic draft saves reject stale tabs, and changes requested can be rev
   await review(db, admin, { id, revision: 3, decision: 'approved', feedback: '' });
   assert.equal((await db.doc(`procedurePosts/${id}`).get()).data()!.body, body + ' Additional preparation advice.');
 });
-test('concurrent readers have exact totals; vote switching/removal, self-votes and unpublishing are enforced', async () => {
+test('concurrent likes stay exact and legacy downvotes can become likes', async () => {
   const { actor, id } = await fixture();
   await review(db, admin, { id, revision: 1, decision: 'approved', feedback: '' });
   await assert.rejects(vote(db, actor, { id, value: 1 }));
@@ -99,11 +99,17 @@ test('concurrent readers have exact totals; vote switching/removal, self-votes a
   assert.deepEqual([data.score, data.upvotes, data.downvotes], [6, 6, 0]);
   await vote(db, readers[0], { id, value: 1 }); // Retry does not count twice.
   await db.doc(`procedureLimits/${readers[0].uid}-vote`).delete();
-  await vote(db, readers[0], { id, value: -1 });
-  await db.doc(`procedureLimits/${readers[0].uid}-vote`).delete();
+  await assert.rejects(vote(db, readers[0], { id, value: -1 }));
   await vote(db, readers[0], { id, value: 0 });
   data = (await db.doc(`procedurePosts/${id}`).get()).data()!;
   assert.deepEqual([data.score, data.upvotes, data.downvotes], [5, 5, 0]);
+  // A reaction stored before likes were introduced must be replaceable.
+  await db.doc(`procedurePosts/${id}/votes/${readers[0].uid}`).set({ value: -1 });
+  await db.doc(`procedurePosts/${id}`).update({ score: 4, downvotes: 1 });
+  await db.doc(`procedureLimits/${readers[0].uid}-vote`).delete();
+  await vote(db, readers[0], { id, value: 1 });
+  data = (await db.doc(`procedurePosts/${id}`).get()).data()!;
+  assert.deepEqual([data.score, data.upvotes, data.downvotes], [6, 6, 0]);
   await assert.rejects(unpublish(db,admin,{id,expectedRevision:0,reason:'Stale publication view'}),/published version changed/);
   const unpublished=await unpublish(db, admin, { id, expectedRevision:1, reason: 'Needs correction' });
   assert.ok(unpublished.auditId);

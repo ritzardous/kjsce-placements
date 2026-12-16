@@ -33,7 +33,7 @@ IDs below are 1–100 ASCII letters, digits or hyphens. Versions/revisions are n
 | `reviewProcedure` | `{id, revision, decision, feedback}` | `{status}` | Admin |
 | `unpublishProcedure` | `{id, expectedRevision, reason}` | `{unpublished, auditId?}` | Admin; makes a published experience private |
 | `deleteProcedure` | `{id, expectedRevision, reason}` | `{deleted, auditId?}` | Admin; permanently removes the post, revisions, votes, questions and reports |
-| `setProcedureVote` | `{id, value}` where value is `-1`, `0`, `1` | `{value}` | Reader other than author |
+| `setProcedureVote` | `{id, value}` where `1` likes the experience and `0` removes the reaction | `{value}` | Reader other than author |
 | `procedureCommunity` | `{action, payload}` | Action-specific below | Google user; some admin-only |
 | `adminWorkspace` | `{action, payload}` | Action-specific below | Admin |
 

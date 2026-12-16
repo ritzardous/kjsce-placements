@@ -1,0 +1,37 @@
+/* Like Burst unit-mass springs: heart 520/13, fill 300/26, count 260/20. */
+.experience-like-mark { display:inline-grid; place-items:center; position:relative; }
+.experience-like-mark svg { width:18px; height:18px; }
+.experience-like[aria-pressed=true] .experience-like-mark svg { fill:currentColor; color:var(--accent); }
+.experience-like-mark i {
+  position:absolute;
+  width:4px;
+  height:4px;
+  border-radius:50%;
+  background:var(--accent);
+  opacity:0;
+  pointer-events:none;
+}
+.experience-like-number {
+  display:inline-grid;
+  min-inline-size:2ch;
+  overflow:hidden;
+  font-variant-numeric:tabular-nums;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .experience-like-mark svg { transition:fill 360ms linear(0, 0.042, 0.141, 0.270, 0.407, 0.538, 0.656, 0.756, 0.838, 0.901, 0.949, 0.982, 1.005, 1.018, 1.026, 1.028, 1.028, 1.025, 1.022, 1.018, 1); }
+  .experience-like[data-burst][aria-pressed=true] svg {
+    animation:experience-like-pop 530ms linear(0, 0.159, 0.523, 0.924, 1.231, 1.379, 1.371, 1.254, 1.095, 0.954, 0.868, 0.846, 0.877, 0.936, 0.997, 1.041, 1.060, 1.055, 1.036, 1.011, 1);
+  }
+  .experience-like[data-burst][aria-pressed=true] i {
+    animation:experience-like-particle 500ms ease-out both;
+  }
+}
+@keyframes experience-like-pop {
+  from { transform:scale(.72); }
+  to { transform:scale(1); }
+}
+@keyframes experience-like-particle {
+  0% { opacity:0; transform:rotate(var(--burst-angle)) translateX(4px); }
+  20% { opacity:1; }
+  100% { opacity:0; transform:rotate(var(--burst-angle)) translateX(23px) scale(.3); }
+}

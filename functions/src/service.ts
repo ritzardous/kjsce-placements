@@ -143,16 +143,16 @@ export async function deleteProcedure(db: Firestore, actorValue: Actor | undefin
 }
 
 export async function vote(db: Firestore, actorValue: Actor | undefined, value: unknown) {
-  const actor = authorize(actorValue), input = parse(z.object({ id: idSchema, value: z.union([z.literal(-1), z.literal(0), z.literal(1)]) }).strict(), value);
+  const actor = authorize(actorValue), input = parse(z.object({ id: idSchema, value: z.union([z.literal(0), z.literal(1)]) }).strict(), value);
   const result=await db.runTransaction(async tx => {
     const postRef = db.doc(`procedurePosts/${input.id}`), voteRef = postRef.collection('votes').doc(actor.uid);
     const post = await tx.get(postRef), previous = await tx.get(voteRef);
     requireCondition(post.exists && post.data()!.published, 'This post is not available.');
-    requireCondition(post.data()!.authorUid !== actor.uid, 'You cannot vote on your own experience.');
+    requireCondition(post.data()!.authorUid !== actor.uid, 'You cannot like your own experience.');
     const before = previous.data()?.value ?? 0, after = input.value;
     if (before === after) return { value: after };
     const stampLimit = await limit(db, tx, actor, 'vote', 500);
-    tx.update(postRef, { score: post.data()!.score + after - before, upvotes: post.data()!.upvotes + Number(after === 1) - Number(before === 1), downvotes: post.data()!.downvotes + Number(after === -1) - Number(before === -1) });
+    tx.update(postRef, { score: post.data()!.score + after - before, upvotes: post.data()!.upvotes + Number(after === 1) - Number(before === 1), downvotes: post.data()!.downvotes - Number(before === -1) });
     if (after === 0) tx.delete(voteRef); else tx.set(voteRef, { value: after });
     stampLimit();
     return { value: after };

@@ -7,7 +7,7 @@ type Accounts = {
 type Counts = [string, number][];
 export type Insights = {
   actions:Counts; reasons:Counts; openReports:number; medianHours:number|null;
-  published:number; authors:number; companies:number; upvotes:number; downvotes:number;
+  published:number; authors:number; companies:number; upvotes:number;
 };
 
 function Metrics({values}:{values:Record<string,number>}) {
@@ -60,6 +60,6 @@ export function CommunityInsights({data,days}:{data:Insights;days:number}) {
       <Distribution title="Report reasons" rows={data.reasons}/>
     </div>
     <h2>Currently published · all dates</h2>
-    <Metrics values={{Experiences:data.published,Companies:data.companies,Contributors:data.authors,Upvotes:data.upvotes,Downvotes:data.downvotes}}/>
+    <Metrics values={{Experiences:data.published,Companies:data.companies,Contributors:data.authors,Likes:data.upvotes}}/>
   </>;
 }
