@@ -36,4 +36,3 @@
   color:var(--identity-muted); font-size:12px;
 }
 :is(#app,.portal-shell) .live-notice .season-status { color:var(--identity-ink); }
-.live-notice .season-linkedin-note { flex-basis:100%; }

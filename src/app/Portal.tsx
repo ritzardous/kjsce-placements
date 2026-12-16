@@ -52,12 +52,16 @@ function PlacementDataSync() {
     }).catch(() => { /* Batch selection stays available if the publication cannot load. */ });
     return () => { active = false; };
   }, []);
-  if (!updated) return null;
-  return <p className="placement-data-sync" title={`Class of 2027 data synced ${date(updated, true)}`}>
+  return <p className="placement-data-sync" title={updated ? `Class of 2027 data synced ${date(updated, true)}` : undefined}>
     <span className="placement-data-sync-icon"><AppIcon name="clock" /></span>
     <span className="placement-data-sync-copy">
       <span>Latest data sync <span aria-hidden="true">·</span> Class of 2027</span>
-      <time dateTime={updated}><span className="sync-date-full">{date(updated, true)}</span><span className="sync-date-short" aria-hidden="true">Synced {date(updated)}</span></time>
+      <span className="placement-data-sync-date">
+        {updated ? <time dateTime={updated}>
+          <span className="sync-date-full">{date(updated, true)}</span>
+          <span className="sync-date-short" aria-hidden="true">Synced {date(updated)}</span>
+        </time> : <span aria-label="Sync date unavailable">—</span>}
+      </span>
     </span>
   </p>;
 }
