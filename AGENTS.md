@@ -215,6 +215,13 @@ Use a short, descriptive branch name. `codex/` is used for Codex-created branche
 
 ### Commits
 
+These rules apply to humans, coding agents, and automation. Every new commit on a contribution branch or `main`, including squash commits, must use `type(scope): summary`.
+
+- Use a type from `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, or `revert`. Use a lowercase, descriptive scope such as `portal`, `placements`, or `hiring-ui`.
+- Use a specific, lowercase imperative summary without a trailing period. For example, `fix(procedures): simplify ongoing hiring card styling`. Subjects such as `subtle animation` and `Add official Kotak logo and company profile` are invalid.
+- Enable the repository's commit-message hook in each clone with `git config --local core.hooksPath .githooks`. Do not bypass it. Check every commit you are about to push, including the generated squash title when merging on GitHub. Fix invalid local subjects before pushing. Leave already shared history intact.
+
+
 - Keep commits focused and explain the observable reason for the change.
 - Do not mix refactors, formatting, dependency updates, and behavior changes in one commit unless they are inseparable.
 - Do not commit generated output, ignored artifacts, local credentials, or test traces.

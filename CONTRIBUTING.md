@@ -16,6 +16,9 @@ Use a fork or a branch with a descriptive name. `codex/` is used for Codex-creat
 
 ## Local workflow
 
+Every contributor, including agents and automation, must use the [commit message standard in AGENTS.md](AGENTS.md#commits). Enable the local validation hook once per clone with `git config --local core.hooksPath .githooks`. During PR review, check incoming commit subjects and set a compliant squash title before merging.
+
+
 ```sh
 npm ci
 npm ci --prefix functions
