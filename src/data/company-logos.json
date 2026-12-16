@@ -871,6 +871,15 @@
     "source": "https://www.kalkifashion.com/cdn/shop/files/Fav_512.jpg?v=1753505124"
   },
   {
+    "id": "kotak",
+    "aliases": [
+      "kotak"
+    ],
+    "file": "/company-logos/kotak.ico",
+    "website": "https://www.kotak.bank.in",
+    "source": "https://www.kotak.bank.in/etc/designs/kotak/clientlib-site/images/favicon.ico"
+  },
+  {
     "id": "kpmg",
     "aliases": [
       "kpmg"

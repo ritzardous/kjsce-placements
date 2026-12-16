@@ -1,0 +1,10 @@
+{
+  "roles": ["Associate – III Software Engineer"],
+  "ctcMinLpa": 8,
+  "ctcMaxLpa": 12,
+  "currency": "INR",
+  "period": "year",
+  "source": "maintainer",
+  "logoPath": "/company-logos/kotak.ico",
+  "website": "https://www.kotak.bank.in"
+}
