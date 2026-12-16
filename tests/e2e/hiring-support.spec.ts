@@ -79,7 +79,7 @@ test('admins control hiring focus and readers see changes without reloading', as
     await expect(page.locator('.hiring-company.hiring-company-ongoing')).toHaveCount(3);
     await expect(page.locator('.hiring-company.hiring-company-upcoming')).toHaveCount(1);
     expect(await page.locator('.hiring-company.hiring-company-ongoing').first().evaluate(node => getComputedStyle(node).animationName)).toBe('none');
-    expect(await page.locator('.hiring-company.hiring-company-ongoing').first().evaluate(node => getComputedStyle(node).boxShadow)).not.toBe('none');
+    expect(await page.locator('.hiring-company.hiring-company-ongoing').first().evaluate(node => getComputedStyle(node).boxShadow)).toBe('none');
     expect(await page.locator('.hiring-company.hiring-company-upcoming').first().evaluate(node => getComputedStyle(node).boxShadow)).toBe('none');
     await expect(page.locator('.hiring-company').filter({ hasText: 'Magellan' })).toContainText('Upcoming');
     await admin.getByRole('button', { name: 'Move Wissen Technology up', exact: true }).click();

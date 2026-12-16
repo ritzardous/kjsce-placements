@@ -1,8 +1,4 @@
 .hiring-now {
-    --hiring-glow-soft: color-mix(in srgb, var(--identity-blue) 28%, transparent);
-    --hiring-glow-strong: color-mix(in srgb, var(--identity-blue) 62%, transparent);
-    --hiring-ongoing-bg: color-mix(in srgb, var(--identity-blue) 8%, var(--surface));
-    --hiring-ongoing-border: color-mix(in srgb, var(--identity-blue) 68%, var(--identity-rule));
     display: grid;
     grid-template-columns: minmax(210px, .85fr) minmax(0, 2.15fr);
     column-gap: 44px;
@@ -14,13 +10,6 @@
     border-radius: 0;
     background: none;
     min-width: 0
-}
-
-[data-theme="dark"] .hiring-now {
-    --hiring-glow-soft: color-mix(in srgb, var(--identity-blue) 22%, transparent);
-    --hiring-glow-strong: color-mix(in srgb, var(--identity-blue) 48%, transparent);
-    --hiring-ongoing-bg: color-mix(in srgb, var(--identity-blue) 10%, var(--surface));
-    --hiring-ongoing-border: color-mix(in srgb, var(--identity-blue) 52%, var(--identity-rule))
 }
 
 .hiring-now-heading {
@@ -83,22 +72,6 @@
     background: var(--surface)
 }
 
-
-.hiring-company-ongoing {
-    background: var(--hiring-ongoing-bg);
-    border-color: var(--identity-blue);
-    box-shadow: 0 0 0 1px var(--hiring-glow-soft), 0 6px 20px -4px var(--hiring-glow-strong)
-}
-
-.hiring-company-ongoing:hover {
-    background: color-mix(in srgb, var(--identity-blue) 10%, var(--surface))
-}
-
-.hiring-company-ongoing .hiring-company-index {
-    color: var(--identity-blue);
-    font-weight: 600
-}
-
 .hiring-company-upcoming {
     opacity: .88
 }
@@ -135,9 +108,21 @@
 }
 
 .hiring-state-ongoing {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     color: var(--identity-blue);
     font-weight: 600;
     letter-spacing: .01em
+}
+
+.hiring-state-ongoing::before {
+    content: "";
+    flex: none;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: currentColor
 }
 
 .hiring-state-upcoming {
@@ -149,10 +134,6 @@
     height: 17px;
     color: var(--identity-muted);
     justify-self: end
-}
-
-.hiring-company-ongoing>.app-icon {
-    color: var(--identity-blue)
 }
 
 .hiring-now .hiring-curation {
