@@ -31,7 +31,7 @@ test('navigation, field validation and device-copy discard are clear and keyboar
   await page.getByRole('link',{name:'Share an experience',exact:false}).click();
   await expect(page.getByRole('heading',{level:1})).toHaveText('Share your experience');
   await expect(navigation).toHaveCount(0);
-  await page.getByRole('button',{name:'Submit for review',exact:true}).click();
+  await page.getByRole('button',{name:'Hold to submit for review',exact:true}).press('Space', { delay: 1300 });
   await expect(page.getByLabel('Company',{exact:true})).toBeFocused();
   await expect(page.getByLabel('Company',{exact:true})).toHaveAttribute('aria-invalid','true');
   await expect(page.getByRole('alert')).toContainText('Check these details');
@@ -161,7 +161,7 @@ test('account content management has clear actions and draft deletion cannot be 
  await page.getByLabel('Recruitment route',{exact:true}).selectOption('On campus');
  await page.getByLabel('Batch year (graduation)',{exact:true}).fill('2026');
  await expect(page.locator('#procedure-role')).toHaveValue('Graduate Technology Trainee');
- await page.getByRole('button',{name:'Submit for review',exact:true}).click();
+ await page.getByRole('button',{name:'Hold to submit for review',exact:true}).press('Space', { delay: 1300 });
  await expect(page.getByRole('heading',{name:'Pending approval',exact:true})).toBeVisible();
  await page.goto('/#procedures/contributions');
  await page.locator('.account-contributions .procedure-card .action-disclosure > summary').first().click();

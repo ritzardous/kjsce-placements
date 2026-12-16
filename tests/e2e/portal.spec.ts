@@ -36,7 +36,7 @@ test('main navigation has two areas, company stats own contacts, and account own
   await expect(page.getByRole('option', { name: /Barclays/ })).toContainText('2025');
   await expect(page.getByRole('option', { name: /Barclays/ })).toContainText('2027');
   await page.screenshot({ path: `artifacts/portal-contribute-${test.info().project.name}.png`, fullPage: true });
-  await expect(page.getByRole('button', { name: 'Submit for review' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Hold to submit for review' })).toBeVisible();
   const appNav = page.locator('nav.area-nav');
   await expect(appNav.locator('a')).toHaveCount(2);
   await expect(appNav).not.toBeVisible();

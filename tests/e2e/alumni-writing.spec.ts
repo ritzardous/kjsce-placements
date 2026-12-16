@@ -37,7 +37,7 @@ test('a company invitation survives sign-in and accepts writing with only the re
  await page.getByRole('button',{name:'Switch to dark mode'}).click();
  const title=page.getByLabel('Experience title (optional)',{exact:true});await title.focus();await expect(title).toHaveCSS('outline-style','none');
  await page.screenshot({path:'artifacts/alumni-editor-dark-'+info.project.name+'.png',fullPage:true});
- await page.getByRole('button',{name:'Submit experience',exact:true}).click();
+ await page.getByRole('button',{name:'Hold to submit',exact:true}).press('Space', { delay: 1300 });
  await expect(page.getByRole('heading',{name:'Pending approval',exact:true})).toBeVisible();
  await expect(page.locator('.studio-submission')).toContainText(text);
 });

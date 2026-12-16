@@ -18,5 +18,6 @@ import '../styles/product-footer.css';
 import '../styles/loading.css';
 import '../styles/internal-pages.css';
 import '../styles/interaction.css';
+import '../styles/publish-press.css';
 
 createRoot(document.getElementById('root')!).render(<React.StrictMode><App /></React.StrictMode>);

@@ -1,3 +1,4 @@
+import { PublishHoldButton } from '../ui/PublishHoldButton';
 import { writerCompany } from './bundled-company-directory';
 import { experienceOrigin, updateExperienceTarget } from '../app/navigation-context';
 import { trackProductEvent } from '../lib/analytics';
@@ -191,7 +192,7 @@ export function ProcedureEditor({ draftId, freshKey }: { draftId?: string; fresh
       <BackToContext />
       <div className="studio-masthead-actions">
         <button type="button" aria-label="Save now" disabled={locked || conflict} onClick={() => void enqueueSave().catch(failed)} className={`procedure-save-status studio-save-status ${saved === 'Saved to your account' ? 'is-saved' : ''}`} title={saved}><span role="status"><span className="studio-save-dot" aria-hidden="true" />{saved === 'Saved to your account' ? 'Saved' : saved === 'Saving…' ? 'Saving…' : saved === 'Drafts save automatically.' ? 'Autosave on' : saved}</span></button>
-        <button type="button" className="studio-save-button" aria-label="Submit experience" disabled={locked || conflict || companiesLoading || !selectedCompany} onClick={() => void send()}>Submit</button>
+        <PublishHoldButton className="studio-save-button" disabled={locked || conflict || companiesLoading || !selectedCompany} onConfirm={() => void send()}>Hold to submit</PublishHoldButton>
       </div>
     </div>
 
@@ -308,7 +309,7 @@ export function ProcedureEditor({ draftId, freshKey }: { draftId?: string; fresh
       <div className="studio-submit-actions">
         <ConfirmAction label="Cancel & back" title="Discard changes and go back?" description="New drafts will be removed from your profile. Existing drafts return to the version you opened. Published experiences stay unchanged." confirmLabel="Discard & go back" disabled={locked} onConfirm={() => void discardWriting()} tone="warning" />
         <button type="button" disabled={busy || leaving} title="Keep your draft and return to My contributions" onClick={() => void cancelWriting()}><AppIcon name="back" />{leaving ? (discarding.current ? 'Discarding changes…' : 'Keeping your draft…') : 'Save & close'}</button>
-        <button className="action-button" disabled={locked || conflict || companiesLoading || !companies.length} onClick={() => void send()}><AppIcon name={pending.current ? 'clock' : 'share'} />{busy ? 'Submitting…' : pending.current ? 'Pending approval' : 'Submit for review'}</button>
+        <PublishHoldButton className="action-button" disabled={locked || conflict || companiesLoading || !companies.length} onConfirm={() => void send()}><AppIcon name={pending.current ? 'clock' : 'share'} />{busy ? 'Submitting…' : pending.current ? 'Pending approval' : 'Hold to submit for review'}</PublishHoldButton>
       </div>
       {pending.current && <a href="#procedures/contributions?status=pending">View submission status ↗</a>}
     </div>

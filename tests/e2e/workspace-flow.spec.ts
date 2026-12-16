@@ -33,7 +33,7 @@ test('contributor workspace has one filter, compact rows and confirmed secondary
 });
 test('pending submission is read-only and account no longer duplicates writing management',async({page})=>{
  const uid=await signInGoogle(page),id=randomUUID();await db.doc(`procedureSubmissions/${id}`).set({ownerUid:uid,draft:{...initialProcedureDraft(),companyKey:'barclays',title:'Pending experience',body:'I attended a technical interview and explained my project design decisions.'},companyName:'Barclays',draftVersion:1,revision:1,status:'pending',hasPublished:false,feedback:'',updatedAt:Date.now()});
- await page.goto(`/#procedures/contribute?draft=${id}`);await expect(page.getByRole('heading',{name:'Pending approval',exact:true})).toBeVisible();await expect(page.getByRole('textbox')).toHaveCount(0);await expect(page.getByRole('button',{name:'Submit for review',exact:true})).toHaveCount(0);
+ await page.goto(`/#procedures/contribute?draft=${id}`);await expect(page.getByRole('heading',{name:'Pending approval',exact:true})).toBeVisible();await expect(page.getByRole('textbox')).toHaveCount(0);await expect(page.getByRole('button',{name:'Hold to submit for review',exact:true})).toHaveCount(0);
  await page.goto('/#account');await expect(page.locator('.account-contributions')).toHaveCount(0);await expect(page.getByRole('link',{name:/My writing/})).toBeVisible();
 });
 test('notifications keep secondary actions tucked away and the global bell has one trigger',async({page},info)=>{

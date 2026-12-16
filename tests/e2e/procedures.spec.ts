@@ -51,7 +51,7 @@ test('draft recovery, revision approval, voting and unpublishing work across con
   await expect(page.getByLabel('Your experience', { exact: true })).toContainText('database fundamentals');
   await page.getByRole('button', { name: 'Preview' }).click();
   await expect(page.locator('.procedure-markdown')).toContainText('SQL joins');
-  await page.getByRole('button', { name: 'Submit for review' }).click();
+  await page.getByRole('button', { name: 'Hold to submit for review' }).press('Space', { delay: 1300 });
   await expect(page.getByRole('button', { name: 'Pending approval', exact: true })).toBeDisabled({ timeout: 20000 });
   expect((await db.doc(`procedurePosts/${id}`).get()).exists).toBe(false);
   await page.goto('/#admin/procedures');
@@ -75,9 +75,9 @@ test('draft recovery, revision approval, voting and unpublishing work across con
     await adminPage.screenshot({ path: `artifacts/procedures-admin-${test.info().project.name}.png`, fullPage: true });
     await page.goto(`/#procedures/contribute?draft=${id}`);
     await expect(page.getByRole('button', {name:'Pending approval',exact:true})).toBeDisabled();
-    await adminPage.getByRole('button', { name: 'Approve', exact: true }).click();
+    await adminPage.getByRole('button', { name: 'Hold to approve', exact: true }).press('Space', { delay: 1300 });
     await expect(adminPage.locator(`button[data-submission-id="${id}"]`)).toHaveCount(0);
-    await expect(page.getByRole('button', {name:'Submit for review',exact:true})).toBeEnabled();
+    await expect(page.getByRole('button', {name:'Hold to submit for review',exact:true})).toBeEnabled();
     await expect(page.getByLabel('Your experience', {exact:true})).toContainText('database fundamentals');
 
     await signInGoogle(readerPage);
@@ -99,7 +99,7 @@ test('draft recovery, revision approval, voting and unpublishing work across con
     await expect(page.getByLabel('Your experience', { exact: true })).toBeEnabled();
     await page.getByLabel('Your experience', { exact: true }).fill('Updated experience: I attended an aptitude test and technical interview. Revise SQL joins, practise arrays, and prepare to explain your project design decisions.');
     await db.doc(`procedureLimits/${uid}-submit`).delete();
-    await page.getByRole('button', { name: 'Submit for review' }).click();
+    await page.getByRole('button', { name: 'Hold to submit for review' }).press('Space', { delay: 1300 });
     await expect(page.getByRole('button', { name: 'Pending approval', exact: true })).toBeDisabled({ timeout: 20000 });
     expect((await db.doc(`procedurePosts/${id}`).get()).data()!.body).toContain('database fundamentals');
     await adminPage.getByRole('button', { name: 'Refresh review queue', exact: true }).click();

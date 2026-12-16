@@ -56,10 +56,10 @@ test('submitted experiences expose direct approval and rejection with audited ou
   await db.doc(`procedureSubmissions/${id}`).set({ownerUid,draft,companyName:'Barclays',draftVersion:1,revision:1,status:'pending',hasPublished:false,feedback:'',updatedAt:now});
   await db.doc(`procedureSubmissions/${id}/revisions/1`).set({...draft,companyName:'Barclays',authorUid:ownerUid,authorName:'Contributor',revision:1,submittedAt:now});
   await page.goto(`/#admin/procedures?case=${id}`);
-  const approve=page.getByRole('button',{name:'Approve',exact:true}),reject=page.getByRole('button',{name:'Reject',exact:true});
+  const approve=page.getByRole('button',{name:'Hold to approve',exact:true}),reject=page.getByRole('button',{name:'Reject',exact:true});
   await expect(approve).toBeVisible();await expect(approve).toBeEnabled();await expect(reject).toBeVisible();
   await expect(page.getByRole('button',{name:'More review decisions',exact:true})).toHaveCount(0);
-  if(decision==='approved')await approve.click();
+  if(decision==='approved')await approve.press('Space', { delay: 1300 });
   else{
    await expect(reject).toBeDisabled();
    await page.getByRole('textbox',{name:'Review feedback / unpublish reason',exact:true}).fill('This submission does not describe a firsthand recruitment experience.');
