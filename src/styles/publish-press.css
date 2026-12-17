@@ -1,32 +1,76 @@
+.publish-press {
+  --publish-fill: linear-gradient(105deg, #4934a4, #6243bb);
+  --publish-marker: #fff;
+  position: relative;
+  isolation: isolate;
+}
+
+[data-theme=dark] .publish-press {
+  --publish-fill: linear-gradient(105deg, #c5afff, #e2c5ff);
+  --publish-marker: #302064;
+}
+
+.publish-press:not(.publish-press-ring)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--publish-marker), var(--publish-marker)) bottom / 100% 4px no-repeat,
+    var(--publish-fill);
+  clip-path: inset(0 100% 0 0);
+}
+
+.publish-press:enabled[data-holding="true"]::before {
+  clip-path: inset(0);
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  .publish-press {
-    /* Sampled unit-mass springs: stiffness/damping 520/20 (press) and 260/14 (release). */
-    --publish-press-spring: linear(0, 0.112, 0.367, 0.661, 0.919, 1.100, 1.195, 1.215, 1.183, 1.125, 1.062, 1.009, 0.973, 0.956, 0.954, 0.963, 0.976, 0.989, 1.000, 1.007, 1);
-    --publish-release-spring: linear(0, 0.116, 0.380, 0.682, 0.941, 1.119, 1.206, 1.217, 1.177, 1.113, 1.049, 0.997, 0.965, 0.952, 0.954, 0.966, 0.980, 0.994, 1.004, 1.009, 1);
-    position: relative;
-    isolation: isolate;
-    transition: scale 450ms var(--publish-press-spring);
+  .publish-press:not(.publish-press-ring)::before {
+    transition: clip-path 220ms ease-out;
   }
-
-  .publish-press::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    pointer-events: none;
-    background: currentColor;
-    opacity: .16;
-    clip-path: inset(0 100% 0 0);
-    transition: clip-path 650ms var(--publish-release-spring);
-  }
-
-  .publish-press:enabled[data-holding="true"] {
-    scale: .96;
-  }
-
   .publish-press:enabled[data-holding="true"]::before {
-    clip-path: inset(0);
-    transition: clip-path 1200ms linear;
+    transition: clip-path var(--publish-hold-duration) linear;
   }
+}
+
+.publish-press-indicator {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+}
+
+.publish-press-indicator .publish-press-meter {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  rotate: -90deg;
+}
+
+.publish-press-meter circle:first-child { opacity: .32; }
+.publish-press-progress {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  stroke-linecap: round;
+}
+.publish-press-ring[data-holding="true"] .publish-press-progress { stroke-dashoffset: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .publish-press-progress { transition: stroke-dashoffset 160ms ease-out; }
+  .publish-press-ring[data-holding="true"] .publish-press-progress {
+    transition: stroke-dashoffset var(--publish-hold-duration) linear;
+  }
+}
+
+@media (forced-colors: active) {
+  .publish-press:not(.publish-press-ring)::before { border-bottom: 4px solid Highlight; }
 }

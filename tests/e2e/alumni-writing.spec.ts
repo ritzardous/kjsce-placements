@@ -1,3 +1,4 @@
+import { openEditorLeave } from './editor-leave-helper';
 import {test,expect} from '@playwright/test';
 import {initializeApp} from 'firebase-admin/app';
 import {getAuth} from 'firebase-admin/auth';
@@ -26,6 +27,7 @@ test('a company invitation survives sign-in and accepts writing with only the re
  await expect(page.locator('#procedure-role')).toHaveValue('Technology Trainee');
  await expect(page.locator('.writing-company-context')).toContainText('Class of 2025');
  await expect(page.locator('.writing-company-context img')).toBeVisible();
+ await expect(page.locator('.studio-save-status')).toHaveText('Saved',{timeout:20000});
  await body.fill(text);
  await expect(page.locator('.studio-save-status')).toHaveText('Saved',{timeout:20000});
  expect(await body.evaluate((e:HTMLElement)=>e.scrollHeight<=e.clientHeight+2)).toBe(true);
@@ -37,8 +39,20 @@ test('a company invitation survives sign-in and accepts writing with only the re
  await page.getByRole('button',{name:'Switch to dark mode'}).click();
  const title=page.getByLabel('Experience title (optional)',{exact:true});await title.focus();await expect(title).toHaveCSS('outline-style','none');
  await page.screenshot({path:'artifacts/alumni-editor-dark-'+info.project.name+'.png',fullPage:true});
- await page.getByRole('button',{name:'Hold to submit',exact:true}).press('Space', { delay: 1300 });
- await expect(page.getByRole('heading',{name:'Pending approval',exact:true})).toBeVisible();
+ const phone = await page.evaluate(() => matchMedia('(max-width: 720px)').matches);
+ await expect(page.getByRole('button',{name:'Cancel & back',exact:true})).toHaveCount(phone ? 1 : 0);
+ await expect(page.getByRole('button',{name:'Save & close',exact:true})).toHaveCount(phone ? 1 : 0);
+ await expect(page.getByRole('button',{name:/^Hold to submit/})).toHaveCount(phone ? 2 : 1);
+ const submit = page.getByRole('button',{name:'Hold to submit for review',exact:true});
+ await submit.focus();
+ await page.keyboard.down('Space');
+ await expect(submit).toHaveAttribute('data-holding','true');
+ await expect(submit.locator('.publish-press-meter')).toBeVisible();
+ await page.keyboard.up('Space');
+ await expect(submit).toHaveAttribute('data-holding','false');
+ await expect(body).toHaveText(text);
+ await submit.press('Space', { delay: 1300 });
+ await expect(page.getByRole('heading',{name:'Pending approval',exact:true})).toBeVisible({timeout:15000});
  await expect(page.locator('.studio-submission')).toContainText(text);
 });
 
@@ -117,10 +131,19 @@ test('clear is visible and cancelling removes a new autosaved draft and device c
  await page.getByRole('button',{name:'Clear',exact:true}).click();await page.getByRole('dialog',{name:'Clear your writing?'}).getByRole('button',{name:'Clear writing',exact:true}).click();
  await expect(body).toHaveText('');await expect(page.locator('#procedure-companyKey')).toHaveValue('Barclays');
  await expect(page.getByLabel('Experience title (optional)',{exact:true})).toHaveValue('');await expect(page.getByLabel('Year you appeared',{exact:true})).toHaveValue('');await expect(page.getByLabel('Short summary (optional)',{exact:true})).toHaveValue('');await expect(page.getByRole('checkbox',{name:'Coding',exact:true})).not.toBeChecked();await expect(page.getByLabel('Coverage',{exact:true})).toHaveValue('Not specified');await expect(page.getByLabel('Did you get selected?',{exact:true})).toHaveValue('Not specified');await expect(page.getByLabel('Recruitment route',{exact:true})).toHaveValue('Off campus');await expect(page.getByLabel('Batch year (graduation)',{exact:true})).toHaveValue('2026');await expect(page.locator('#procedure-role')).toHaveValue('Graduate Technology Trainee');await expect(page.getByLabel('Public name',{exact:true})).toHaveValue('anonymous');await expect(page.getByLabel('Custom public name',{exact:true})).toHaveCount(0);
- await body.fill(text);await page.getByRole('button',{name:'Cancel & back',exact:true}).click();
- const dialog=page.getByRole('dialog',{name:'Discard changes and go back?'});await dialog.getByRole('button',{name:'Cancel',exact:true}).click();await expect(body).toContainText(text);
- await page.getByRole('button',{name:'Cancel & back',exact:true}).click();await dialog.getByRole('button',{name:'Discard & go back',exact:true}).click();
- await expect(page).toHaveURL(/#procedures$/,{timeout:20000});
+ await body.fill(text);
+ const leave = await openEditorLeave(page, 'discard');
+ if (await page.evaluate(() => innerWidth > 720)) {
+   const dialog = page.getByRole('dialog', { name: 'Save your draft before leaving?' });
+   const buttons = await dialog.getByRole('button').all();
+   expect(buttons).toHaveLength(3);
+   const rows = await Promise.all(buttons.map(async button => (await button.boundingBox())!.y));
+   expect(new Set(rows).size).toBe(1);
+ }
+ await leave.stay!.click();
+ await expect(body).toContainText(text);
+ await (await openEditorLeave(page, 'discard')).confirm.click();
+ await expect(page).toHaveURL(/#procedures(?:\/contributions)?$/,{timeout:20000});
  const db=getFirestore(initializeApp({projectId:'demo-placementstats'},'cancel-new-'+crypto.randomUUID()));const record=(await db.doc(`procedureSubmissions/${id}`).get()).data()!;
  expect(record.deleted).toBe(true);expect(record.draft).toBeUndefined();
  expect(await page.evaluate(({uid,id})=>Object.keys(localStorage).filter(key=>key.startsWith('procedure-backup:'+uid+':')).some(key=>JSON.parse(localStorage.getItem(key)||'{}').id===id),{uid,id})).toBe(false);
@@ -135,8 +158,8 @@ test('cancel restores an existing draft and never deletes its published experien
  await page.goto('/#procedures/contribute?draft='+id);const body=page.getByRole('textbox',{name:'Your experience',exact:true});await expect(body).toHaveText(text);
  await body.click();await body.press('ControlOrMeta+a');await page.keyboard.insertText('Replacement writing that must be discarded rather than kept in the account.');
  await expect(page.locator('.studio-save-status')).toHaveText('Saved',{timeout:20000});
- await page.getByRole('button',{name:'Cancel & back',exact:true}).click();await page.getByRole('dialog',{name:'Discard changes and go back?'}).getByRole('button',{name:'Discard & go back',exact:true}).click();
- await expect(page).toHaveURL(/#procedures$/,{timeout:20000});
+ await (await openEditorLeave(page, 'discard')).confirm.click();
+ await expect(page).toHaveURL(/#procedures(?:\/contributions)?$/,{timeout:20000});
  expect((await db.doc(`procedureSubmissions/${id}`).get()).data()!.draft.body).toBe(text);
  const post=(await db.doc(`procedurePosts/${id}`).get()).data()!;expect(post.published).toBe(true);expect(post.body).toBe(text);
 });

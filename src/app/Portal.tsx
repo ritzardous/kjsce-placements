@@ -21,24 +21,23 @@ export function AreaNav({ active }: { active: string }) {
   return <nav className="area-nav" aria-label="App"><div className="area-switcher">{areas.map(([key, label]) => <a key={key} href={key==='statistics'?statisticsHref:`#${key}`} aria-current={active === key ? 'page' : undefined}><AppIcon name={key==='statistics'?'chart':'book'}/><span>{label}</span></a>)}</div></nav>;
 }
 function Brand() { return <a className="brand" href="#home" aria-label="Placement Stats KJSCE home"><span className="brand-mark workspace-brand-mark" aria-hidden="true"><span>p</span><span className="brand-star">✳</span></span><span className="brand-name">Placement<br/>Stats.</span></a>; }
-export function AppHeader({active}:{active:string}) {
-  const onHome = location.hash.split('?')[0] === '#home';
+export function AppHeader({ active, batchPicker = false }: { active: string; batchPicker?: boolean }) {
   return <>
     <header className="app-header"><div className="app-header-inner">
       <Brand/>
-      {!onHome && <a className="home-control" href="#home" aria-label="Go to the year selection" title="Go to the year selection"><AppIcon name="home"/></a>}
+      {active !== 'home' && <a className="home-control" href="#home" aria-label="Go to the year selection" title="Go to the year selection"><AppIcon name="home"/></a>}
       <AuthControls/>
     </div></header>
-    <div className="workspace-area-navigation"><AreaNav active={active}/></div>
+    <div className="workspace-area-navigation">{batchPicker ? <div className="area-nav" aria-hidden="true" /> : <AreaNav active={active}/>}</div>
   </>;
 }
 export function PageBack({ href, label }: { href: string; label: string }) {
   return <a className="back-link page-back" href={href}><AppIcon name="back"/>{label}</a>;
 }
 export function PortalFooter() { return <ProductFooter/>; }
-export function PortalShell({ active, children, writing = false }: { active: string; children: ReactNode; writing?:boolean }) {
+export function PortalShell({ active, children, writing = false, batchPicker = false }: { active: string; children: ReactNode; writing?:boolean; batchPicker?: boolean }) {
   const inProcedures = active === 'procedures' && Boolean(parseRoute().parameter);
-  return <div className={`portal-shell${writing?' writing-workspace':''}`} data-app-page={active}><a className="skip-link" href="#portal-main" onClick={event => { event.preventDefault(); document.getElementById('portal-main')?.focus(); }}>Skip to content</a><AppHeader active={active}/><main className="portal-main" id="portal-main" tabIndex={-1}>{active !== 'home' && active !== 'admin' && !writing && <PageBack href={inProcedures ? '#procedures' : '#home'} label={inProcedures ? 'Company Procedures' : 'Home'}/>}{children}</main><PortalFooter />{!writing&&<MobileAppNav active={active}/>}<AppUtilities/></div>;
+  return <div className={`portal-shell${writing?' writing-workspace':''}`} data-app-page={active}><a className="skip-link" href="#portal-main" onClick={event => { event.preventDefault(); document.getElementById('portal-main')?.focus(); }}>Skip to content</a><AppHeader active={active} batchPicker={batchPicker}/><main className="portal-main" id="portal-main" tabIndex={-1}>{active !== 'home' && active !== 'admin' && !writing && <PageBack href={inProcedures ? '#procedures' : '#home'} label={inProcedures ? 'Company Procedures' : 'Home'}/>}{children}</main><PortalFooter />{!writing&&<MobileAppNav active={active}/>}<AppUtilities/></div>;
 }
 export function Landing({ deepLink = false }: { deepLink?: boolean }) { return <LandingPage deepLink={deepLink}/>; }
 function PlacementDataSync() {
@@ -56,12 +55,7 @@ function PlacementDataSync() {
     <span className="placement-data-sync-icon"><AppIcon name="clock" /></span>
     <span className="placement-data-sync-copy">
       <span>Latest data sync <span aria-hidden="true">·</span> Class of 2027</span>
-      <span className="placement-data-sync-date">
-        {updated ? <time dateTime={updated}>
-          <span className="sync-date-full">{date(updated, true)}</span>
-          <span className="sync-date-short" aria-hidden="true">Synced {date(updated)}</span>
-        </time> : <span aria-label="Sync date unavailable">—</span>}
-      </span>
+      <span className="placement-data-sync-date">{updated ? <time dateTime={updated}>{date(updated, true)}</time> : <span aria-label="Sync date unavailable">—</span>}</span>
     </span>
   </p>;
 }
@@ -79,7 +73,7 @@ export function YearChoices() {
 }
 export function Home({ statisticsOnly = false }: { statisticsOnly?: boolean }) {
   const { user } = useAuth();
-  return <PortalShell active={statisticsOnly ? 'statistics' : 'home'}><section className="portal-welcome"><h1>{statisticsOnly ? 'Placement Stats' : `Welcome${user?.displayName ? `, ${user.displayName.split(' ')[0]}` : ''}.`}</h1></section><YearChoices />{!statisticsOnly && <HomeExperienceCard/>}</PortalShell>;
+  return <PortalShell active={statisticsOnly ? 'statistics' : 'home'} batchPicker><section className="portal-welcome"><h1>{statisticsOnly ? 'Placement Stats' : `Welcome${user?.displayName ? `, ${user.displayName.split(' ')[0]}` : ''}.`}</h1></section><YearChoices />{!statisticsOnly && <HomeExperienceCard/>}</PortalShell>;
 }
 export function Account() {
   const { user, admin, busy, error, profileError, logout } = useAuth();

@@ -10,7 +10,9 @@ The configured production design uses Firebase Authentication/Firestore plus a t
 - Original-project authorized maintenance: `npm run dev` starts Vite on 5173 and a CLI-authenticated API on 5002. This server has a hard-coded live project, so changing `.env` does not retarget it.
 - Frontend-only: `npm run dev:web` needs cloud browser configuration and an independently configured API for community actions.
 
-Hold the writer’s submission buttons or the moderator’s approval button for 1.2 seconds with a pointer, Space, or Enter. Releasing early cancels the action. Reduced-motion preferences turn off the animated fill and spring release.
+Hold the writer’s submission buttons or the moderator’s approval button for 1.2 seconds with a pointer, Space, or Enter. Releasing early cancels the action. Reduced-motion preferences show a steady pressed state.
+
+On desktop, Back in the editor offers to save the draft, leave without saving, or keep writing. The desktop footer contains the submission action. The phone footer also offers Cancel & back and Save & close.
 
 ## Hosted activation
 

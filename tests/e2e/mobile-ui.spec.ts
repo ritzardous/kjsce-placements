@@ -15,6 +15,11 @@ for(const width of [320,390,430]) {
     await expect(page.getByRole('heading',{name:/Don’t prep/})).toBeVisible();
     await fits(page);
     await signInGoogle(page);
+    const syncBadge = page.locator('.placement-data-sync');
+    const syncDate = syncBadge.locator('time');
+    await expect(syncDate).toHaveText(/\d{2} \w{3} \d{4}/);
+    const badgeBox = (await syncBadge.boundingBox())!, dateBox = (await syncDate.boundingBox())!;
+    expect(dateBox.x + dateBox.width).toBeLessThan(badgeBox.x + badgeBox.width);
     const quick=page.getByRole('navigation',{name:'Quick navigation'});
     await expect(quick).toBeVisible();
     for(const link of await quick.getByRole('link').all()) {
@@ -77,6 +82,22 @@ for(const width of [320,390,430]) {
       }
       await expect(page.getByRole('combobox',{name:'Placement year'})).toHaveCount(0);await expect(page.getByRole('navigation',{name:'App',exact:true})).not.toBeVisible();
       if(width===390&&section==='overview')await page.screenshot({path:'artifacts/mobile-statistics-refined.png',fullPage:false});
+    }
+    if (width === 390) {
+      const dockHeight = (await quick.boundingBox())!.height;
+      for (const theme of ['light', 'dark']) {
+        const themeToggle = page.getByRole('button', { name: `Switch to ${theme} mode` });
+        if (await themeToggle.count()) await themeToggle.click();
+        for (const name of ['Account', 'Experiences', 'Statistics']) {
+          await quick.getByRole('link', { name, exact: true }).click();
+          const active = quick.getByRole(name === 'Statistics' ? 'button' : 'link', { name, exact: true });
+          await expect(active).toHaveAttribute('aria-current', 'page');
+          await expect(active).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+          expect((await quick.boundingBox())!.height).toBe(dockHeight);
+          const indicator = quick.locator('.mobile-nav-switch');
+          await expect.poll(async () => Math.abs((await indicator.boundingBox())!.x - (await active.boundingBox())!.x)).toBeLessThan(1);
+        }
+      }
     }
     await quick.getByRole('button',{name:'Statistics',exact:true}).click();
     const menu=page.getByRole('dialog');

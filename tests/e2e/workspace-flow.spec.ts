@@ -1,3 +1,4 @@
+import { openEditorLeave } from './editor-leave-helper';
 import { test, expect as baseExpect } from '@playwright/test';
 import { initializeApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
@@ -24,10 +25,10 @@ test('contributor workspace has one filter, compact rows and confirmed secondary
  await page.keyboard.press('Escape');await expect(rows.nth(0).locator('.action-disclosure')).not.toHaveAttribute('open','');
  await page.screenshot({path:`artifacts/workspace-contributions-${info.project.name}.png`,fullPage:true});
  await rows.nth(0).getByRole('link',{name:'Continue writing',exact:true}).click();
- await expect(page.getByRole('link',{name:'← Back to My contributions',exact:true})).toBeVisible();
+ await expect(page.getByRole('link',{name:'Back to My contributions',exact:true})).toBeVisible();
  await page.locator('.studio-optional > summary').click();await expect(page.getByLabel('Year you appeared',{exact:true})).toBeVisible();
  await page.screenshot({path:`artifacts/workspace-editor-${info.project.name}.png`,fullPage:true});
- await page.getByRole('link',{name:'← Back to My contributions',exact:true}).click();await expect(rows).toHaveCount(2);
+ await (await openEditorLeave(page, 'save')).confirm.click();await expect(rows).toHaveCount(2);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  for(const width of [320,390,768,1280,1920]){await page.setViewportSize({width,height:900});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);const field=await page.getByRole('combobox',{name:'Contribution status',exact:true}).boundingBox(),row=await rows.first().boundingBox();expect(Math.abs(field!.x-row!.x)).toBeLessThan(2);if(width>720)expect((await rows.first().getByRole('link',{name:'Continue writing',exact:true}).boundingBox())!.width).toBeGreaterThan(180);}
 });
@@ -50,6 +51,6 @@ test('saved readers return to their source and batch navigation retains its cont
  const uid=await signInGoogle(page),id=randomUUID();const title='Saved return journey';
  await db.doc(`procedurePosts/${id}`).set({...initialProcedureDraft(),companyKey:'barclays',companyName:'Barclays',title,body:'I prepared arrays and SQL joins before the technical interview.',authorUid:'another-user',authorName:'Contributor',published:true,publishedAt:Date.now(),revision:1,score:0,upvotes:0,downvotes:0});
  await db.doc(`procedureBookmarks/${uid}/items/${id}`).set({postId:id,title,companyName:'Barclays',appearanceYear:2026,revision:1,savedAt:Date.now()});
- await page.goto('/#procedures/saved');await page.getByRole('link',{name:'Read experience',exact:true}).click();await expect(page.getByRole('heading',{name:title,exact:true})).toBeVisible();await page.getByRole('link',{name:'← Back to Saved for prep',exact:true}).click();await expect(page.getByRole('heading',{name:'Saved for prep',exact:true})).toBeVisible();
+ await page.goto('/#procedures/saved');await page.getByRole('link',{name:'Read experience',exact:true}).click();await expect(page.getByRole('heading',{name:title,exact:true})).toBeVisible();await page.getByRole('link',{name:'Back to Saved for prep',exact:true}).click();await expect(page.getByRole('heading',{name:'Saved for prep',exact:true})).toBeVisible();
  await page.goto('/#2025/companies');await page.getByRole('combobox',{name:'Salary range',exact:true}).selectOption('<5L');await page.goto('/#procedures');await expect(page.locator('.area-switcher a').first()).toHaveAttribute('href',/#2025\//);await expect(page.getByRole('link',{name:'Browse experiences',exact:true})).toHaveAttribute('aria-current','page');
 });

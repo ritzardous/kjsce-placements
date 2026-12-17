@@ -6,9 +6,7 @@ import {useStatisticsHref,statisticsSections} from './statistics-navigation';
 import {routeHref} from '../dashboard/components';
 // Route changes can remount the navigation when switching between page shells.
 let previousTab = -1;
-// Sampled unit-mass springs, 640/38 for the leading edge and 150/16 for the trailing edge.
-const dockLead = 'linear(0, 0.099, 0.303, 0.521, 0.707, 0.846, 0.937, 0.991, 1.018, 1.027, 1.027, 1.022, 1.016, 1.010, 1.006, 1.003, 1.001, 1.000, 0.999, 0.999, 1)';
-const dockTrail = 'linear(0, 0.066, 0.219, 0.406, 0.589, 0.748, 0.873, 0.963, 1.021, 1.053, 1.066, 1.065, 1.057, 1.045, 1.032, 1.021, 1.012, 1.005, 1.000, 0.997, 1)';
+let interrupted: {left: number; width: number; time: number} | undefined;
 
 export function MobileAppNav({active,statisticsHref,year,section}:{active:string;statisticsHref?:string;year?:number;section?:string}) {
  const {user}=useAuth();
@@ -24,45 +22,81 @@ export function MobileAppNav({active,statisticsHref,year,section}:{active:string
  useLayoutEffect(() => {
    const from = previousTab;
    const bar = nav.current, highlight = indicator.current;
-   if (!bar || !highlight || from < 0 || selected < 0 || from === selected ||
-       !matchMedia('(max-width: 720px) and (prefers-reduced-motion: no-preference)').matches) {
+   if (!bar || !highlight || selected < 0) {
+     if (bar) delete bar.dataset.indicator;
      previousTab = selected;
+     interrupted = undefined;
      return;
    }
 
    const tabs = bar.querySelectorAll<HTMLElement>(':scope > a, :scope > button');
-   const start = tabs[from], end = tabs[selected];
-   if (!start || !end) return;
-   const edges = (tab: HTMLElement) => ({
-     left: `${tab.offsetLeft}px`,
-     right: `${bar.clientWidth - tab.offsetLeft - tab.offsetWidth}px`,
-   });
-   const first = edges(start), last = edges(end);
-   const movingRight = selected > from;
-   const animateEdge = (edge: 'left' | 'right', leading: boolean) =>
-     highlight.animate([{ [edge]: first[edge] }, { [edge]: last[edge] }], {
-       duration: leading ? 400 : 650,
-       easing: leading ? dockLead : dockTrail,
-       fill: 'both',
+   const destination = tabs[selected];
+   if (!destination) return;
+   const phone = matchMedia('(max-width: 720px)');
+   const motion = matchMedia('(max-width: 720px) and (prefers-reduced-motion: no-preference)');
+   const bounds = (tab: HTMLElement) => {
+     const rect = tab.getBoundingClientRect();
+     const dock = bar.getBoundingClientRect();
+     return { left: rect.left - dock.left - bar.clientLeft, width: rect.width,
+       top: rect.top - dock.top - bar.clientTop, height: rect.height };
+   };
+   const transform = (left: number, scale = 1) => `translate3d(${left}px,0,0) scaleX(${scale})`;
+   const position = () => {
+     const target = bounds(destination);
+     highlight.style.top = `${target.top}px`;
+     highlight.style.width = `${target.width}px`;
+     highlight.style.height = `${target.height}px`;
+     highlight.style.transform = transform(target.left);
+     return target;
+   };
+   bar.dataset.indicator = 'true';
+   let target = position();
+   const start = tabs[from];
+   const resume = interrupted && performance.now() - interrupted.time < 650 ? interrupted : undefined;
+   interrupted = undefined;
+   let animation: Animation | undefined;
+
+   if (motion.matches && target.width && (resume || (start && from !== selected))) {
+     const origin = resume ?? bounds(start);
+     const distance = target.left - origin.left;
+     const stretch = Math.min(Math.abs(distance) * .16, target.width * .24);
+     const frames = Array.from({length: 17}, (_, index) => {
+       const progress = index / 16;
+       const extraWidth = stretch * Math.sin(Math.PI * progress) ** 2;
+       const width = origin.width + (target.width - origin.width) * progress + extraWidth;
+       const left = origin.left + distance * progress - extraWidth / 2;
+       return {transform: transform(left, width / target.width)};
      });
-   highlight.style.top = `${end.offsetTop}px`;
-   highlight.style.height = `${end.offsetHeight}px`;
-   const animations = [animateEdge('left', !movingRight), animateEdge('right', movingRight)];
-   bar.dataset.switching = 'true';
-   function stop() {
-     delete bar!.dataset.switching;
-     animations.forEach(animation => animation.cancel());
+     animation = highlight.animate(frames, {duration: 340, easing: 'cubic-bezier(.25,.65,.35,1)'});
    }
-   // A loading shell or Strict Mode can tear down the effect before it paints.
-   // Keep the last settled tab as the origin until both edges arrive.
-   void Promise.all(animations.map(animation => animation.finished)).then(() => {
+
+   if (phone.matches) previousTab = selected;
+   function resetPosition() {
+     animation?.cancel();
+     target = position();
      previousTab = selected;
-     stop();
-   }, () => {});
-   return stop;
+   }
+   const observer = new ResizeObserver(() => {
+     const next = bounds(destination);
+     if (next.left !== target.left || next.width !== target.width ||
+         next.top !== target.top || next.height !== target.height) resetPosition();
+   });
+   observer.observe(destination);
+   motion.addEventListener('change', resetPosition);
+   return () => {
+     if (animation?.playState === 'running' && highlight.isConnected) {
+       // Resume from the rendered position when a quick switch interrupts the slide.
+       const {left, width} = bounds(highlight);
+       interrupted = {left, width, time: performance.now()};
+     }
+     animation?.cancel();
+     observer.disconnect();
+     motion.removeEventListener('change', resetPosition);
+   };
  }, [selected]);
  return <><nav ref={nav} className="mobile-app-nav" aria-label="Quick navigation"><span ref={indicator} className="mobile-nav-switch" aria-hidden="true"/>{items.map(item=>{
- const content=<>{item.key==='account'?<ProfileAvatar user={user} compact/>:<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={item.path}/></svg>}<span>{item.label}</span></>;
- return item.key==='statistics'&&section?<button key={item.key} type="button" aria-current="page" aria-haspopup="dialog" aria-description="Open Overview, Companies, Branches and Career explorer" onClick={()=>dialog.current?.showModal()}>{content}<span className="mobile-statistics-hint" aria-hidden="true">More options<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 14 6-6 6 6"/></svg></span></button>:<a key={item.key} href={item.href} aria-current={active===item.key?'page':undefined}>{content}</a>;
+ const opensSections = item.key === 'statistics' && Boolean(section);
+ const content=<>{item.key==='account'?<ProfileAvatar user={user} compact/>:<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={item.path}/></svg>}<span className="mobile-nav-label">{item.label}{opensSections && <svg className="mobile-statistics-hint" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 14 6-6 6 6"/></svg>}</span></>;
+ return opensSections?<button key={item.key} type="button" aria-current="page" aria-haspopup="dialog" aria-description="Open Overview, Companies, Branches and Career explorer" onClick={()=>dialog.current?.showModal()}>{content}</button>:<a key={item.key} href={item.href} aria-current={active===item.key?'page':undefined}>{content}</a>;
  })}</nav><dialog ref={dialog} className="mobile-statistics-sheet" aria-labelledby="mobile-statistics-title"><div className="mobile-sheet-heading"><h2 id="mobile-statistics-title">Class of {year}</h2><button type="button" autoFocus onClick={()=>dialog.current?.close()}>Close</button></div><nav aria-label="Statistics sections">{statisticsSections.map(([key,label])=><a key={key} href={routeHref(key,year)} aria-current={section===key?'page':undefined} onClick={()=>dialog.current?.close()}>{label}<span aria-hidden="true">→</span></a>)}</nav><a className="batch-back" href="#home" onClick={()=>dialog.current?.close()}><AppIcon name="back"/><span>All batches</span></a></dialog></>;
 }

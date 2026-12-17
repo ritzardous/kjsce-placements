@@ -1,15 +1,15 @@
 import { DialogPortal, openTaskDialog } from '../ui/overlay';
 import { type ProcedureCompany, roundOptions } from '../../shared/procedures';
 import {type IconName, AppIcon } from '../ui/AppIcon';
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type MouseEventHandler, type ReactNode } from 'react';
 import { useAuth } from '../lib/auth';
 import { safeStored, storeSession } from '../community/community-api';
 import { safeBrowseReturn } from './procedure-navigation';
 import { experienceOrigin } from '../app/navigation-context';
 
-export function BackToContext({ fallback = '#procedures/contributions', label = 'My contributions' }: { fallback?: string; label?: string }) {
+export function BackToContext({ fallback = '#procedures/contributions', label = 'My contributions', onClick }: { fallback?: string; label?: string; onClick?: MouseEventHandler<HTMLAnchorElement> }) {
   const { user } = useAuth(), origin = experienceOrigin(user?.uid);
-  return <a className="procedure-back-link" href={origin?.href || fallback} onClick={()=>{if(origin)storeSession(`workspace-focus:${user?.uid}`,{href:origin.href,target:origin.target});}}>← Back to {origin?.label || label}</a>;
+  return <a className="procedure-back-link" href={origin?.href || fallback} onClick={event=>{onClick?.(event);if(origin)storeSession(`workspace-focus:${user?.uid}`,{href:origin.href,target:origin.target});}}><AppIcon name="back" /><span>Back to {origin?.label || label}</span></a>;
 }
 
 export function useWorkspaceFocus() {

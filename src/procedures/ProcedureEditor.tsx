@@ -1,4 +1,6 @@
+import { DialogPortal, openTaskDialog } from '../ui/overlay';
 import { PublishHoldButton } from '../ui/PublishHoldButton';
+import { SaveMotion, type SavePhase } from '../ui/SaveMotion';
 import { writerCompany } from './bundled-company-directory';
 import { experienceOrigin, updateExperienceTarget } from '../app/navigation-context';
 import { trackProductEvent } from '../lib/analytics';
@@ -11,7 +13,7 @@ import { doc, onSnapshot } from 'firebase/firestore';
 import { getFirebase } from '../lib/firebase';
 import { FetchLoader } from '../ui/FetchLoader';
 import { AppIcon } from '../ui/AppIcon';
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useId, useRef, useState } from 'react';
 import { useAuth } from '../lib/auth';
 import { procedureDraftSchema, initialProcedureDraft, procedureStarter, oneRoundStarter, meaningfulBody, readingMinutes, roundOptions, submissionSchema, type ProcedureCompany, type ProcedureDraft, type ProcedureSubmission } from '../../shared/procedures';
 import { getSubmission, saveProcedure, callProcedure, invalidateCompanyDirectory, procedureError } from './procedures-api';
@@ -26,6 +28,10 @@ const RichExperienceEditor = lazy(() => import('./RichExperienceEditor').then(mo
 import { ProcedureCompanyPreview } from './ProcedureCompanyPreview';
 import { useCompanyPlacement } from './useCompanyPlacement';
 
+function promptsOnBack(event: Pick<MouseEvent, 'metaKey' | 'ctrlKey' | 'shiftKey' | 'altKey'>) {
+  return !matchMedia('(max-width: 720px)').matches && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
+}
+
 type Backup = { id: string; version: number; draft: ProcedureDraft; updatedAt: number };
 function readBackup(key: string, draftId?: string): Backup | null {
   try {
@@ -36,6 +42,11 @@ function readBackup(key: string, draftId?: string): Backup | null {
 }
 export function ProcedureEditor({ draftId, freshKey }: { draftId?: string; freshKey?: string }) {
   const { user } = useAuth(), { companies: directoryCompanies, error: companyError, loading: companiesLoading } = useCompanies();
+  const leaveDialog = useRef<HTMLDialogElement>(null);
+  const leaveTitle = useId();
+  const leaveDescription = useId();
+  const leaveDestination = useRef('#procedures/contributions');
+  const [saveMotion, setSaveMotion] = useState<SavePhase>('idle');
   const [addedCompanies, setAddedCompanies] = useState<ProcedureCompany[]>([]);
   const companies = [...directoryCompanies, ...addedCompanies.filter(c => !directoryCompanies.some(d => d.key === c.key))];
   async function addCompany(name: string) {
@@ -85,15 +96,15 @@ export function ProcedureEditor({ draftId, freshKey }: { draftId?: string; fresh
   function enqueueSave() {
     const operation = queue.current.catch(() => undefined).then(async () => {
       const value = latest.current; if (discarding.current || pending.current || JSON.stringify(value) === savedBody.current) return;
-      if (alive.current) setSaved('Saving…');
+      if (alive.current) { setSaveMotion('saving'); setSaved('Saving…'); }
       const result = await saveProcedure(id.current, version.current, value); version.current = result.version; savedBody.current = JSON.stringify(value); setRemote(value);
       const oldKey = storageKey.current, newKey = `procedure-backup:${user?.uid}:${id.current}`;
       if (JSON.stringify(latest.current) === savedBody.current) { clearCopy(oldKey); clearCopy(newKey); } else { deviceCopy(latest.current, newKey); if (oldKey !== newKey) clearCopy(oldKey); }
-      if (alive.current) { setSaved(JSON.stringify(latest.current) === savedBody.current ? 'Saved to your account' : 'Saved on this device; syncing changes'); setError(''); setStatus('draft'); if (!draftId) setPersistedId(id.current); if (!draftId && location.hash.split('?')[0] === '#procedures/contribute') { const next = `#procedures/contribute?draft=${id.current}`; updateExperienceTarget(user?.uid, location.hash, next); window.history.replaceState(null, '', next); } }
+      if (alive.current) { const fullySynced = JSON.stringify(latest.current) === savedBody.current; setSaveMotion(fullySynced ? 'saved' : 'idle'); setSaved(fullySynced ? 'Saved to your account' : 'Saved on this device; syncing changes'); setError(''); setStatus('draft'); if (!draftId) setPersistedId(id.current); if (!draftId && location.hash.split('?')[0] === '#procedures/contribute') { const next = `#procedures/contribute?draft=${id.current}`; updateExperienceTarget(user?.uid, location.hash, next); window.history.replaceState(null, '', next); } }
     }); queue.current = operation; return operation;
   }
   async function failed(cause: unknown) {
-    if (!alive.current) return; setSaved(deviceCopy(latest.current) ? 'Your writing is safe on this device. Saving to your account failed.' : 'Your writing could not be saved. Please copy it before leaving.'); setError(procedureError(cause));
+    if (!alive.current) return; setSaveMotion('error'); setSaved(deviceCopy(latest.current) ? 'Your writing is safe on this device. Saving to your account failed.' : 'Your writing could not be saved. Please copy it before leaving.'); setError(procedureError(cause));
     if ((cause as { code?: string }).code?.includes('failed-precondition')) {
       try { const row = await getSubmission(id.current); if (!row || !alive.current) return; version.current = row.draftVersion; setRemote(procedureDraftSchema.parse(row.draft)); savedBody.current = JSON.stringify(procedureDraftSchema.parse(row.draft)); pending.current = row.status === 'pending'; setStatus(row.status); setConflict(row.status !== 'pending'); } catch {/* Keep the existing recovery copy. */ }
     }
@@ -102,22 +113,21 @@ export function ProcedureEditor({ draftId, freshKey }: { draftId?: string; fresh
   useEffect(() => { const warn = (event: BeforeUnloadEvent) => { if (!discarding.current && JSON.stringify(latest.current) !== savedBody.current && !pending.current) { if (!deviceCopy(latest.current)) { event.preventDefault(); event.returnValue = ''; } } }; window.addEventListener('beforeunload', warn); return () => window.removeEventListener('beforeunload', warn); }, []);
   function update<K extends keyof ProcedureDraft>(key: K, value: ProcedureDraft[K]) { if (key === 'body' && typeof value === 'string' && value.trim() && !writingStarted.current) { writingStarted.current = true; trackProductEvent('writing_start'); } touched.current = true; setIssues(previous => { const next = { ...previous }; delete next[key]; return next; }); setDraft(previous => { const next = { ...previous, [key]: value }; if (key === 'campus' && value === undefined) delete next.campus; return next; }); }
   async function send() { if (submitting.current) return; setError(''); const validated = submissionSchema.safeParse(latest.current); if (!validated.success) { const errors: Partial<Record<keyof ProcedureDraft, string>> = {}; for (const issue of validated.error.issues) { const field = String(issue.path[0] || 'body') as keyof ProcedureDraft; if (!errors[field]) errors[field] = issue.message; } setIssues(errors); if (errors.body) setPreview(false); requestAnimationFrame(() => { const field = document.getElementById(`procedure-${Object.keys(errors)[0]}`); field?.closest('details')?.setAttribute('open', ''); field?.focus(); }); return; } setIssues({}); submitting.current = true; setBusy(true); try { await enqueueSave(); await callProcedure('submitProcedure', { id: id.current, expectedVersion: version.current }); trackProductEvent('experience_submit', { outcome: 'success' }); pending.current = true; clearCopy(); setStatus('pending'); setSaved('Submitted for review'); window.dispatchEvent(new Event('procedure-notifications-changed')); requestAnimationFrame(() => document.getElementById('procedure-submitted')?.focus()); } catch (cause) { await failed(cause); } finally { submitting.current = false; setBusy(false); } }
-  async function cancelWriting() {
+  async function cancelWriting(destination = '#procedures/contributions') {
     if (busy || leaving) return;
-    if (!ready || pending.current) { location.hash = '#procedures/contributions'; return; }
+    if (!ready || pending.current) { location.hash = destination; return; }
     setLeaving(true);
     try {
       if (conflict) { if (!deviceCopy(latest.current)) throw new Error('I could not keep your draft on this device. Please save your writing before leaving.'); }
       else await enqueueSave();
-      location.hash = '#procedures/contributions';
+      location.hash = destination;
     } catch (cause) {
       await failed(cause);
-      if (deviceCopy(latest.current)) location.hash = '#procedures/contributions';
+      if (deviceCopy(latest.current)) location.hash = destination;
     } finally { if (alive.current) setLeaving(false); }
   }
-  async function discardWriting() {
+  async function discardWriting(destination = experienceOrigin(user?.uid)?.href || '#procedures') {
     if (busy || leaving || discarding.current) return;
-    const destination = experienceOrigin(user?.uid)?.href || '#procedures';
     discarding.current = true; setLeaving(true); setError('');
     try {
       // An already-started save must settle before rollback; queued saves are skipped.
@@ -164,7 +174,19 @@ export function ProcedureEditor({ draftId, freshKey }: { draftId?: string; fresh
   const names: Record<keyof ProcedureDraft, string> = { companyKey: 'Company', appearanceYear: 'Year you appeared', body: 'Your experience', title: 'Experience title (optional)', summary: 'Short summary (optional)', rounds: 'Rounds covered', graduationYear: 'Batch year (graduation)', role: 'Role', attribution: 'Public name', customName: 'Custom public name', coverage: 'Coverage', campus: 'Recruitment route', outcome: 'Did you get selected?' };
   const fieldProps = (key: keyof ProcedureDraft) => ({ id: `procedure-${key}`, 'aria-label': names[key], 'aria-invalid': Boolean(issues[key]), 'aria-describedby': issues[key] ? `procedure-error-${key}` : undefined });
   const fieldError = (key: keyof ProcedureDraft) => issues[key] ? <p id={`procedure-error-${key}`} className="procedure-note">{issues[key]}</p> : null;
-  useEffect(() => { const guard = (event: MouseEvent) => { const anchor = (event.target as HTMLElement).closest?.('a[href]'); if (!anchor || discarding.current || pending.current || JSON.stringify(latest.current) === savedBody.current) return; if (!deviceCopy(latest.current) && !window.confirm('Your latest writing could not be saved to your account or this browser. Leave and lose these unsaved changes?')) { event.preventDefault(); event.stopPropagation(); } }; document.addEventListener('click', guard, true); return () => document.removeEventListener('click', guard, true); }, []);
+  useEffect(() => {
+    const guard = (event: MouseEvent) => {
+      const anchor = (event.target as HTMLElement).closest?.('a[href]');
+      if (!anchor || discarding.current || pending.current || JSON.stringify(latest.current) === savedBody.current) return;
+      if (anchor.matches('.studio-masthead .procedure-back-link') && promptsOnBack(event)) return;
+      if (!deviceCopy(latest.current) && !window.confirm('Your latest writing could not be saved to your account or this browser. Leave and lose these unsaved changes?')) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    };
+    document.addEventListener('click', guard, true);
+    return () => document.removeEventListener('click', guard, true);
+  }, []);
   const wordCount = meaningfulBody(draft.body).split(/\s+/).filter(Boolean).length;
   const readTime = readingMinutes(draft.body);
   const publicName = draft.attribution === 'custom' ? draft.customName.trim() || 'Community contributor' : draft.attribution === 'name' ? user?.displayName || 'Contributor' : 'Community contributor';
@@ -189,10 +211,34 @@ export function ProcedureEditor({ draftId, freshKey }: { draftId?: string; fresh
   </section>;
   return <section className="procedure-editor-page studio writing-document">
     <div className="studio-masthead">
-      <BackToContext />
+      <BackToContext onClick={event => {
+        if (!promptsOnBack(event)) return;
+        event.preventDefault();
+        if (locked) return;
+        leaveDestination.current = event.currentTarget.hash || '#procedures/contributions';
+        openTaskDialog(leaveDialog.current, event.currentTarget);
+      }} />
+      <DialogPortal><dialog ref={leaveDialog} className="procedure-card procedure-confirmation studio-leave-dialog" aria-labelledby={leaveTitle} aria-describedby={leaveDescription}>
+        <header className="studio-leave-header">
+          <span className="studio-leave-icon"><AppIcon name="document" /></span>
+          <div><h2 id={leaveTitle}>Save your draft before leaving?</h2>
+          <p id={leaveDescription}>Save a draft to continue later, or discard the changes from this editing session.</p></div>
+        </header>
+        <div className="studio-leave-actions">
+          <button type="button" autoFocus onClick={() => leaveDialog.current?.close()}><AppIcon name="pen" />Keep writing</button>
+          <button type="button" className="control-warning" onClick={() => {
+            leaveDialog.current?.close();
+            void discardWriting(leaveDestination.current);
+          }}><AppIcon name="logout" />Leave without saving</button>
+          <button type="button" className="action-button" onClick={() => {
+            leaveDialog.current?.close();
+            void cancelWriting(leaveDestination.current);
+          }}><AppIcon name="document" />Save draft and leave</button>
+        </div>
+      </dialog></DialogPortal>
       <div className="studio-masthead-actions">
-        <button type="button" aria-label="Save now" disabled={locked || conflict} onClick={() => void enqueueSave().catch(failed)} className={`procedure-save-status studio-save-status ${saved === 'Saved to your account' ? 'is-saved' : ''}`} title={saved}><span role="status"><span className="studio-save-dot" aria-hidden="true" />{saved === 'Saved to your account' ? 'Saved' : saved === 'Saving…' ? 'Saving…' : saved === 'Drafts save automatically.' ? 'Autosave on' : saved}</span></button>
-        <PublishHoldButton className="studio-save-button" disabled={locked || conflict || companiesLoading || !selectedCompany} onConfirm={() => void send()}>Hold to submit</PublishHoldButton>
+        <button type="button" aria-label="Save now" disabled={locked || conflict} onClick={() => void enqueueSave().catch(failed)} className={`procedure-save-status studio-save-status ${saved === 'Saved to your account' ? 'is-saved' : ''}`} title={saved}><span role="status"><SaveMotion phase={saved === 'Saving…' || saved === 'Saved to your account' || error ? saveMotion : 'idle'} />{saved === 'Saved to your account' ? 'Saved' : saved === 'Saving…' ? 'Saving…' : saved === 'Drafts save automatically.' ? 'Autosave on' : saved}</span></button>
+        <PublishHoldButton className="studio-save-button studio-phone-submit" progressIcon="send" disabled={locked || conflict || companiesLoading || !selectedCompany} onConfirm={() => void send()}>Hold to submit</PublishHoldButton>
       </div>
     </div>
 
@@ -307,9 +353,11 @@ export function ProcedureEditor({ draftId, freshKey }: { draftId?: string; fresh
     <div className="procedure-actions procedure-submit-bar studio-submit-bar">
       <div className="studio-submit-copy"><strong>{pending.current ? 'Submitted for review' : 'Ready to share?'}</strong><span>{pending.current ? 'An admin will review your latest revision.' : 'An admin reviews it before it goes live.'}</span></div>
       <div className="studio-submit-actions">
-        <ConfirmAction label="Cancel & back" title="Discard changes and go back?" description="New drafts will be removed from your profile. Existing drafts return to the version you opened. Published experiences stay unchanged." confirmLabel="Discard & go back" disabled={locked} onConfirm={() => void discardWriting()} tone="warning" />
-        <button type="button" disabled={busy || leaving} title="Keep your draft and return to My contributions" onClick={() => void cancelWriting()}><AppIcon name="back" />{leaving ? (discarding.current ? 'Discarding changes…' : 'Keeping your draft…') : 'Save & close'}</button>
-        <PublishHoldButton className="action-button" disabled={locked || conflict || companiesLoading || !companies.length} onConfirm={() => void send()}><AppIcon name={pending.current ? 'clock' : 'share'} />{busy ? 'Submitting…' : pending.current ? 'Pending approval' : 'Hold to submit for review'}</PublishHoldButton>
+        <div className="studio-phone-leave-actions">
+        <ConfirmAction label="Cancel & back" icon="back" title="Discard changes and go back?" description="New drafts will be removed from your profile. Existing drafts return to the version you opened. Published experiences stay unchanged." confirmLabel="Discard & go back" disabled={locked} onConfirm={() => void discardWriting()} tone="warning" />
+        <button type="button" disabled={busy || leaving} title="Keep your draft and return to My contributions" onClick={() => void cancelWriting()}>{leaving && !discarding.current ? <SaveMotion phase="saving" /> : <AppIcon name="document" />}{leaving ? (discarding.current ? 'Discarding changes…' : 'Keeping your draft…') : 'Save & close'}</button>
+        </div>
+        <PublishHoldButton className="action-button" progressIcon={pending.current ? 'clock' : 'send'} disabled={locked || conflict || companiesLoading || !companies.length} onConfirm={() => void send()}>{busy ? 'Submitting…' : pending.current ? 'Pending approval' : 'Hold to submit for review'}</PublishHoldButton>
       </div>
       {pending.current && <a href="#procedures/contributions?status=pending">View submission status ↗</a>}
     </div>

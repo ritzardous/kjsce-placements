@@ -16,6 +16,8 @@ const paths = {
  arrow:'M5 12h14m-5-5 5 5-5 5', back:'M19 12H5m5-5-5 5 5 5', home:'M3 10.5 12 3l9 7.5M5 9.5V21h14V9.5M9.5 21v-6h5v6', close:'m6 6 12 12M18 6 6 18',
  refresh:'M20 7v5h-5M4 17v-5h5M6 6a8 8 0 0 1 13 1M18 18a8 8 0 0 1-13-1',
  check:'m5 12 4 4L19 6', trash:'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7',
+ document:'M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6',
+ send:'m22 2-7 20-4-9-9-4 20-7ZM11 13 22 2',
  bold:'M7 3h6a5 5 0 0 1 0 10H7V3Zm0 10h7a4 4 0 0 1 0 8H7v-8Z',
  italic:'M11 3h8M5 21h8M15 3 9 21', heading:'M5 4v16M19 4v16M5 12h14',
  list:'M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1',

@@ -1,13 +1,15 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { AppIcon, type IconName } from './AppIcon';
 
 const holdDuration = 1200;
 const activationKey = (key: string) => key === ' ' || key === 'Enter';
 
-export function PublishHoldButton({ children, className, disabled, onConfirm }: {
+export function PublishHoldButton({ children, className, disabled, onConfirm, progressIcon }: {
   children: ReactNode;
   className: string;
   disabled: boolean;
   onConfirm: () => void;
+  progressIcon?: IconName;
 }) {
   const [holding, setHolding] = useState(false);
   const press = useRef<{ timer: number; input: string | number } | null>(null);
@@ -42,7 +44,8 @@ export function PublishHoldButton({ children, className, disabled, onConfirm }: 
 
   useEffect(() => { if (disabled) cancel(); }, [disabled]);
 
-  return <button type="button" className={`${className} publish-press`} disabled={disabled}
+  return <button type="button" className={`${className} publish-press${progressIcon ? ' publish-press-ring' : ''}`} disabled={disabled}
+    style={{ '--publish-hold-duration': `${holdDuration}ms` } as CSSProperties}
     data-holding={holding} aria-description="Hold down the button, Space, or Enter to confirm."
     onPointerDown={event => {
       if (!event.isPrimary || event.button !== 0) return;
@@ -69,5 +72,11 @@ export function PublishHoldButton({ children, className, disabled, onConfirm }: 
       if (press.current?.input === event.key) cancel();
     }}
     onBlur={cancel}
-  >{children}</button>;
+  >{progressIcon && <span className="publish-press-indicator" aria-hidden="true">
+    <svg viewBox="0 0 32 32" className="publish-press-meter" focusable="false">
+      <circle cx="16" cy="16" r="14" />
+      <circle className="publish-press-progress" cx="16" cy="16" r="14" pathLength="1" />
+    </svg>
+    <AppIcon name={progressIcon} />
+  </span>}{children}</button>;
 }

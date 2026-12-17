@@ -1,3 +1,4 @@
+import { openEditorLeave } from './editor-leave-helper';
 import { test, expect as baseExpect } from '@playwright/test';
 const expect=baseExpect.configure({timeout:20000});
 test.use({actionTimeout:20000});
@@ -74,7 +75,7 @@ test('device writing survives a new tab and cloud conflicts require an explicit 
     await reopened.getByRole('button',{name:'Save now',exact:true}).click();
     await expect(reopened.getByRole('status')).toContainText('Saved');
     expect((await db.doc(`procedureSubmissions/${id}`).get()).data()!.draft.body).toContain('Device writing');
-    await reopened.getByRole('button',{name:'Save & close',exact:true}).click();
+    await (await openEditorLeave(reopened, 'save')).confirm.click();
     await reopened.getByRole('link',{name:'Share an experience',exact:true}).click();
     await reopened.locator('summary').filter({hasText:'Optional details'}).click();
     await expect(reopened.getByLabel('Role',{exact:true})).toHaveValue('');

@@ -4,6 +4,8 @@
 
 The current flow is **public landing → verified Google sign-in → Home → statistics or community**. Visible statistics years are 2025, 2026 and ongoing 2027. The year selector includes Class of 2027, and its statistics routes remain available after reload and sign-in.
 
+The desktop Placement Stats and Company Procedures tabs appear on internal pages after batch selection. Home keeps the shared header and spacing above the batch cards. On phones, the batch picker shows the latest 2027 sync date beside the heading when space permits.
+
 Protected deep links preserve their destination until sign-in. Bare statistics links default to 2026. Legacy `#contributions` redirects to `#procedures/contributions`; `#alumni` redirects to statistics. Company Procedures includes approved reading, private drafts, contributions, bookmarks and in-app notifications. New questions/replies are disabled. `#admin` provides the admin workspace; existing `#admin/procedures` moderation links remain valid.
 
 ## Enforce access at every boundary

@@ -1,3 +1,4 @@
+import { openEditorLeave } from './editor-leave-helper';
 import {test,expect} from '@playwright/test';
 import {randomUUID} from 'node:crypto';
 import {initializeApp} from 'firebase-admin/app';
@@ -11,6 +12,7 @@ test('home follows the system theme, shows the account photo, and its community 
   const photo='https://lh3.googleusercontent.com/navigation-test-photo';
   await page.route(photo,route=>route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="76" height="76"><rect width="76" height="76" fill="#2445eb"/></svg>'}));
   await signInGoogle(page,true,photo);
+  await expect(page.getByRole('navigation',{name:'App',exact:true})).toHaveCount(0);
   await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
   await page.getByRole('button',{name:'Switch to light mode'}).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme','light');
@@ -42,6 +44,7 @@ test('home follows the system theme, shows the account photo, and its community 
   expect(await card.evaluate(element=>getComputedStyle(element,'::after').animationName)).toBe('none');
   await card.click({position:{x:12,y:12}});
   await expect(page).toHaveURL(/#procedures$/);
+  if (info.project.name === 'desktop') await expect(page.getByRole('navigation',{name:'App',exact:true})).toBeVisible();
   await expect(avatar).toBeVisible();
   expect((await page.getByRole('link',{name:'Go to the year selection',exact:true}).boundingBox())!.width).toBe(44);
   await page.getByRole('searchbox',{name:/Search companies|Search experiences/}).fill(`No matches ${randomUUID()}`);
@@ -74,7 +77,7 @@ test('bookmark on the article boundary toggles and cancel keeps an editable draf
   await page.getByRole('option',{name:/Barclays/}).click();
   const body='My coding round included arrays and SQL joins. I would practise explaining each step and time complexity before the interview.';
   await page.getByLabel('Your experience',{exact:true}).fill(body);
-  await page.getByRole('button',{name:'Save & close',exact:true}).click();
+  await (await openEditorLeave(page, 'save')).confirm.click();
   await expect(page).toHaveURL(/#procedures\/contributions$/,{timeout:20000});
   const draft=(await db.collection('procedureSubmissions').where('ownerUid','==',uid).get()).docs.find(doc=>doc.data().draft.body===body)!;
   expect(draft).toBeDefined();expect(draft.data().status).toBe('draft');
