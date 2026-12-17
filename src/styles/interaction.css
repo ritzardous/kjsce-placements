@@ -52,3 +52,16 @@
 .batch-search-results a > span:first-child { min-width: 0; overflow-wrap: anywhere; }
 .batch-search-results small { display: block; margin-top: 4px; color: var(--ink-soft); }
 .batch-search-arrow { color: var(--accent); }
+
+/* Quiet controls use a text cue instead of the large button hover treatment. */
+@media (hover: hover) {
+  :is(#app,.portal-shell) :is(button,a).text-button:not(.action-button):not(:disabled):not([aria-disabled=true]):not([aria-pressed=true]):hover {
+    background: transparent;
+    border-color: transparent;
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: .2em;
+    box-shadow: none;
+    transform: none;
+  }
+}

@@ -28,7 +28,14 @@ test('reader cannot open admin tools; administrator gets clear navigation and me
 
 test('user search and account changes have reasons, confirmations and audit links',async({page},info)=>{
  await admin(page);const uid=randomUUID(),email=`${uid}@example.test`;await getAuth(app).createUser({uid,email,displayName:'Long Account Name '.repeat(5),emailVerified:true});
- await page.goto('/#admin/users');await expect(page.getByRole('heading',{name:'New accounts by week'})).toBeVisible();await page.getByLabel('Find a user',{exact:true}).fill(email);await page.getByRole('button',{name:'Search users',exact:true}).click();await page.getByRole('button',{name:new RegExp(email)}).click();const panel=page.getByRole('region',{name:'User details',exact:true});await expect(panel.getByText(uid,{exact:true})).toBeVisible();await expect(panel.getByRole('button',{name:'Suspend account',exact:true})).toBeDisabled();await panel.getByLabel('Reason for access change',{exact:true}).fill('Investigate reported account misuse');
+ await page.goto('/#admin/users');await expect(page.getByRole('heading',{name:'New accounts by week'})).toBeVisible();
+ await page.getByLabel('Find a user',{exact:true}).fill(email.slice(8,-5));
+ await page.getByRole('button',{name:'Search users',exact:true}).click();
+ await expect(page.getByRole('status').filter({hasText:/1 match among [0-9,]+ checked/})).toBeVisible();
+ await page.getByRole('button',{name:new RegExp(email)}).click();const panel=page.getByRole('region',{name:'User details',exact:true});await expect(panel.getByText(uid,{exact:true})).toBeVisible();
+ await expect(panel.getByText('Last token refresh',{exact:true})).toBeVisible();
+ await expect(panel.getByText('Email verification',{exact:true})).toBeVisible();
+ await expect(panel.getByRole('button',{name:'Suspend account',exact:true})).toBeDisabled();await panel.getByLabel('Reason for access change',{exact:true}).fill('Investigate reported account misuse');
  await page.screenshot({path:`artifacts/admin-user-${info.project.name}.png`,fullPage:true});await contained(page);
  await panel.getByRole('button',{name:'Suspend account',exact:true}).click();const confirm=page.getByRole('dialog',{name:'Suspend this account?',exact:true});await confirm.getByRole('button',{name:'Confirm access change',exact:true}).click();await expect(panel.getByRole('link',{name:'View audit record →',exact:true})).toBeVisible();expect((await getAuth(app).getUser(uid)).disabled).toBe(true);
  await panel.getByRole('link',{name:'View audit record →',exact:true}).click();await expect(page.getByText('user.suspend · succeeded',{exact:true})).toBeVisible();await expect(page.getByRole('button',{name:'Export displayed records',exact:true})).toBeEnabled();

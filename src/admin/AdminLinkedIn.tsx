@@ -1,3 +1,4 @@
+import { SaveMotion } from '../ui/SaveMotion';
 import { candidateLinkedInUrl } from '../dashboard/CandidateLinkedIn';
 import {useEffect,useMemo,useState} from 'react';
 import {companyMatchScore,matchesSearch} from '../../shared/search';
@@ -138,9 +139,9 @@ export function AdminLinkedIn({onSaved}:{onSaved:()=>void}) {
           disabled={busy} onChange={event=>{const value=event.target.value;setEdits(previous=>({...previous,[candidate.roll]:value}));setMessage('');setError('');}}
           placeholder="https://www.linkedin.com/in/…"/>
       </label>)}</div>
-      <button className="action-button" disabled={busy||!changed.length}>{busy?'Saving…':company?'Save LinkedIn changes':'Save LinkedIn profile'}</button>
+      <button className="action-button" disabled={busy||!changed.length}><SaveMotion phase={busy ? 'saving' : 'idle'} /> {busy?'Saving…':company?'Save LinkedIn changes':'Save LinkedIn profile'}</button>
     </>}
-    {message&&<p role="status">{message} {published&&company&&<a href={'#'+year+'/company/'+encodeURIComponent(company.key)}>View company page →</a>}</p>}
-    {error&&<p role="alert">{error} {jobId&&<a href={'#admin/operations?job='+jobId}>View job →</a>}</p>}
+    {message&&<p role="status">{published && <><SaveMotion phase="saved" /> </>}{message} {published&&company&&<a href={'#'+year+'/company/'+encodeURIComponent(company.key)}>View company page →</a>}</p>}
+    {error&&<p role="alert">{jobId && <><SaveMotion phase="error" /> </>}{error} {jobId&&<a href={'#admin/operations?job='+jobId}>View job →</a>}</p>}
   </form>;
 }

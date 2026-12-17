@@ -1,3 +1,4 @@
+import { SaveMotion } from '../ui/SaveMotion';
 import {useState} from 'react';
 import {AnnouncementCompanyMatch,type CompanyMatch} from './AnnouncementCompanyMatch';
 import {compressLogo} from './AnnouncementLogo';
@@ -42,9 +43,9 @@ export function AdminCompanyLogo() {
         finally{input.value='';setBusy(false);}
       }}/></label>
       {logo&&<div className="announcement-logo-preview"><img src={logo} width={64} height={64} alt="New company logo preview"/><span>New logo preview</span></div>}
-      <button className="action-button" disabled={busy||!logo}>Save logo across all batches</button>
+      <button className="action-button" disabled={busy||!logo}><SaveMotion phase={busy && status ? 'saving' : 'idle'} /> {busy && status ? 'Saving…' : 'Save logo across all batches'}</button>
     </>}
-    {status&&<p role="status">{status}</p>}
-    {error&&<p role="alert">{error}</p>}
+    {status&&<p role="status">{!busy && <><SaveMotion phase="saved" /> </>}{status}</p>}
+    {error&&<p role="alert"><SaveMotion phase="error" /> {error}</p>}
   </form>;
 }

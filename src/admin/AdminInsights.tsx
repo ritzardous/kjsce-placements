@@ -2,7 +2,7 @@ import { adminDate, QueryState, useAdminQuery } from './admin-api';
 
 type Accounts = {
   total:number; disabled:number; verified:number; admins:number; new30:number; previous30:number;
-  weeks:number[]; signIns:number[]; limited:boolean; checkedAt:number;
+  weeks:number[]; signIns:number[]; tokenRefreshes?:number[]; limited:boolean; checkedAt:number;
 };
 type Counts = [string, number][];
 export type Insights = {
@@ -47,6 +47,8 @@ export function AccountInsights() {
         </section>
         <Distribution title="Most recent sign-in" rows={['Last 7 days','7–29 days ago','30+ days ago','Unknown'].map((label,i)=>[label,a.signIns[i]])}/>
       </div>
+      {a.tokenRefreshes && a.tokenRefreshes[3] < a.total &&
+        <p>Firebase recorded a token refresh for <strong>{a.tokenRefreshes[0].toLocaleString()}</strong> accounts in the last 7 days. Refreshes can include background activity.</p>}
     </>}</QueryState>
   </section>;
 }

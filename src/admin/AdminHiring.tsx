@@ -1,3 +1,4 @@
+import { SaveMotion } from '../ui/SaveMotion';
 import { useState } from 'react';
 import { readCompanyHiring, type CompanyHiring } from '../../shared/company-hiring';
 import type { ProcedureCompany } from '../../shared/procedures';
@@ -35,6 +36,7 @@ export function AdminHiring() {
   const [form, setForm] = useState<Form | null>(null), [busy, setBusy] = useState(false);
   const [error, setError] = useState(''), [message, setMessage] = useState('');
   const [draftOrder, setDraftOrder] = useState<Record<HiringGroup, string[] | null>>({ ongoing: null, upcoming: null });
+  const [savingAction, setSavingAction] = useState<'status' | HiringGroup>();
   const [dragging, setDragging] = useState<{ status: HiringGroup; key: string } | null>(null);
   const [dragOverKey, setDragOverKey] = useState<string | null>(null);
 
@@ -60,7 +62,7 @@ export function AdminHiring() {
 
   async function save() {
     if (!form || busy) return;
-    setBusy(true); setError(''); setMessage('');
+    setSavingAction('status'); setBusy(true); setError(''); setMessage('');
     try {
       const result = await adminCall<{hiring:CompanyHiring}>('setCompanyHiring', { companyKey: form.key, status: form.status, year: 2027, expectedVersion: form.expectedVersion });
       setForm({ ...form, expectedVersion: result.hiring.version });
@@ -73,7 +75,7 @@ export function AdminHiring() {
 
   async function saveOrder(status: HiringGroup, items: FeaturedCompany[]) {
     if (busy || !items.length) return;
-    setBusy(true); setError(''); setMessage('');
+    setSavingAction(status); setBusy(true); setError(''); setMessage('');
     try {
       const order = items.map(company => ({ companyKey: company.key, expectedVersion: company.hiring.version }));
       const result = await adminCall<{ updated: { companyKey: string; hiring: CompanyHiring }[]; auditId: string | null }>(
@@ -119,7 +121,8 @@ export function AdminHiring() {
                 aria-busy={busy}
                 onClick={() => void saveOrder(status, items)}
               >
-                {busy ? 'Saving…' : 'Save priority order'}
+                <SaveMotion phase={busy && savingAction === status ? 'saving' : 'idle'} />
+                {busy && savingAction === status ? 'Saving…' : 'Save priority order'}
               </button>
             </div>
           )}
@@ -207,10 +210,10 @@ export function AdminHiring() {
       </div>
       <form className="admin-hiring-form" onSubmit={event => { event.preventDefault(); void save(); }}>
         <label>Company<select aria-label="Company" value={form?.key ?? ''} disabled={busy} onChange={event => choose(companies.find(company => company.key === event.target.value))}><option value="">Choose a company</option>{companies.map(company => <option key={company.key} value={company.key}>{company.name}</option>)}</select></label>
-        {form && <><label>Hiring status<select aria-label="Hiring status" value={form.status} disabled={busy} onChange={event => setForm({ ...form, status: event.target.value as CompanyHiring['status'] })}><option value="ongoing">Ongoing</option><option value="upcoming">Upcoming</option><option value="none">Not featured</option></select></label><button className="action-button" type="submit" disabled={busy} aria-busy={busy}>{busy ? 'Saving…' : 'Save hiring status'}</button></>}
+        {form && <><label>Hiring status<select aria-label="Hiring status" value={form.status} disabled={busy} onChange={event => setForm({ ...form, status: event.target.value as CompanyHiring['status'] })}><option value="ongoing">Ongoing</option><option value="upcoming">Upcoming</option><option value="none">Not featured</option></select></label><button className="action-button" type="submit" disabled={busy} aria-busy={busy}><SaveMotion phase={busy && savingAction === 'status' ? 'saving' : 'idle'} />{busy && savingAction === 'status' ? 'Saving…' : 'Save hiring status'}</button></>}
       </form>
-      {error && <p role="alert">{error} <button disabled={busy} onClick={() => choose(companies.find(company => company.key === form?.key))}>Reload status</button></p>}
-      {message && <p role="status">{message}</p>}
+      {error && <p role="alert"><SaveMotion phase="error" /> {error} <button disabled={busy} onClick={() => choose(companies.find(company => company.key === form?.key))}>Reload status</button></p>}
+      {message && <p role="status"><SaveMotion phase="saved" /> {message}</p>}
     </>}
   </section>;
 }

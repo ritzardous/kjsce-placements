@@ -5,12 +5,27 @@ import {z} from 'zod';
 import {type Actor} from './service.js';
 import {isOwner} from './access.js';
 import {id,reason,after,parse,requireValue,hash,audit} from './admin-common.js';
-function safeUser(user:UserRecord) {return {uid:user.uid,name:user.displayName||'',email:user.email||'',role:String(user.customClaims?.role||'user'),disabled:user.disabled,createdAt:user.metadata.creationTime,lastSignIn:user.metadata.lastSignInTime||null,verified:user.emailVerified};}
+function safeUser(user:UserRecord) {
+  const google = user.providerData.find(provider => provider.providerId === 'google.com');
+  return {
+    uid: user.uid, name: user.displayName || google?.displayName || '', email: user.email || google?.email || '',
+    role: String(user.customClaims?.role || 'user'), disabled: user.disabled, verified: user.emailVerified,
+    createdAt: user.metadata.creationTime, lastSignIn: user.metadata.lastSignInTime || null,
+    lastTokenRefresh: user.metadata.lastRefreshTime ?? null,
+  };
+}
+
+const day = 86400000;
+function recencyBucket(checkedAt: number, timestamp?: string | null) {
+  const since = (checkedAt - Date.parse(timestamp ?? '')) / day;
+  return !Number.isFinite(since) || since < 0 ? 3 : since < 7 ? 0 : since < 30 ? 1 : 2;
+}
+
 export async function accountStats(auth: Auth) {
   const checkedAt = Date.now();
-  const day = 86400000;
   const weeks = Array<number>(8).fill(0);
   const signIns = [0, 0, 0, 0];
+  const tokenRefreshes = [0, 0, 0, 0];
   let total = 0, disabled = 0, verified = 0, admins = 0, new30 = 0, previous30 = 0;
   let cursor: string | undefined;
   do {
@@ -24,24 +39,38 @@ export async function accountStats(auth: Auth) {
       if (age >= 0 && age < 56) weeks[7-Math.floor(age/7)]++;
       if (age >= 0 && age < 30) new30++;
       if (age >= 30 && age < 60) previous30++;
-      const since = (checkedAt - Date.parse(user.metadata.lastSignInTime)) / day;
-      signIns[!Number.isFinite(since) || since < 0 ? 3 : since < 7 ? 0 : since < 30 ? 1 : 2]++;
+      signIns[recencyBucket(checkedAt, user.metadata.lastSignInTime)]++;
+      tokenRefreshes[recencyBucket(checkedAt, user.metadata.lastRefreshTime)]++;
     }
     cursor = page.pageToken;
   } while (cursor && total < 5000);
-  return { total, disabled, verified, admins, new30, previous30, weeks, signIns, checkedAt, limited: Boolean(cursor) };
+  return { total, disabled, verified, admins, new30, previous30, weeks, signIns, tokenRefreshes, checkedAt, limited: Boolean(cursor) };
 }
 
+const normalizeSearch = (value?: string) => (value ?? '').normalize('NFKC').toLowerCase();
 export async function userList(auth:Auth,input:unknown) {
-  const data=parse(z.object({search:z.string().trim().max(120).default(''),cursor:after}).strict(),input);
-  if(data.search.includes('@')) {try{return {rows:[safeUser(await auth.getUserByEmail(data.search))],cursor:null,scanned:1};}catch(error){if((error as {code?:string}).code==='auth/user-not-found')return {rows:[],cursor:null,scanned:1};throw error;}}
-  if(data.search){try{return {rows:[safeUser(await auth.getUser(data.search))],cursor:null,scanned:1};}catch(error){if((error as {code?:string}).code!=='auth/user-not-found')throw error;}}
-  const result=await auth.listUsers(50,data.cursor),query=data.search.toLowerCase();
-  return {rows:result.users.filter(user=>!query||`${user.displayName||''} ${user.email||''} ${user.uid}`.toLowerCase().includes(query)).map(safeUser),cursor:result.pageToken||null,scanned:result.users.length};
+  const {search,cursor} = parse(z.object({search:z.string().trim().max(254).default(''),cursor:after}).strict(),input);
+  const exactEmail = z.email().safeParse(search).success;
+  if (search && !cursor && (exactEmail || search.length <= 128)) {
+    try {
+      const user = exactEmail ? await auth.getUserByEmail(search) : await auth.getUser(search);
+      return {rows:[safeUser(user)],cursor:null,scanned:1};
+    } catch (error) {
+      if ((error as {code?:string}).code !== 'auth/user-not-found') throw error;
+    }
+  }
+  const result = await auth.listUsers(search ? 1000 : 50, cursor);
+  const query = normalizeSearch(search);
+  const rows = result.users.filter(user => !query || [
+    user.displayName, user.email, user.uid,
+    ...user.providerData.filter(provider => provider.providerId === 'google.com')
+      .flatMap(provider => [provider.displayName, provider.email]),
+  ].some(value => normalizeSearch(value).includes(query))).map(safeUser);
+  return {rows,cursor:result.pageToken ?? null,scanned:result.users.length};
 }
-export async function userDetail(db:Firestore,auth:Auth,input:unknown) {
+export async function userDetail(db:Firestore,auth:Auth,actor:Actor,input:unknown) {
   const {uid}=parse(z.object({uid:id}).strict(),input);const [user,access,contributions,reports]=await Promise.all([auth.getUser(uid),db.doc(`accountAccess/${uid}`).get(),db.collection('procedureSubmissions').where('ownerUid','==',uid).count().get(),db.collection('procedureReports').where('reporterUid','==',uid).count().get()]);
-  return {...safeUser(user),accessVersion:access.data()?.version||0,suspended:!!access.data()?.suspended,contributions:contributions.data().count,reports:reports.data().count};
+  return {...safeUser(user),canAssignRoles:isOwner(actor.uid),accessVersion:access.data()?.version||0,suspended:!!access.data()?.suspended,contributions:contributions.data().count,reports:reports.data().count};
 }
 export async function changeUser(db:Firestore,auth:Auth,actor:Actor,input:unknown) {
   const data=parse(z.object({uid:id,operation:z.enum(['suspend','restore','revoke','role']),role:z.enum(['user','admin']).optional(),reason,expectedVersion:z.number().int().nonnegative(),requestId:id}).strict(),input);

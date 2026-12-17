@@ -1,3 +1,4 @@
+import { SaveMotion, type SavePhase } from '../ui/SaveMotion';
 import { FetchLoader } from '../ui/FetchLoader';
 import { useEffect, useId, useRef, useState } from 'react';
 import { AppIcon } from '../ui/AppIcon';
@@ -8,19 +9,20 @@ import type { NotificationSettings as Settings } from '../../shared/notification
 
 export function FollowButton({ kind, itemKey, label }: { kind: 'company' | 'experience' | 'batch'; itemKey: string; label: string }) {
   const [settings, setSettings] = useState<Settings | null>(null), [error, setError] = useState(''), [busy, setBusy] = useState(false), [attempt, setAttempt] = useState(0);
+  const [savePhase, setSavePhase] = useState<SavePhase>('idle');
   const { changed, revision } = useNotifications();
   const active = useRef(true);
   useEffect(() => { let current = true; active.current = true; void community<Settings>('notificationSettings').then(value => { if (current) { setSettings(value); setError(''); } }).catch(cause => { if (current) setError(procedureError(cause)); }); return () => { current = false; active.current = false; }; }, [itemKey, revision, attempt]);
   const followed = settings?.following.some(item => item.kind === kind && item.key === itemKey);
   async function toggle() {
     if (!settings) return;
-    setBusy(true); setError('');
+    setSavePhase('saving'); setBusy(true); setError('');
     try {
       const next = await community<Settings>('saveNotificationSettings', { ...settings, discovery: followed ? settings.discovery : true, following: followed ? settings.following.filter(item => item.kind !== kind || item.key !== itemKey) : [...settings.following, { kind, key: itemKey, label: label.slice(0, 120), muted: false, since: 0 }] });
-      if (active.current) { setSettings(next); changed(); }
-    } catch (cause) { if (active.current) setError(procedureError(cause)); } finally { if (active.current) setBusy(false); }
+      if (active.current) { setSettings(next); setSavePhase(followed ? 'removed' : 'saved'); changed(); }
+    } catch (cause) { if (active.current) { setSavePhase('error'); setError(procedureError(cause)); } } finally { if (active.current) setBusy(false); }
   }
-  return <div className="notification-follow"><button aria-busy={busy} disabled={busy || !settings} aria-pressed={Boolean(followed)} onClick={() => void toggle()}>{followed ? 'Stop following' : `Follow ${kind === 'batch' ? 'batch' : kind} updates`}</button>{error && <p role="alert">{error} <button onClick={() => setAttempt(value => value + 1)}>Retry following</button></p>}</div>;
+  return <div className="notification-follow"><button aria-busy={busy} disabled={busy || !settings} aria-pressed={Boolean(followed)} onClick={() => void toggle()}><SaveMotion phase={savePhase} /> {followed ? 'Stop following' : `Follow ${kind === 'batch' ? 'batch' : kind} updates`}</button>{error && <p role="alert">{error} <button onClick={() => { setSavePhase('idle'); setAttempt(value => value + 1); }}>Retry following</button></p>}</div>;
 }
 
 export function NotificationSettings({ standalone = false }: { standalone?: boolean }) {
@@ -32,6 +34,7 @@ export function NotificationSettings({ standalone = false }: { standalone?: bool
   return <details ref={preferences} id="notification-preferences" className="notification-settings procedure-card" onToggle={event => { if (event.currentTarget.open) setOpened(true); }}><summary>Notification preferences and following</summary>{opened && <SettingsBody/>}</details>;
 }
 function SettingsBody() {
+  const [savePhase, setSavePhase] = useState<SavePhase>('idle');
   const [settings, setSettings] = useState<Settings | null>(null), [error, setError] = useState(''), [message, setMessage] = useState(''), [busy, setBusy] = useState(false), [options, setOptions] = useState<{ key: string; name: string }[]>([]), [selection, setSelection] = useState('');
   const { changed } = useNotifications(), [attempt, setAttempt] = useState(0);
   const mounted = useRef(true);
@@ -39,19 +42,21 @@ function SettingsBody() {
   useEffect(() => { let current = true; mounted.current = true; void community<Settings>('notificationSettings').then(value => { if (current) { setSettings(value); setError(''); } }).catch(cause => { if (current) setError(procedureError(cause)); }); void procedureCompanies().then(value => { if (current) setOptions(value); }).catch(() => { if (current) setError('Company choices could not load. Retry preferences, or follow an available batch.'); }); return () => { current = false; mounted.current = false; }; }, [attempt]);
   async function save(next: Settings) {
     const previous = settings;
+    setSavePhase('saving');
     setSettings(next);
     setBusy(true); setError(''); setMessage('');
-    try { const value = await community<Settings>('saveNotificationSettings', next); if (mounted.current) { setSettings(value); setMessage('Notification settings saved.'); changed(); } }
-    catch (cause) { if (mounted.current) { setSettings(previous); setError(procedureError(cause)); } } finally { if (mounted.current) setBusy(false); }
+    try { const value = await community<Settings>('saveNotificationSettings', next); if (mounted.current) { setSettings(value); setSavePhase('saved'); setMessage('Notification settings saved.'); changed(); } }
+    catch (cause) { if (mounted.current) { setSettings(previous); setSavePhase('error'); setError(procedureError(cause)); } } finally { if (mounted.current) setBusy(false); }
   }
   async function cleanup() {
+    setSavePhase('idle');
     setBusy(true); setError('');
     try { const value = await community<{ removed: number; more: boolean }>('cleanupNotifications'); if (mounted.current) { setMessage(`${value.removed} read discovery updates older than 90 days removed.${value.more ? ' Run again to remove the next batch.' : ''}`); changed(); } }
     catch (cause) { if (mounted.current) setError(procedureError(cause)); } finally { if (mounted.current) setBusy(false); }
   }
-  return <div className="settings-body">{error && <p className="settings-feedback" role="alert">{error} <button onClick={() => setAttempt(value => value + 1)}>Retry preferences</button></p>}{message && <p className="settings-feedback" role="status">{message}</p>}{settings ? <>
+  return <div className="settings-body">{error && <p className="settings-feedback" role="alert">{savePhase === 'error' && <><SaveMotion phase="error" /> </>}{error} <button onClick={() => { setSavePhase('idle'); setAttempt(value => value + 1); }}>Retry preferences</button></p>}{message && <p className="settings-feedback" role="status">{savePhase === 'saved' && <><SaveMotion phase="saved" /> </>}{message}</p>}{settings ? <>
     <section className="settings-panel">
-      <div className="settings-toggle-row"><div><h2 id={updatesId}>Followed updates</h2><p>New activity from companies, experiences and batches you follow.</p></div><label className="settings-switch"><input type="checkbox" role="switch" aria-labelledby={updatesId} checked={settings.discovery} aria-busy={busy} disabled={busy} onChange={event => void save({ ...settings, discovery: event.target.checked })}/><span aria-hidden="true"/></label></div>
+      <div className="settings-toggle-row"><div><h2 id={updatesId}>Followed updates {savePhase === 'saving' && <SaveMotion phase="saving" />}</h2><p>New activity from companies, experiences and batches you follow.</p></div><label className="settings-switch"><input type="checkbox" role="switch" aria-labelledby={updatesId} checked={settings.discovery} aria-busy={busy} disabled={busy} onChange={event => void save({ ...settings, discovery: event.target.checked })}/><span aria-hidden="true"/></label></div>
       <p className="settings-history-note"><AppIcon name="check"/>Review decisions and report outcomes stay in your private history.</p>
     </section>
     <section className="settings-panel" aria-labelledby="following-title">

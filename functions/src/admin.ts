@@ -18,7 +18,7 @@ export async function adminApi(db:Firestore,auth:Auth,value:Actor|undefined,inpu
       case 'overview':parse(z.object({}).strict(),request.payload);return await dashboard(db,actor);
       case 'accountStats':parse(z.object({}).strict(),request.payload);return await accountStats(auth);
       case 'users':return await userList(auth,request.payload);
-      case 'user':return await userDetail(db,auth,request.payload);
+      case 'user':return await userDetail(db,auth,actor,request.payload);
       case 'changeUser':return await changeUser(db,auth,actor,request.payload);
       case 'repairPreview':return await repairPreview(db,parse(z.object({company:id}).strict(),request.payload).company);
       case 'createJob':return await createJob(db,actor,request.payload);
