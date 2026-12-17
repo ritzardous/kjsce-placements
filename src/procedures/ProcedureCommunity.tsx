@@ -49,6 +49,7 @@ import {
   meaningfulBody,
   postTitle,
   readingMinutes,
+  experienceCompensation,
   roundOptions,
   type ProcedurePost,
 } from "../../shared/procedures";
@@ -91,7 +92,7 @@ export function PostCard({
     <article className="procedure-card has-bookmark">
       <div className="procedure-heading">
         <div className="procedure-heading-identity">
-          <CompanyIdentity companyKey={post.companyKey} name={post.companyName} />
+          <CompanyIdentity companyKey={post.companyKey} name={post.companyName} communityLogo={post.companyLogo} />
           {publishedText && (
             <time
               className="procedure-published-date"
@@ -119,6 +120,7 @@ export function PostCard({
         {[
           post.appearanceYear,
           post.role,
+          post.employmentType,
           post.outcome !== "Not specified" ? post.outcome : null,
           readingMinutes(post.body) + " min read",
         ]
@@ -822,6 +824,7 @@ export function PostDetail({ id }: { id: string }) {
         fallback={`#procedures/company?company=${encodeURIComponent(post.companyKey)}`}
         label={post.companyName + " experiences"}
       />
+      {post.companyLogo && <CompanyLogo companyKey={post.companyKey} name={post.companyName} communityLogo={post.companyLogo} size="large" />}
       <h1>{postTitle(post)}</h1>
       <p className="procedure-reader-meta">
         {publishedText && (
@@ -880,6 +883,8 @@ export function PostDetail({ id }: { id: string }) {
               post.outcome !== "Not specified" ? post.outcome : null,
               post.campus,
               post.role,
+              post.employmentType,
+              experienceCompensation(post),
             ]
               .filter(Boolean)
               .join(" · ")}

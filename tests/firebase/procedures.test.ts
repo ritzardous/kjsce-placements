@@ -246,25 +246,55 @@ test('unpublishing also withdraws a pending revision so an admin cannot put it b
  assert.equal((await db.doc(`procedurePosts/${id}`).get()).data()!.published,false);
 });
 
-test('2027 contributors add a company, reuse its identity and submit through normal review', async () => {
-  const actor=contributor(), name='New Company '+randomUUID();
-  const company=await community(db,actor,{action:'createCompany',payload:{name}}) as {key:string;name:string;years:number[]};
-  assert.deepEqual(company.years,[]);
-  const existing=await community(db,contributor(),{action:'createCompany',payload:{name:name.toUpperCase()}});
-  assert.deepEqual(existing,company);
-  const stored=(await db.doc('procedureCompanies/'+company.key).get()).data()!;
-  assert.equal(stored.source,'community');assert.equal(stored.createdBy,undefined);
-  assert.equal((await db.doc('procedureCompanyCreations/'+company.key).get()).data()!.createdBy,actor.uid);
-  await assert.rejects(community(db,actor,{action:'createCompany',payload:{name:'Another '+randomUUID()}}),/wait/i);
-  await assert.rejects(community(db,actor,{action:'createCompany',payload:{name:'<script>'}}));
-  await assert.rejects(community(db,undefined,{action:'createCompany',payload:{name:'No access'}}));
-  const id=randomUUID(),draft={...initialProcedureDraft(),companyKey:company.key,graduationYear:2027,role:'Software Engineer',campus:'On campus',appearanceYear:2026,body};
-  await saveDraft(db,actor,{id,expectedVersion:0,draft});
-  await submit(db,actor,{id,expectedVersion:1});
-  assert.equal((await db.doc('procedurePosts/'+id).get()).exists,false);
-  await review(db,admin,{id,revision:1,decision:'approved',feedback:''});
-  const post=(await db.doc('procedurePosts/'+id).get()).data()!;
-  assert.equal(post.published,true);assert.equal(post.graduationYear,2027);assert.equal(post.companyKey,company.key);
+test('a missing company and its experience only appear after admin approval', async () => {
+  const actor = contributor(), id = randomUUID(), key = 'new-company-' + randomUUID();
+  const name = key.toUpperCase();
+  const company = db.doc('procedureCompanies/' + key), post = db.doc('procedurePosts/' + id);
+  const draft: ProcedureDraft = {
+    ...initialProcedureDraft(), companyProposal: { name, employmentType: 'Internship', compensation: 25000 },
+    graduationYear: 2027, role: 'Software Engineering Intern', campus: 'Off campus', outcome: 'Selected', body,
+  };
+  await assert.rejects(community(db, actor, { action: 'createCompany', payload: { name } }), /submit it for review/i);
+  const logo = 'data:image/webp;base64,UklGRjwAAABXRUJQVlA4IDAAAADQAQCdASoIAAgAAUAmJaACdLoB+AADsAD+8ut//NgVzXPv9//S4P0uD9Lg/9KQAAA=';
+  const logoRequest = { action: 'setExperienceCompanyLogo', payload: { id, expectedRevision: 2, expectedLogo: null, logo } };
+  await saveDraft(db, actor, { id, expectedVersion: 0, draft: {
+    ...draft, companyProposal: { ...draft.companyProposal!, logo },
+  } });
+  assert.deepEqual((await db.doc(`procedureSubmissions/${id}`).get()).data()?.draft.companyProposal, draft.companyProposal);
+  assert.equal((await company.get()).exists, false);
+  await submit(db, actor, { id, expectedVersion: 1 });
+  const context = await community(db, admin, { action: 'reviewContext', payload: { id, revision: 1 } }) as { snapshot: { companyProposal: unknown } };
+  assert.deepEqual(context.snapshot.companyProposal, draft.companyProposal);
+  assert.equal((await company.get()).exists, false);
+  assert.equal((await post.get()).exists, false);
+  await assert.rejects(review(db, actor, { id, revision: 1, decision: 'approved', feedback: '' }), /admin access/i);
+  await assert.rejects(community(db, admin, logoRequest), /published experience changed/i);
+  await assert.rejects(review(db, admin, { id, revision: 1, decision: 'approved', feedback: '', companyLogo: 'data:image/webp;base64,AAAA' }), /valid company logo/i);
+  await review(db, admin, { id, revision: 1, decision: 'rejected', feedback: 'Please clarify the role.' });
+  assert.equal((await company.get()).exists, false);
+  assert.equal((await post.get()).exists, false);
+  await db.doc(`procedureLimits/${actor.uid}-draft`).delete();
+  await db.doc(`procedureLimits/${actor.uid}-submit`).delete();
+  await saveDraft(db, actor, { id, expectedVersion: 1, draft });
+  await submit(db, actor, { id, expectedVersion: 2 });
+  await review(db, admin, { id, revision: 2, decision: 'approved', feedback: '' });
+  assert.deepEqual((await company.get()).data()?.years, []);
+  assert.equal((await company.get()).data()?.source, 'community');
+  assert.equal((await db.doc('procedureCompanyCreations/' + key).get()).data()?.createdBy, actor.uid);
+  const published = (await post.get()).data()!;
+  assert.equal(published.published, true);
+  assert.equal(published.companyKey, key);
+  assert.equal(published.employmentType, 'Internship');
+  assert.equal(published.compensation, 25000);
+  assert.equal(published.companyProposal, undefined);
+  assert.equal(published.companyLogo, undefined);
+  await assert.rejects(community(db, actor, logoRequest), /admin access/i);
+  await community(db, admin, logoRequest);
+  await community(db, admin, logoRequest);
+  assert.equal((await post.get()).data()?.companyLogo, logo);
+  assert.equal((await post.get()).data()?.publishedAt, published.publishedAt);
+  const logoEvents = await db.collection('procedureModeration').where('submissionId', '==', id).get();
+  assert.equal(logoEvents.docs.filter(row => row.data().action === 'company_logo_updated').length, 1);
 });
 
 test('incomplete interview details save privately but cannot be submitted',async()=>{

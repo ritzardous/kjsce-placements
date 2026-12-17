@@ -1,3 +1,4 @@
+import {validAnnouncementLogo} from './company-logo.js';
 import {randomUUID} from 'node:crypto';
 import type {Firestore,DocumentData} from 'firebase-admin/firestore';
 import {announcementSchema} from '../../shared/dataset.js';
@@ -14,23 +15,6 @@ export async function readDashboard(db:Firestore,year:number,version:string) {
   const payload=rows.map(row=>row.data()?.payload||'').join('');requireValue(sha256(payload)===manifest.payloadHash,'Published version failed integrity checks.');
   const dashboard=parseDashboard(JSON.parse(payload));requireValue(dashboard.statistics.batch.year===year,'The publication belongs to another year.');return dashboard;
 }
-export function validAnnouncementLogo(value: unknown): value is string {
-  if (typeof value !== 'string' || value.length > 11000 || !/^data:image\/webp;base64,[A-Za-z0-9+/]+={0,2}$/.test(value)) return false;
-  const image = Buffer.from(value.slice('data:image/webp;base64,'.length), 'base64');
-  if (image.length < 30 || image.length > 8192 || image.toString('ascii',0,4) !== 'RIFF' ||
-    image.readUInt32LE(4) !== image.length-8 || image.toString('ascii',8,12) !== 'WEBP') return false;
-  const format=image.toString('ascii',12,16);
-  if (format==='VP8 ' && image.readUIntLE(23,3)===0x2a019d) {
-    return (image.readUInt16LE(26)&0x3fff)<=128 && (image.readUInt16LE(28)&0x3fff)<=128;
-  }
-  if (format==='VP8L' && image[20]===0x2f) {
-    const dimensions=image.readUInt32LE(21);
-    return (dimensions&0x3fff)<128 && ((dimensions>>>14)&0x3fff)<128;
-  }
-  if (format==='VP8X' && !(image[20]&2)) return image.readUIntLE(24,3)<128 && image.readUIntLE(27,3)<128;
-  return false;
-}
-
 async function loadImport(db:Firestore,jobId:string,data:DocumentData):Promise<Publication> {
   const chunks=await db.collection(`adminJobs/${jobId}/uploads`).orderBy('__name__').limit(101).get();requireValue(chunks.size===data.chunkCount,'Upload incomplete. Resume the upload before validation.');
   const raw=chunks.docs.map(doc=>doc.data().text).join('');requireValue(Buffer.byteLength(raw)<=5_000_000,'Upload exceeds 5 MB.');

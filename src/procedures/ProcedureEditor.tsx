@@ -9,14 +9,15 @@ import { readCompanyProfile } from '../../shared/company-profile';
 import { SubmissionTimeline } from '../community/Contributions';
 import { OperationStatus } from '../ui/OperationStatus';
 import { useBackgroundSync } from '../lib/background-sync';
+import { readConservation } from '../lib/read-conservation';
 import { doc, onSnapshot } from 'firebase/firestore';
 import { getFirebase } from '../lib/firebase';
 import { FetchLoader } from '../ui/FetchLoader';
 import { AppIcon } from '../ui/AppIcon';
 import { lazy, Suspense, useEffect, useId, useRef, useState } from 'react';
 import { useAuth } from '../lib/auth';
-import { procedureDraftSchema, initialProcedureDraft, procedureStarter, oneRoundStarter, meaningfulBody, readingMinutes, roundOptions, submissionSchema, type ProcedureCompany, type ProcedureDraft, type ProcedureSubmission } from '../../shared/procedures';
-import { getSubmission, saveProcedure, callProcedure, invalidateCompanyDirectory, procedureError } from './procedures-api';
+import { procedureDraftSchema, initialProcedureDraft, procedureStarter, oneRoundStarter, meaningfulBody, readingMinutes, roundOptions, submissionSchema, employmentTypes, experienceCompensation, type CompanyProposal, type ProcedureDraft, type ProcedureSubmission } from '../../shared/procedures';
+import { getSubmission, saveProcedure, callProcedure, procedureError } from './procedures-api';
 import { community } from '../community/community-api';
 import { useCompanies } from './ProcedureCommunity';
 import { Markdown } from './ProcedureMarkdown';
@@ -41,20 +42,12 @@ function readBackup(key: string, draftId?: string): Backup | null {
   } catch { return null; }
 }
 export function ProcedureEditor({ draftId, freshKey }: { draftId?: string; freshKey?: string }) {
-  const { user } = useAuth(), { companies: directoryCompanies, error: companyError, loading: companiesLoading } = useCompanies();
+  const { user, admin } = useAuth(), { companies, error: companyError, loading: companiesLoading, retry: retryCompanies } = useCompanies();
   const leaveDialog = useRef<HTMLDialogElement>(null);
   const leaveTitle = useId();
   const leaveDescription = useId();
   const leaveDestination = useRef('#procedures/contributions');
   const [saveMotion, setSaveMotion] = useState<SavePhase>('idle');
-  const [addedCompanies, setAddedCompanies] = useState<ProcedureCompany[]>([]);
-  const companies = [...directoryCompanies, ...addedCompanies.filter(c => !directoryCompanies.some(d => d.key === c.key))];
-  async function addCompany(name: string) {
-    const company = await community<ProcedureCompany>('createCompany', { name });
-    invalidateCompanyDirectory();
-    setAddedCompanies(previous => [...previous.filter(c => c.key !== company.key), company]);
-    return company;
-  }
   const newKey = freshKey ? `new:${freshKey}` : 'new';
   const [persistedId, setPersistedId] = useState(draftId), [backup] = useState(() => readBackup(`procedure-backup:${user?.uid}:${draftId || newKey}`, draftId));
   const backupKey = `procedure-backup:${user?.uid}:${persistedId || newKey}`, storageKey = useRef(backupKey); storageKey.current = backupKey;
@@ -111,7 +104,7 @@ export function ProcedureEditor({ draftId, freshKey }: { draftId?: string; fresh
   }
   useEffect(() => { if (discarding.current || leaving || !touched.current || !ready || pending.current || conflict || busy || JSON.stringify(draft) === savedBody.current) return; setSaved(deviceSaved ? 'Your writing is safe on this device. Saving to your account soon.' : 'Unsaved changes'); const timer = setTimeout(() => void enqueueSave().catch(failed), 900); return () => clearTimeout(timer); }, [draft, ready, conflict, busy, leaving]);
   useEffect(() => { const warn = (event: BeforeUnloadEvent) => { if (!discarding.current && JSON.stringify(latest.current) !== savedBody.current && !pending.current) { if (!deviceCopy(latest.current)) { event.preventDefault(); event.returnValue = ''; } } }; window.addEventListener('beforeunload', warn); return () => window.removeEventListener('beforeunload', warn); }, []);
-  function update<K extends keyof ProcedureDraft>(key: K, value: ProcedureDraft[K]) { if (key === 'body' && typeof value === 'string' && value.trim() && !writingStarted.current) { writingStarted.current = true; trackProductEvent('writing_start'); } touched.current = true; setIssues(previous => { const next = { ...previous }; delete next[key]; return next; }); setDraft(previous => { const next = { ...previous, [key]: value }; if (key === 'campus' && value === undefined) delete next.campus; return next; }); }
+  function update<K extends keyof ProcedureDraft>(key: K, value: ProcedureDraft[K]) { if (key === 'body' && typeof value === 'string' && value.trim() && !writingStarted.current) { writingStarted.current = true; trackProductEvent('writing_start'); } touched.current = true; setIssues(previous => { const next = { ...previous }; delete next[key]; return next; }); setDraft(previous => { const next = { ...previous, [key]: value }; if (key === 'campus' && value === undefined) delete next.campus; if (key === 'companyProposal' && value === undefined) delete next.companyProposal; return next; }); }
   async function send() { if (submitting.current) return; setError(''); const validated = submissionSchema.safeParse(latest.current); if (!validated.success) { const errors: Partial<Record<keyof ProcedureDraft, string>> = {}; for (const issue of validated.error.issues) { const field = String(issue.path[0] || 'body') as keyof ProcedureDraft; if (!errors[field]) errors[field] = issue.message; } setIssues(errors); if (errors.body) setPreview(false); requestAnimationFrame(() => { const field = document.getElementById(`procedure-${Object.keys(errors)[0]}`); field?.closest('details')?.setAttribute('open', ''); field?.focus(); }); return; } setIssues({}); submitting.current = true; setBusy(true); try { await enqueueSave(); await callProcedure('submitProcedure', { id: id.current, expectedVersion: version.current }); trackProductEvent('experience_submit', { outcome: 'success' }); pending.current = true; clearCopy(); setStatus('pending'); setSaved('Submitted for review'); window.dispatchEvent(new Event('procedure-notifications-changed')); requestAnimationFrame(() => document.getElementById('procedure-submitted')?.focus()); } catch (cause) { await failed(cause); } finally { submitting.current = false; setBusy(false); } }
   async function cancelWriting(destination = '#procedures/contributions') {
     if (busy || leaving) return;
@@ -154,8 +147,11 @@ export function ProcedureEditor({ draftId, freshKey }: { draftId?: string; fresh
     } catch (cause) { discarding.current = false; setError('Could not cancel safely. ' + procedureError(cause)); setLeaving(false); }
   }
   const locked = status === 'pending' || busy || leaving;
+  const proposal = draft.companyProposal;
+  const submitDisabled = locked || conflict || (!proposal && (companiesLoading || Boolean(companyError)));
   const directoryCompany = companies.find(company => company.key === draft.companyKey);
   const selectedCompany = directoryCompany && writerCompany(directoryCompany);
+  const companyName = proposal?.name || selectedCompany?.name;
   const placement = useCompanyPlacement(selectedCompany, draft.graduationYear);
   const roles = placement.company?.roles.length ? placement.company.roles.filter(Boolean) : readCompanyProfile(selectedCompany?.profile)?.roles || [];
   const [customRole, setCustomRole] = useState(false);
@@ -168,10 +164,32 @@ export function ProcedureEditor({ draftId, freshKey }: { draftId?: string; fresh
     automaticRole.current = next;
     if (next !== draft.role) update('role', next);
   }, [ready, locked, placement.company, placement.loading, selectedCompany?.profile, draft.role, customRole]);
-  function chooseCompany(key: string) { automaticRole.current = ''; update('companyKey', key); update('role', ''); setCustomRole(false); }
+  function chooseCompany(key: string) {
+    automaticRole.current = '';
+    update('companyKey', key);
+    update('companyProposal', undefined);
+    update('role', '');
+    setCustomRole(false);
+  }
+  function proposeCompany(name: string) {
+    chooseCompany('');
+    update('companyProposal', { name });
+    requestAnimationFrame(() => document.getElementById('procedure-companyProposal')?.focus());
+  }
+  function changeProposal<K extends keyof CompanyProposal>(key: K, value: CompanyProposal[K]) {
+    if (!proposal) return;
+    const next = { ...proposal, [key]: value };
+    if (key === 'employmentType') delete next.compensation;
+    if (value === undefined) delete next[key];
+    update('companyProposal', next);
+  }
+  function changeOutcome(outcome: ProcedureDraft['outcome']) {
+    update('outcome', outcome);
+    if (outcome !== 'Selected') changeProposal('compensation', undefined);
+  }
 
   const canUseStarter = !draft.body.trim() || [procedureStarter, oneRoundStarter, procedureStarter.replace(/<!--[\s\S]*?-->/g, '')].some(starter => starter.trim() === draft.body.trim());
-  const names: Record<keyof ProcedureDraft, string> = { companyKey: 'Company', appearanceYear: 'Year you appeared', body: 'Your experience', title: 'Experience title (optional)', summary: 'Short summary (optional)', rounds: 'Rounds covered', graduationYear: 'Batch year (graduation)', role: 'Role', attribution: 'Public name', customName: 'Custom public name', coverage: 'Coverage', campus: 'Recruitment route', outcome: 'Did you get selected?' };
+  const names: Record<keyof ProcedureDraft, string> = { companyKey: 'Company', companyProposal: 'New company details', appearanceYear: 'Year you appeared', body: 'Your experience', title: 'Experience title (optional)', summary: 'Short summary (optional)', rounds: 'Rounds covered', graduationYear: 'Batch year (graduation)', role: 'Role', attribution: 'Public name', customName: 'Custom public name', coverage: 'Coverage', campus: 'Recruitment route', outcome: 'Did you get selected?' };
   const fieldProps = (key: keyof ProcedureDraft) => ({ id: `procedure-${key}`, 'aria-label': names[key], 'aria-invalid': Boolean(issues[key]), 'aria-describedby': issues[key] ? `procedure-error-${key}` : undefined });
   const fieldError = (key: keyof ProcedureDraft) => issues[key] ? <p id={`procedure-error-${key}`} className="procedure-note">{issues[key]}</p> : null;
   useEffect(() => {
@@ -198,12 +216,12 @@ export function ProcedureEditor({ draftId, freshKey }: { draftId?: string; fresh
     <BackToContext />
     <div id="procedure-submitted" tabIndex={-1} className="contribute-notice studio-status-banner">
       <span className="studio-status-icon"><AppIcon name="clock" /></span>
-      <div><h2>Pending approval</h2><p>Your submitted revision is read-only while an admin reviews it. Your existing approved version, if any, remains available.</p></div>
+      <div><h2>Pending approval</h2><p>{proposal ? 'An admin will review your company details and experience together.' : 'Your submitted revision is read-only while an admin reviews it. Your existing approved version, if any, remains available.'}</p></div>
     </div>
     {feedback && <div className="procedure-feedback studio-feedback"><h3>Reviewer feedback</h3><p>{feedback}</p></div>}
     <header className="studio-submission-head">
       <p className="studio-eyebrow">{[draft.appearanceYear, draft.coverage !== 'Not specified' ? draft.coverage : null, draft.outcome !== 'Not specified' ? draft.outcome : null, draft.campus].filter(Boolean).join(' · ')}</p>
-      <h2>{draft.title || selectedCompany?.name || 'Your experience'}</h2>
+      <h2>{draft.title || companyName || 'Your experience'}</h2>
       <button type="button" disabled className="action-button studio-pending-button"><AppIcon name="clock" />Pending approval</button>
     </header>
     <Markdown body={draft.body} />
@@ -238,13 +256,13 @@ export function ProcedureEditor({ draftId, freshKey }: { draftId?: string; fresh
       </dialog></DialogPortal>
       <div className="studio-masthead-actions">
         <button type="button" aria-label="Save now" disabled={locked || conflict} onClick={() => void enqueueSave().catch(failed)} className={`procedure-save-status studio-save-status ${saved === 'Saved to your account' ? 'is-saved' : ''}`} title={saved}><span role="status"><SaveMotion phase={saved === 'Saving…' || saved === 'Saved to your account' || error ? saveMotion : 'idle'} />{saved === 'Saved to your account' ? 'Saved' : saved === 'Saving…' ? 'Saving…' : saved === 'Drafts save automatically.' ? 'Autosave on' : saved}</span></button>
-        <PublishHoldButton className="studio-save-button studio-phone-submit" progressIcon="send" disabled={locked || conflict || companiesLoading || !selectedCompany} onConfirm={() => void send()}>Hold to submit</PublishHoldButton>
+        <PublishHoldButton className="studio-save-button studio-phone-submit" progressIcon="send" disabled={submitDisabled || !companyName} onConfirm={() => void send()}>Hold to submit</PublishHoldButton>
       </div>
     </div>
 
     <header className="studio-doc-head">
 
-      <h1 className="studio-doc-title">{selectedCompany ? `${selectedCompany.name} experience` : 'Share your experience'}</h1>
+      <h1 className="studio-doc-title">{companyName ? `${companyName} experience` : 'Share your experience'}</h1>
 
       {draft.campus && <span className="procedure-badge">{draft.campus}</span>}
     </header>
@@ -273,11 +291,25 @@ export function ProcedureEditor({ draftId, freshKey }: { draftId?: string; fresh
       <legend className="sr-only">Experience details and writing</legend>
       <div className="studio-layout">
         <div className="studio-main">
-          <details className="document-company" open={!selectedCompany || Boolean(issues.companyKey)}>
+          {proposal ? <fieldset className="writing-required studio-company-proposal">
+            <legend>New company · {proposal.name}</legend>
+            <p className="procedure-note">An admin reviews the company details and your experience together.</p>
+            <div className="writing-required-fields">
+              <label>Employment type<select {...fieldProps('companyProposal')} aria-label="Employment type" aria-required="true" value={proposal.employmentType || ''} onChange={event => changeProposal('employmentType', (event.target.value || undefined) as CompanyProposal['employmentType'])}><option value="">Choose an employment type</option>{employmentTypes.map(type => <option key={type}>{type}</option>)}</select>{fieldError('companyProposal')}</label>
+              <label>Did you get selected?<select {...fieldProps('outcome')} aria-required="true" value={draft.outcome} onChange={event => changeOutcome(event.target.value as ProcedureDraft['outcome'])}><option value="Not specified">Choose an outcome</option><option>Selected</option><option>Not selected</option><option>Result pending</option></select>{fieldError('outcome')}</label>
+              {draft.outcome === 'Selected' && proposal.employmentType && <label>{proposal.employmentType === 'Internship' ? 'Monthly stipend (₹, optional)' : 'Annual package (₹ LPA, optional)'}<input type="number" min="0" max="100000000" step="0.01" inputMode="decimal" value={proposal.compensation ?? ''} onChange={event => changeProposal('compensation', event.target.value ? Number(event.target.value) : undefined)} /></label>}
+            </div>
+            {draft.outcome === 'Selected' && proposal.employmentType && <p className="procedure-note">Compensation you share can appear on the approved experience.</p>}
+            <button type="button" className="text-button" onClick={() => {
+              chooseCompany('');
+              requestAnimationFrame(() => document.getElementById('procedure-companyKey')?.focus());
+            }}>Change company</button>
+          </fieldset> : <details className="document-company" open={!selectedCompany || Boolean(issues.companyKey)}>
             <summary>{selectedCompany ? selectedCompany.name + ' · Change company' : 'Choose a company'}</summary>
-            <ProcedureCompanyPicker onCreate={addCompany} companies={companies} value={draft.companyKey} onChange={chooseCompany} loading={companiesLoading} disabled={locked} invalid={Boolean(issues.companyKey)} errorId={issues.companyKey ? 'procedure-error-companyKey' : undefined} />
-            {fieldError('companyKey')}{companyError && <p role="alert">{companyError}</p>}
-          </details>
+            <ProcedureCompanyPicker onPropose={proposeCompany} companies={companies} value={draft.companyKey} onChange={chooseCompany} loading={companiesLoading} disabled={locked || Boolean(companyError)} invalid={Boolean(issues.companyKey)} errorId={issues.companyKey ? 'procedure-error-companyKey' : undefined} />
+            {fieldError('companyKey')}{companyError && <p role="alert">{companyError} <button type="button" onClick={retryCompanies}>Retry company search</button></p>}
+            {readConservation && !admin && !companyError && <button type="button" className="text-button" disabled={companiesLoading} onClick={retryCompanies}>Load latest company list</button>}
+          </details>}
 
           {selectedCompany && <ProcedureCompanyPreview company={selectedCompany} placement={placement} role={draft.role} />}
           <fieldset className="writing-required"><legend>Your interview</legend><div className="writing-required-fields">
@@ -290,7 +322,7 @@ export function ProcedureEditor({ draftId, freshKey }: { draftId?: string; fresh
             <div className="procedure-composer-heading">
               <div className="procedure-composer-controls">
 
-                <ConfirmAction label="Clear" title="Clear your writing?" description="Remove the blog text, title and optional details? Your company, recruitment route, graduation batch and role will stay." confirmLabel="Clear writing" disabled={locked || (!draft.body.length && !draft.title && !draft.summary && !draft.appearanceYear && !draft.rounds.length && draft.coverage === 'Not specified' && draft.outcome === 'Not specified' && draft.attribution === 'anonymous' && !draft.customName)} onConfirm={() => { const defaults = initialProcedureDraft(); for (const key of ['title', 'summary', 'body', 'appearanceYear', 'coverage', 'outcome', 'rounds', 'attribution', 'customName'] as const) update(key, key === 'body' ? '' : defaults[key]); setPreview(false); requestAnimationFrame(() => writing.current?.focus()); }} />
+                <ConfirmAction label="Clear" title="Clear your writing?" description="Remove the blog text, title and optional details? Your company, recruitment route, graduation batch and role will stay." confirmLabel="Clear writing" disabled={locked || (!draft.body.length && !draft.title && !draft.summary && !draft.appearanceYear && !draft.rounds.length && draft.coverage === 'Not specified' && draft.outcome === 'Not specified' && draft.attribution === 'anonymous' && !draft.customName)} onConfirm={() => { const defaults = initialProcedureDraft(); for (const key of ['title', 'summary', 'body', 'appearanceYear', 'coverage', 'rounds', 'attribution', 'customName'] as const) update(key, key === 'body' ? '' : defaults[key]); if (!proposal) changeOutcome(defaults.outcome); setPreview(false); requestAnimationFrame(() => writing.current?.focus()); }} />
                 <button type="button" aria-pressed={preview} className="preview-toggle" onClick={togglePreview}><AppIcon name={preview ? 'pen' : 'eye'} />{preview ? 'Continue writing' : 'Preview'}</button>
               </div>
             </div>
@@ -299,9 +331,10 @@ export function ProcedureEditor({ draftId, freshKey }: { draftId?: string; fresh
               <div className="procedure-body-label"><Suspense fallback={<FetchLoader variant="article" label="Opening your document…" />}><RichExperienceEditor ref={writing} value={draft.body} onChange={value => update('body', value)} disabled={locked} invalid={Boolean(issues.body)} onLimit={() => setError('Your experience can contain up to 20,000 characters, including formatting.')} /></Suspense>{fieldError('body')}</div>
               {preview && <article className="procedure-reader-preview studio-preview" aria-label="Reader preview">
                 <header className="studio-preview-head"><span className="studio-preview-label">Reader preview</span></header>
-                <p className="studio-preview-kicker">{selectedCompany?.name || 'Company'}{draft.appearanceYear && ` · ${draft.appearanceYear}`}{draft.campus && ` · ${draft.campus}`}</p>
-                <h3 className="studio-preview-title">{draft.title.trim() || (selectedCompany ? `${selectedCompany.name} experience` : 'Your experience')}</h3>
+                <p className="studio-preview-kicker">{companyName || 'Company'}{draft.appearanceYear && ` · ${draft.appearanceYear}`}{draft.campus && ` · ${draft.campus}`}</p>
+                <h3 className="studio-preview-title">{draft.title.trim() || (companyName ? `${companyName} experience` : 'Your experience')}</h3>
                 {draft.summary && <p className="studio-preview-summary">{draft.summary}</p>}
+                {proposal && <p>{[proposal.employmentType, draft.outcome !== 'Not specified' && draft.outcome, experienceCompensation(proposal)].filter(Boolean).join(' · ')}</p>}
                 <p className="studio-preview-byline">By {publicName} · {readTime} min read</p>
                 {meaningfulBody(draft.body) ? <Markdown body={draft.body} /> : <p className="studio-preview-empty">Your writing will appear here as you type.</p>}
               </article>}
@@ -327,7 +360,7 @@ export function ProcedureEditor({ draftId, freshKey }: { draftId?: string; fresh
                 <div className="procedure-fields">
                   <label>Year you appeared<input {...fieldProps('appearanceYear')} type="number" min="2000" max={new Date().getFullYear() + 1} value={draft.appearanceYear || ''} onChange={e => update('appearanceYear', e.target.value ? Number(e.target.value) : null)} />{fieldError('appearanceYear')}</label>
                   <label>Coverage<select {...fieldProps('coverage')} value={draft.coverage} onChange={e => update('coverage', e.target.value as ProcedureDraft['coverage'])}><option>Not specified</option><option>Partial</option><option>Full</option></select></label>
-                  <label>Did you get selected?<select {...fieldProps('outcome')} value={draft.outcome} onChange={e => update('outcome', e.target.value as ProcedureDraft['outcome'])}><option>Not specified</option><option>Result pending</option><option>Selected</option><option>Not selected</option></select></label>
+                  {!proposal && <label>Did you get selected?<select {...fieldProps('outcome')} value={draft.outcome} onChange={e => update('outcome', e.target.value as ProcedureDraft['outcome'])}><option>Not specified</option><option>Result pending</option><option>Selected</option><option>Not selected</option></select></label>}
                 </div>
 
               </div>
@@ -357,7 +390,7 @@ export function ProcedureEditor({ draftId, freshKey }: { draftId?: string; fresh
         <ConfirmAction label="Cancel & back" icon="back" title="Discard changes and go back?" description="New drafts will be removed from your profile. Existing drafts return to the version you opened. Published experiences stay unchanged." confirmLabel="Discard & go back" disabled={locked} onConfirm={() => void discardWriting()} tone="warning" />
         <button type="button" disabled={busy || leaving} title="Keep your draft and return to My contributions" onClick={() => void cancelWriting()}>{leaving && !discarding.current ? <SaveMotion phase="saving" /> : <AppIcon name="document" />}{leaving ? (discarding.current ? 'Discarding changes…' : 'Keeping your draft…') : 'Save & close'}</button>
         </div>
-        <PublishHoldButton className="action-button publish-press-line" disabled={locked || conflict || companiesLoading || !companies.length} onConfirm={() => void send()}>{busy ? 'Submitting…' : pending.current ? 'Pending approval' : 'Hold to submit for review'}</PublishHoldButton>
+        <PublishHoldButton className="action-button publish-press-line" disabled={submitDisabled} onConfirm={() => void send()}>{busy ? 'Submitting…' : pending.current ? 'Pending approval' : 'Hold to submit for review'}</PublishHoldButton>
       </div>
       {pending.current && <a href="#procedures/contributions?status=pending">View submission status ↗</a>}
     </div>

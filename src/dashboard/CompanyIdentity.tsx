@@ -11,7 +11,7 @@ export const hasBundledCompanyLogo = (key: string) => logos.has(normalize(key)) 
 export const PublicationLogoOverrides = createContext<unknown>(null);
 export const PublicationLogos = createContext<unknown>(null);
 
-export function CompanyLogo({ companyKey, name, size = 'regular' }: { companyKey: string; name: string; size?: 'regular' | 'small' | 'large' }) {
+export function CompanyLogo({ companyKey, name, communityLogo, size = 'regular' }: { companyKey: string; name: string; communityLogo?: string; size?: 'regular' | 'small' | 'large' }) {
   const brand = logos.get(normalize(companyKey));
   const uploaded = useContext(PublicationLogos);
   const key = canonicalCompanyKey(companyKey);
@@ -22,7 +22,7 @@ export function CompanyLogo({ companyKey, name, size = 'regular' }: { companyKey
     ? (overrides as Record<string,unknown>)[key] : undefined;
   const replacement = typeof override==='string' && override.length<=11000 && /^data:image\/webp;base64,[A-Za-z0-9+/]+={0,2}$/.test(override) ? override : undefined;
   const source = replacement ?? brand?.file ?? logos.get(key)?.file ??
-    (typeof value === 'string' && value.length <= 11000 && /^data:image\/webp;base64,[A-Za-z0-9+/]+={0,2}/.test(value) ? value : undefined);
+    (typeof value === 'string' && value.length <= 11000 && /^data:image\/webp;base64,[A-Za-z0-9+/]+={0,2}/.test(value) ? value : undefined) ?? communityLogo;
   const [failedSource, setFailedSource] = useState<string>();
   const initials = name.replace(/[^\p{L}\p{N}\s]/gu, ' ').trim().split(/\s+/).slice(0, 2).map(word => word[0]).join('').toUpperCase();
   const showImage = source && failedSource !== source;
@@ -33,6 +33,6 @@ export function CompanyLogo({ companyKey, name, size = 'regular' }: { companyKey
   </span>;
 }
 
-export function CompanyIdentity({ companyKey, name, size = 'regular' }: { companyKey: string; name: string; size?: 'regular' | 'small' }) {
-  return <span className="company-identity"><CompanyLogo companyKey={companyKey} name={name} size={size} /><span className="company-identity-name">{name}</span></span>;
+export function CompanyIdentity({ companyKey, name, communityLogo, size = 'regular' }: { companyKey: string; name: string; communityLogo?: string; size?: 'regular' | 'small' }) {
+  return <span className="company-identity"><CompanyLogo companyKey={companyKey} name={name} communityLogo={communityLogo} size={size} /><span className="company-identity-name">{name}</span></span>;
 }

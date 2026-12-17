@@ -2,7 +2,9 @@
 
 [Database](database.md) · [Logo provenance](company-logos.md)
 
-Community companies may have an optional `profile` in `procedureCompanies/{key}`. This supplies listing and writer context without creating placement announcements, batch years, candidate records or statistical totals. Browser writes remain denied; the normal company-creation request still accepts only a name.
+Community companies may have an optional `profile` in `procedureCompanies/{key}`. This supplies listing and writer context without creating placement announcements, batch years, candidate records or statistical totals. Contributors propose missing companies through **Share Experience**. The name, employment type, selection outcome and optional compensation are kept with the draft and submitted revision. An admin can approve, request changes or reject the revision in the existing review inbox. Approval creates a missing directory entry and publishes the experience together. If the company already exists at approval, the experience uses that entry. Admins can add an optional logo to the approved experience during review or afterward. Compensation belongs to the individual experience and is labeled self-reported. The company entry has no placement years from the submission.
+
+## Maintainer profiles
 
 The [profile schema](../shared/company-profile.ts) validates role names, an ordered annual INR CTC range in lakhs, a local logo path, an HTTPS website and `source:maintainer`. Roles may be empty or omitted when unknown; the reader defaults them to an empty array and the interface says **Role not specified**. Invalid profiles are ignored. Equal range endpoints display once: `11` to `11` becomes **₹11 LPA**. Optional `ctcEstimated:true` prefixes the amount with **Estimated**. A profile with known roles does not assign its package to an author's different custom role; with unknown roles, the figure remains company-level context and the writer still has to enter their actual role.
 

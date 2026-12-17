@@ -30,7 +30,7 @@ IDs below are 1–100 ASCII letters, digits or hyphens. Versions/revisions are n
 | --- | --- | --- | --- |
 | `saveProcedureDraft` | `{id, expectedVersion, draft}` | `{version}` | Owner; new IDs start at version 0 |
 | `submitProcedure` | `{id, expectedVersion}` | `{revision}` | Owner |
-| `reviewProcedure` | `{id, revision, decision, feedback}` | `{status}` | Admin |
+| `reviewProcedure` | `{id, revision, decision, feedback, companyLogo?}` | `{status}` | Admin |
 | `unpublishProcedure` | `{id, expectedRevision, reason}` | `{unpublished, auditId?}` | Admin; makes a published experience private |
 | `deleteProcedure` | `{id, expectedRevision, reason}` | `{deleted, auditId?}` | Admin; permanently removes the post, revisions, votes, questions and reports |
 | `setProcedureVote` | `{id, value}` where `1` likes the experience and `0` removes the reaction | `{value}` | Reader other than author |
@@ -59,7 +59,7 @@ Review decisions are `approved`, `changes_requested`, `rejected`; feedback is tr
 }
 ```
 
-Replace the illustrative company key with a real `procedureCompanies` key. Title ≤120, summary ≤320, role ≤100, custom name ≤60 and body ≤20,000 characters. Up to seven distinct rounds: Aptitude, Coding, Technical interview, HR, Group discussion, Assignment, Other. Coverage is Full/Partial/Not specified; outcomes are Selected/Not selected/Result pending/Not specified; attribution is anonymous/name/custom. Appearance year is nullable; when supplied it is 2000 through the server's current year +1; graduation year is nullable, otherwise 2000–2100. Hidden control characters are rejected. Drafts may have no company; submission requires an existing company, `campus`, a non-null graduation year, a nonempty role, ≥60 meaningful body characters excluding headings/comments, and a nonempty custom name when selected. Exact defaults and refinements live in [the shared schema](../shared/procedures.ts).
+Replace the illustrative company key with a real `procedureCompanies` key. Title ≤120, summary ≤320, role ≤100, custom name ≤60 and body ≤20,000 characters. Up to seven distinct rounds: Aptitude, Coding, Technical interview, HR, Group discussion, Assignment, Other. Coverage is Full/Partial/Not specified; outcomes are Selected/Not selected/Result pending/Not specified; attribution is anonymous/name/custom. Appearance year is nullable; when supplied it is 2000 through the server's current year +1; graduation year is nullable, otherwise 2000–2100. Hidden control characters are rejected. Drafts may have no company; submission requires an existing company or a complete company proposal, `campus`, a non-null graduation year, a nonempty role, ≥60 meaningful body characters excluding headings/comments, and a nonempty custom name when selected. Set `companyKey` to an empty string when supplying `companyProposal: {name, employmentType?, compensation?}`. The proposal requires a plain name and, on submission, a `Full-time` or `Internship` employment type and an explicit outcome. Optional compensation is valid with `Selected` and uses INR per month for internships or INR lakhs per year for full-time roles. Contributor logos from older drafts are ignored. An admin can provide `companyLogo`, a compressed WebP data URL, when approving a company proposal. Approval creates a missing company and publishes the revision in one transaction. Exact defaults and refinements live in [the shared schema](../shared/procedures.ts).
 
 `campus` is optional in private drafts and required for new submissions; it accepts `On campus` or `Off campus`; old drafts and published experiences without this field remain valid and display no inferred route. The field follows the saved draft into immutable submitted revisions and approved posts.
 
@@ -69,7 +69,7 @@ Pass these as `procedureCommunity` data. Unless noted, `payload` is a strict obj
 
 | Action | Payload and behavior |
 | --- | --- |
-| `createCompany` | `{name}` (2–100 plain-text characters); verified Google user; returns `{key,name,years}`. Reuses a normalized existing identity, rate-limits new creations, and creates community entries with `years:[]`. It does not confirm campus recruiting or publish an experience. |
+| `createCompany` | Retired. Signed-in requests receive a failed precondition and a prompt to use Share Experience. |
 | `syncAccount` | `{}`; syncs Google identity/profile information using current account data |
 | `companyBrowse` | Browse filters below; returns `{rows,cursor:null,more:false}`; each company group includes `count`, `publishedAt` and `score` |
 | `browse` | Browse filters; published experience page with canonical identity and saved state |
@@ -79,6 +79,7 @@ Pass these as `procedureCommunity` data. Unless noted, `payload` is a strict obj
 | `contributions` | `{cursor?, status?}`; owner's nondeleted submissions |
 | `impact` | `{}` → total/drafts/pending/published/helpful/unanswered aggregates; unanswered is retained legacy data |
 | `preferences` | `{}` → saved contribution metadata or `{}` |
+| `setExperienceCompanyLogo` | `{id, expectedRevision, expectedLogo, logo}` → `{logo}`; admin only. Sets the WebP logo for the currently published revision of a company proposal. Pass `null` as `expectedLogo` when no logo is stored. |
 | `timeline` | `{submissionId}` → up to 50 moderation events; owner/admin only |
 | `manageSubmission` | `{id, expectedVersion, action: "withdraw" | "hide" | "delete"}` → `{deleted}` |
 | `report` | `{postId, questionId?, target, reason, details}` → `{received:true}`; targets post/question/answer; reasons outdated/incorrect/privacy/abuse/duplicate; details ≤1,000 characters |

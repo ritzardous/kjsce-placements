@@ -6,7 +6,7 @@ import {datasetSchema} from '../../shared/dataset.js';
 import {manifestSchema} from '../../shared/publication.js';
 import {prepareUploadedPublication,stagePublication,verifyPublication} from '../../scripts/publication.js';
 import {audit,parse,requireValue,writeAudit} from './admin-common.js';
-import {validAnnouncementLogo} from './admin-jobs.js';
+import {validAnnouncementLogo} from './company-logo.js';
 
 export async function replaceCompanyLogo(db:Firestore,actor:Actor,input:unknown) {
   const {company,logo}=parse(z.object({

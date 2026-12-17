@@ -1,6 +1,10 @@
 import { documentId } from '../../shared/document-id.js';
+import { createHash } from 'node:crypto';
+import { canonicalCompanyKey, canonicalCompanyName } from '../../shared/company-identity.js';
 import { writeNotification } from './notifications.js';
 import { invalidateCompanyDiscovery } from './company-discovery.js';
+import { prepareDirectoryChange } from './company-directory.js';
+import { validAnnouncementLogo } from './company-logo.js';
 import type { Firestore, Transaction } from 'firebase-admin/firestore';
 import { HttpsError } from 'firebase-functions/v2/https';
 export { HttpsError };
@@ -17,12 +21,26 @@ export function authorize(actor: Actor | undefined, admin = false): Actor {
 }
 const idSchema = documentId();
 const versionSchema = z.number().int().nonnegative();
+const reviewLogoSchema = z.string().max(11000).refine(validAnnouncementLogo, 'Choose a valid company logo.');
 function parse<T>(schema: z.ZodType<T>, value: unknown): T { const result = schema.safeParse(value); if (!result.success) throw new HttpsError('invalid-argument', result.error.issues[0]?.message ?? 'Invalid request.'); return result.data; }
 function requireCondition(value: unknown, message: string): asserts value { if (!value) throw new HttpsError('failed-precondition', message); }
 async function limit(db: Firestore, tx: Transaction, actor: Actor, action: string, minimum: number) {
   const ref = db.doc(`procedureLimits/${actor.uid}-${action}`), snap = await tx.get(ref), now = Date.now();
   if (snap.exists && now - snap.data()!.at < minimum) throw new HttpsError('resource-exhausted', 'Please wait a moment before trying again.');
   return () => tx.set(ref, { at: now });
+}
+
+async function resolveProposedCompany(db: Firestore, tx: Transaction, name: string) {
+  const normalized = name.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const hash = (value: string) => createHash('sha256').update(value).digest('hex');
+  const key = canonicalCompanyKey(normalized.length > 90
+    ? normalized.slice(0, 70) + '-' + hash(normalized).slice(0, 16)
+    : normalized || 'company-' + hash(name.toLowerCase()).slice(0, 24));
+  const candidate = await tx.get(db.doc(`procedureCompanies/${key}`));
+  const alias = candidate.data()?.aliasOf;
+  const company = alias ? await tx.get(db.doc(`procedureCompanies/${alias}`)) : candidate;
+  requireCondition(!alias || (company.exists && !company.data()?.aliasOf), 'Company unavailable. Choose another name.');
+  return { ref: company.ref, exists: company.exists, name: company.data()?.name ?? canonicalCompanyName(key, name.replace(/\s+/g, ' ')) };
 }
 
 export async function saveDraft(db: Firestore, actorValue: Actor | undefined, value: unknown) {
@@ -33,10 +51,15 @@ export async function saveDraft(db: Firestore, actorValue: Actor | undefined, va
     requireCondition(!old?.deleted, 'This experience was deleted. Start a new experience instead.');
     requireCondition((old?.draftVersion ?? 0) === input.expectedVersion, 'This draft changed in another tab. Reload before editing.');
     requireCondition(old?.status !== 'pending', 'This revision is awaiting review.');
-    if (input.draft.companyKey) { const company = await tx.get(db.doc(`procedureCompanies/${input.draft.companyKey}`)); requireCondition(company.exists && !company.data()!.aliasOf, 'Choose a company from the recruiter directory.'); }
+    let companyName = input.draft.companyProposal?.name ?? '';
+    if (input.draft.companyKey) {
+      const company = await tx.get(db.doc(`procedureCompanies/${input.draft.companyKey}`));
+      requireCondition(company.exists && !company.data()!.aliasOf, 'Choose a company from the recruiter directory.');
+      companyName = company.data()!.name;
+    }
     const stampLimit = await limit(db, tx, actor, 'draft', 300);
     const version = input.expectedVersion + 1;
-    const savedDraft = { ownerUid: actor.uid, draft: input.draft, draftVersion: version, revision: old?.revision ?? 0, status: 'draft', feedback: old?.feedback ?? '', updatedAt: Date.now(), hasPublished: old?.hasPublished ?? false };
+    const savedDraft = { ownerUid: actor.uid, draft: input.draft, companyName, draftVersion: version, revision: old?.revision ?? 0, status: 'draft', feedback: old?.feedback ?? '', updatedAt: Date.now(), hasPublished: old?.hasPublished ?? false };
     // Replace the complete validated draft map so clearing optional metadata
     // removes its old value, while preserving unrelated submission fields.
     if (snap.exists) tx.update(ref, savedDraft); else tx.create(ref, savedDraft);
@@ -54,24 +77,31 @@ export async function submit(db: Firestore, actorValue: Actor | undefined, value
     requireCondition(!old.deleted, 'This experience was deleted. Start a new experience instead.');
     requireCondition(old.draftVersion === input.expectedVersion, 'Draft changed. Reload and try again.');
     if (old.status === 'pending') return { revision: old.revision }; // Safe retry after a lost response.
-    const draft = parse(submissionSchema, old.draft), company = await tx.get(db.doc(`procedureCompanies/${draft.companyKey}`));
-    requireCondition(company.exists, 'Choose a company from the campus recruiter directory.');
+    const draft = parse(submissionSchema, old.draft);
+    const company = draft.companyProposal
+      ? await resolveProposedCompany(db, tx, draft.companyProposal.name)
+      : await tx.get(db.doc(`procedureCompanies/${draft.companyKey}`)).then(doc => {
+        requireCondition(doc.exists && !doc.data()?.aliasOf, 'Choose a company from the recruiter directory.');
+        return { ref: doc.ref, name: doc.data()!.name };
+      });
+    const companyKey = company.ref.id, companyName = company.name;
     const stampLimit = await limit(db, tx, actor, 'submit', 30_000);
     const revision = old.revision + 1, eventId = `${input.id}-${revision}-submitted`, now = Date.now();
     const authorName = draft.attribution === 'custom' ? draft.customName : draft.attribution === 'name' ? String(actor.token.name ?? 'Contributor').slice(0, 100) : 'Community contributor';
     // An unused custom name stays private when another attribution option is chosen.
-    tx.create(ref.collection('revisions').doc(String(revision)), { ...draft, customName: draft.attribution === 'custom' ? draft.customName : '', authorUid: actor.uid, authorName, companyName: company.data()!.name, revision, submittedAt: now });
-    tx.update(ref, { status: 'pending', revision, companyName: company.data()!.name, feedback: '', updatedAt: now });
-    tx.create(db.doc(`procedureModeration/${eventId}`), { submissionId: input.id, ownerUid: actor.uid, actorUid: actor.uid, revision, action: 'submitted', companyName: company.data()!.name, createdAt: now });
-    writeNotification(db, tx, actor.uid, eventId, { type: 'submitted', submissionId: input.id, title: 'Submitted for review', message: `${company.data()!.name}: revision ${revision} is awaiting approval.`, revision, companyKey: draft.companyKey, companyName: company.data()!.name, experienceTitle: draft.title || '' }, now, eventId);
+    tx.create(ref.collection('revisions').doc(String(revision)), { ...draft, companyKey, customName: draft.attribution === 'custom' ? draft.customName : '', authorUid: actor.uid, authorName, companyName, revision, submittedAt: now });
+    tx.update(ref, { status: 'pending', revision, companyName, feedback: '', updatedAt: now });
+    tx.create(db.doc(`procedureModeration/${eventId}`), { submissionId: input.id, ownerUid: actor.uid, actorUid: actor.uid, revision, action: 'submitted', companyName, createdAt: now });
+    writeNotification(db, tx, actor.uid, eventId, { type: 'submitted', submissionId: input.id, title: 'Submitted for review', message: `${companyName}: revision ${revision} is awaiting approval.`, revision, ...(!draft.companyProposal ? { companyKey } : {}), companyName, experienceTitle: draft.title || '' }, now, eventId);
     stampLimit();
     return { revision };
   });
 }
 
 export async function review(db: Firestore, actorValue: Actor | undefined, value: unknown) {
-  const actor = authorize(actorValue, true), input = parse(z.object({ id: idSchema, revision: versionSchema, decision: z.enum(['approved', 'changes_requested', 'rejected']), feedback: z.string().trim().max(2000).refine(value=>!hasHiddenText(value),hiddenTextMessage) }).strict(), value);
+  const actor = authorize(actorValue, true), input = parse(z.object({ id: idSchema, revision: versionSchema, decision: z.enum(['approved', 'changes_requested', 'rejected']), feedback: z.string().trim().max(2000).refine(value=>!hasHiddenText(value),hiddenTextMessage), companyLogo: reviewLogoSchema.optional() }).strict(), value);
   requireCondition(input.decision === 'approved' || input.feedback.length > 0, 'Explain what needs changing or why the post was rejected.');
+  requireCondition(!input.companyLogo || input.decision === 'approved', 'A company logo can be added when approving the experience.');
   const result=await db.runTransaction(async tx => {
     const ref = db.doc(`procedureSubmissions/${input.id}`), snap = await tx.get(ref), old = snap.data();
     requireCondition(old && old.revision === input.revision, 'A newer revision exists. Refresh the review queue.');
@@ -80,17 +110,57 @@ export async function review(db: Firestore, actorValue: Actor | undefined, value
     const revision = await tx.get(ref.collection('revisions').doc(String(input.revision)));
     requireCondition(revision.exists, 'Submitted revision is missing.');
     const postRef = db.doc(`procedurePosts/${input.id}`), post = await tx.get(postRef), now = Date.now();
+    let companyName = old.companyName || '';
     if (input.decision === 'approved') {
-      const { submittedAt: _submitted, ...snapshot } = revision.data()!;
+      const { submittedAt: _submitted, companyProposal, companyLogo: _unreviewedLogo, ...snapshot } = revision.data()!;
+      requireCondition(!input.companyLogo || companyProposal, 'This experience has no company proposal.');
+      if (companyProposal) {
+        const company = await resolveProposedCompany(db, tx, companyProposal.name);
+        if (!company.exists) {
+          const row = { name: company.name, years: [], source: 'community', createdAt: now };
+          const publish = await prepareDirectoryChange(db, tx, [{ key: company.ref.id, value: row }]);
+          tx.create(company.ref, row);
+          tx.create(db.doc(`procedureCompanyCreations/${company.ref.id}`), { createdBy: old.ownerUid, createdAt: now });
+          publish();
+        }
+        companyName = company.name;
+        Object.assign(snapshot, { companyKey: company.ref.id, companyName, employmentType: companyProposal.employmentType });
+        if (companyProposal.compensation !== undefined) snapshot.compensation = companyProposal.compensation;
+      }
+      const previous = post.data();
+      const companyLogo = input.companyLogo ?? (previous?.companyKey === snapshot.companyKey ? previous?.companyLogo : undefined);
+      if (companyLogo) snapshot.companyLogo = companyLogo;
       tx.set(postRef, { ...snapshot, published: true, publishedAt: now, score: post.data()?.score ?? 0, upvotes: post.data()?.upvotes ?? 0, downvotes: post.data()?.downvotes ?? 0 });
     }
-    tx.update(ref, { status: input.decision, feedback: input.feedback, updatedAt: now, hasPublished: input.decision === 'approved' || old.hasPublished === true });
+    tx.update(ref, { status: input.decision, companyName, feedback: input.feedback, updatedAt: now, hasPublished: input.decision === 'approved' || old.hasPublished === true });
     tx.create(db.doc(`procedureModeration/${input.id}-${input.revision}-reviewed`), { submissionId: input.id, ownerUid: old.ownerUid, actorUid: actor.uid, revision: input.revision, action: input.decision, feedback: input.feedback, adminUid: actor.uid, turnaroundMs: now - revision.data()!.submittedAt, createdAt: now });
-    writeNotification(db, tx, old.ownerUid, `${input.id}-${input.revision}-reviewed`, { type: input.decision, submissionId: input.id, title: input.decision === 'approved' ? 'Experience approved' : input.decision === 'changes_requested' ? 'Changes requested' : 'Submission rejected', message: input.feedback || 'Your experience is now available to readers.', revision: input.revision, companyName: old.companyName || '', experienceTitle: revision.data()!.title || '' }, now, `${input.id}-${input.revision}-reviewed`);
+    writeNotification(db, tx, old.ownerUid, `${input.id}-${input.revision}-reviewed`, { type: input.decision, submissionId: input.id, title: input.decision === 'approved' ? 'Experience approved' : input.decision === 'changes_requested' ? 'Changes requested' : 'Submission rejected', message: input.feedback || 'Your experience is now available to readers.', revision: input.revision, companyName, experienceTitle: revision.data()!.title || '' }, now, `${input.id}-${input.revision}-reviewed`);
     return { status: input.decision };
   });
   invalidateCompanyDiscovery(db);
   return result;
+}
+
+export async function setExperienceCompanyLogo(db: Firestore, actorValue: Actor | undefined, value: unknown) {
+  const actor = authorize(actorValue, true);
+  const input = parse(z.object({
+    id: idSchema, expectedRevision: versionSchema, expectedLogo: z.string().max(11000).nullable(), logo: reviewLogoSchema,
+  }).strict(), value);
+  return db.runTransaction(async tx => {
+    const ref = db.doc(`procedurePosts/${input.id}`);
+    const post = (await tx.get(ref)).data();
+    requireCondition(post?.published && post.revision === input.expectedRevision, 'The published experience changed. Reload the review before saving its logo.');
+    const revision = await tx.get(db.doc(`procedureSubmissions/${input.id}/revisions/${input.expectedRevision}`));
+    requireCondition(revision.data()?.companyProposal, 'This experience has no company proposal.');
+    if (post.companyLogo === input.logo) return { logo: input.logo };
+    requireCondition((post.companyLogo ?? null) === input.expectedLogo, 'The company logo changed. Reload the review before saving.');
+    tx.update(ref, { companyLogo: input.logo });
+    tx.create(db.collection('procedureModeration').doc(), {
+      submissionId: input.id, ownerUid: post.authorUid, adminUid: actor.uid, actorUid: actor.uid,
+      revision: input.expectedRevision, action: 'company_logo_updated', createdAt: Date.now(),
+    });
+    return { logo: input.logo };
+  });
 }
 
 export async function unpublish(db: Firestore, actorValue: Actor | undefined, value: unknown):Promise<{unpublished:boolean;auditId?:string}> {

@@ -1,11 +1,84 @@
 import { test, expect as baseExpect } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import { initializeApp } from 'firebase-admin/app';
+import { getAuth } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
 import { signInGoogle } from './auth-helper';
 const expect=baseExpect.configure({timeout:20000});
 const app=initializeApp({projectId:'demo-placementstats'},'ux-browser-tests'),db=getFirestore(app);
 test.beforeEach(()=>{if(process.env.E2E_FIREBASE!=='true')throw new Error('Emulators required.');});
+
+test('new company details survive draft recovery and reach readers after approval', async ({ page, browser }) => {
+  test.setTimeout(120_000);
+  await signInGoogle(page);
+  await page.goto('/#procedures/contribute');
+  const name = 'Interview Labs ' + randomUUID(), key = name.toLowerCase().replaceAll(' ', '-');
+  await page.getByRole('combobox', { name: 'Company', exact: true }).fill(name);
+  await page.getByRole('button', { name: `Add “${name}”` }).click();
+  const employment = page.getByLabel('Employment type');
+  const outcome = page.getByLabel('Did you get selected?');
+  const stipend = page.getByLabel('Monthly stipend (₹, optional)');
+  await expect(employment).toBeFocused();
+  await employment.selectOption('Full-time');
+  await outcome.selectOption('Not selected');
+  await expect(page.getByLabel('Annual package (₹ LPA, optional)')).toHaveCount(0);
+  await outcome.selectOption('Selected');
+  await expect(page.getByLabel('Annual package (₹ LPA, optional)')).toBeVisible();
+  await employment.selectOption('Internship');
+  await stipend.fill('25000');
+  await expect(page.getByLabel(/company logo/i)).toHaveCount(0);
+  await page.getByLabel('Recruitment route', { exact: true }).selectOption('Off campus');
+  await page.getByLabel('Batch year (graduation)', { exact: true }).fill('2027');
+  await page.getByLabel('Role', { exact: true }).fill('Engineering Intern');
+  await page.getByLabel('Your experience', { exact: true }).fill('I explained my coding decisions and discussed the tradeoffs with the interviewers. Practising timed problems helped.');
+  await page.getByRole('button', { name: 'Save now' }).click();
+  await expect(page).toHaveURL(/draft=/);
+  const id = new URLSearchParams(page.url().split('?')[1]).get('draft')!;
+  await expect.poll(async () => (await db.doc(`procedureSubmissions/${id}`).get()).data()?.draft.companyProposal.compensation).toBe(25000);
+  await page.reload();
+  await expect(stipend).toHaveValue('25000');
+  const submitLabel = await page.evaluate(() => matchMedia('(max-width: 720px)').matches)
+    ? 'Hold to submit' : 'Hold to submit for review';
+  await page.getByRole('button', { name: submitLabel, exact: true }).press('Space', { delay: 1300 });
+  await expect(page.getByRole('heading', { name: 'Pending approval' })).toBeVisible();
+  expect((await db.doc(`procedureCompanies/${key}`).get()).exists).toBe(false);
+  expect((await db.doc(`procedurePosts/${id}`).get()).exists).toBe(false);
+  const adminPage = await browser.newPage({ baseURL: new URL(page.url()).origin, viewport: page.viewportSize()! });
+  try {
+    const adminUid = await signInGoogle(adminPage);
+    await getAuth(app).setCustomUserClaims(adminUid, { role: 'admin' });
+    await adminPage.evaluate(`(async () => {
+      const {getFirebase} = await import('/src/lib/firebase.ts');
+      await getFirebase().auth.currentUser.getIdToken(true);
+    })()`);
+    await adminPage.goto(`/#admin/procedures?case=${id}`);
+    await expect(adminPage.getByRole('heading', { name: 'Proposed company details' })).toBeVisible();
+    const logoInput = adminPage.getByLabel('Upload company logo (optional)');
+    await expect(logoInput).toBeVisible();
+    const logoAtApproval = test.info().project.name === 'desktop';
+    if (logoAtApproval) {
+      await logoInput.setInputFiles('public/favicon-32x32.png');
+      await expect(adminPage.getByRole('img', { name: 'Company logo preview' })).toBeVisible();
+    }
+    await adminPage.getByRole('button', { name: 'Hold to approve', exact: true }).press('Space', { delay: 1300 });
+    await expect.poll(async () => (await db.doc(`procedurePosts/${id}`).get()).data()?.published).toBe(true);
+    if (!logoAtApproval) {
+      await adminPage.reload();
+      await logoInput.setInputFiles('public/favicon-32x32.png');
+      await expect(adminPage.getByRole('img', { name: 'Company logo preview' })).toBeVisible();
+      await adminPage.getByRole('button', { name: 'Save company logo', exact: true }).click();
+      await expect(adminPage.getByRole('img', { name: 'Published company logo' })).toBeVisible();
+    }
+  } finally {
+    await adminPage.close();
+  }
+  expect((await db.doc(`procedureCompanies/${key}`).get()).exists).toBe(true);
+  await page.goto(`/#procedures/${id}`);
+  await expect(page.getByRole('heading', { name: name + ' experience' })).toBeVisible();
+  await expect(page.locator('.reader-view .company-logo img')).toHaveAttribute('src', /^data:image\/webp;base64,/);
+  await page.getByText('About this experience', { exact: true }).click();
+  await expect(page.getByText(/₹25,000\/month stipend/)).toBeVisible();
+});
 
 test('navigation, field validation and device-copy discard are clear and keyboard accessible',async({page})=>{
   const uid=await signInGoogle(page);

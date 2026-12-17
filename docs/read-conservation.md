@@ -10,7 +10,7 @@ In this mode:
 - The shared background-sync hook does not schedule timers or focus/online refreshes. Initial page loads, explicit actions, manual retries and existing realtime document listeners remain. Authentication, revocation and ownership checks are never bypassed or cached as authority.
 - Notification summaries are not requested at app startup or on cross-tab invalidations. Opening the inbox and explicit notification actions still fetch/update data. The unread badge therefore does not update automatically.
 - Contribution impact aggregates load only after selecting **Load contribution impact** (or retrying a failed request).
-- The administrator directory remains live. The offline snapshot makes no current hiring assertions, so unknown hiring entries are excluded from reader highlights instead of reusing historical defaults. New community companies absent from the snapshot require a later snapshot to appear in the shared reader catalog; the editor still lets a contributor create and select a company for their own writing.
+- The administrator directory remains live. The offline snapshot makes no current hiring assertions, so unknown hiring entries are excluded from reader highlights instead of reusing historical defaults. Newly approved companies appear in the shared snapshot after it is rebuilt. Contributors can choose **Load latest company list** in the writer to fetch the live directory, or propose a missing company for approval with their experience.
 
 The snapshot was generated from committed reviewed placement datasets and maintained company profiles, without reading production. Rebuild it explicitly with:
 

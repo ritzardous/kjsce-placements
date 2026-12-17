@@ -1,7 +1,7 @@
 import { SaveMotion } from '../ui/SaveMotion';
 import {useState} from 'react';
 import {AnnouncementCompanyMatch,type CompanyMatch} from './AnnouncementCompanyMatch';
-import {compressLogo} from './AnnouncementLogo';
+import {compressLogo} from '../lib/compress-logo';
 import {CompanyLogo,PublicationLogos,PublicationLogoOverrides} from '../dashboard/CompanyIdentity';
 import {canonicalCompanyKey} from '../../shared/company-identity';
 import {procedureError} from '../procedures/procedures-api';

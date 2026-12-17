@@ -1,19 +1,17 @@
 import { documentId } from '../../shared/document-id.js';
-import { prepareDirectoryChange } from './company-directory.js';
-import { createHash } from 'node:crypto';
 import { canonicalCompanyKey, canonicalCompanyName } from '../../shared/company-identity.js';
 import { notificationActions, notificationApi } from './notification-api.js';
 import { writeNotification } from './notifications.js';
 import { type Firestore, type Query, type DocumentData } from 'firebase-admin/firestore';
 import type { Auth } from 'firebase-admin/auth';
 import { z } from 'zod';
-import { authorize, manageSubmission, HttpsError, type Actor } from './service.js';
-import { createCompanySchema, postTitle, meaningfulBody } from '../../shared/procedures.js';
+import { authorize, manageSubmission, setExperienceCompanyLogo, HttpsError, type Actor } from './service.js';
+import { postTitle, meaningfulBody } from '../../shared/procedures.js';
 import { hasHiddenText, hiddenTextMessage } from '../../shared/text-safety.js';
 import { publishedCompanyMetadata, invalidateCompanyDiscovery } from './company-discovery.js';
 import { matchesSearch } from '../../shared/search.js';
 
-export const adminCommunityActions = new Set(['queue', 'reviewContext', 'moderationInbox', 'moderateQuestion', 'resolveReport', 'overview']);
+export const adminCommunityActions = new Set(['queue', 'reviewContext', 'setExperienceCompanyLogo', 'moderationInbox', 'moderateQuestion', 'resolveReport', 'overview']);
 const id = documentId();
 const cursorSchema = z.object({ id, values: z.array(z.number()).max(2) }).nullable().optional();
 function parse<T>(schema: z.ZodType<T>, input: unknown): T {
@@ -76,29 +74,8 @@ export async function community(db: Firestore, actorValue: Actor | undefined, in
   if(['ask','answer'].includes(request.action))throw new HttpsError('failed-precondition','Questions and replies are no longer available.');
   if (notificationActions.has(request.action)) return notificationApi(db, actor.uid, request.action, value);
   switch (request.action) {
-    case 'createCompany': {
-      const data = parse(createCompanySchema, value);
-      const normalized = data.name.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-      const key = canonicalCompanyKey((normalized.length>90 ? normalized.slice(0,70)+'-'+createHash('sha256').update(normalized).digest('hex').slice(0,16) : normalized) || 'company-'+createHash('sha256').update(data.name.toLowerCase()).digest('hex').slice(0,24));
-      const result = await db.runTransaction(async tx => {
-        const ref=db.doc('procedureCompanies/'+key), existing=await tx.get(ref);
-        if(existing.exists) {
-          const row=existing.data()!;
-          if(row.aliasOf) { const target=await tx.get(db.doc('procedureCompanies/'+row.aliasOf)); required(target.exists,'Company unavailable. Choose another name.'); return {key:target.id,name:target.data()!.name,years:target.data()!.years||[]}; }
-          return {key,name:row.name,years:row.years||[]};
-        }
-        const stamp=await throttle(db,tx,actor.uid,'create-company');
-        const row={name:canonicalCompanyName(key,data.name.replace(/\s+/g,' ')),years:[],source:'community',createdAt:Date.now()};
-        const publish = await prepareDirectoryChange(db,tx,[{key,value:row}]);
-        tx.create(ref,row);
-        tx.create(db.doc('procedureCompanyCreations/'+key),{createdBy:actor.uid,createdAt:row.createdAt});
-        stamp();
-        publish();
-        return {key,name:row.name,years:[]};
-      });
-      invalidateCompanyDiscovery(db);
-      return result;
-    }
+    case 'createCompany':
+      throw new HttpsError('failed-precondition', 'Add the company in Share Experience and submit it for review.');
 
     case 'syncAccount': {
       parse(z.object({}).strict(),value);
@@ -251,6 +228,7 @@ export async function community(db: Firestore, actorValue: Actor | undefined, in
       q = data.tab === 'pending' ? q.where('status', '==', 'pending') : data.tab === 'published' ? q.where('hasPublished', '==', true) : q.where('status', 'in', ['approved', 'changes_requested', 'rejected']);
       return page(q, ['updatedAt'], data.oldest ? 'asc' : 'desc', data.cursor, row => !row.deleted && matches(row, data) && (!data.status || row.status === data.status));
     }
+    case 'setExperienceCompanyLogo': return setExperienceCompanyLogo(db, actor, value);
     case 'reviewContext': {
       const data = parse(z.object({ id, revision: z.number().int().nonnegative() }).strict(), value);
       const [submission, revision, current, duplicates] = await Promise.all([
