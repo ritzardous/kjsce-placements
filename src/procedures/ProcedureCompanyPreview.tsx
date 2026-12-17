@@ -5,16 +5,27 @@ import type { CompanyPlacement } from './useCompanyPlacement';
 import { readCompanyProfile } from '../../shared/company-profile';
 import { CompanyProfileDetails } from './CompanyProfileDetails';
 export function ProcedureCompanyPreview({company,placement,role}:{company:ProcedureCompany;placement:CompanyPlacement;role:string}) {
-  const records=placement.company?.announcements||[];
-  const matching = records.filter(p => p.roles.includes(role) || p.candidates.some(c => c.role === role));
-  const roleValues = matching.map(p => announcementMaximum(p, role)).filter(value => value !== null);
-  const showCompanyMaximum = !role || (!roleValues.length && matching.some(p => announcementMaximum(p) !== null));
-  const ctc = showCompanyMaximum ? placement.company?.highestCtc ?? null : roleValues.length ? Math.max(...roleValues) : null;
+  const records = placement.company?.announcements ?? [];
+  const roles = placement.company?.roles ?? [];
+  const recordsForRole = (name: string) => records.filter(record =>
+    record.roles.includes(name) || record.candidates.some(candidate => candidate.role === name));
+  const roleCtc = (name: string) => {
+    const values = recordsForRole(name).map(record => announcementMaximum(record, name)).filter(value => value !== null);
+    return values.length ? Math.max(...values) : null;
+  };
+  const selectedCtc = role ? roleCtc(role) : null;
+  const showCompanyMaximum = !role || !roles.length ||
+    (selectedCtc === null && recordsForRole(role).some(record => announcementMaximum(record) !== null));
+  const ctc = showCompanyMaximum ? placement.company?.highestCtc ?? null : selectedCtc;
+  const formatCtc = (amount: number) => `₹${amount.toFixed(2)} LPA`;
   return <aside className="procedure-company-preview writing-company-context" aria-label="Selected company information">
     <CompanyIdentity companyKey={company.key} name={company.name}/>
-    <div aria-live="polite">{placement.loading?<p>Loading recorded roles and CTC…</p>:!placement.company&&readCompanyProfile(company.profile)?<CompanyProfileDetails company={company} role={role}/>:placement.error?<p>Placement details unavailable. You can enter your role below. <button type="button" onClick={placement.retry}>Retry</button></p>:<>
-      <p><strong>{ctc===null?'CTC not recorded':`₹${ctc.toFixed(2)} LPA`}</strong>{placement.year&&<span>{ctc!==null&&` · ${showCompanyMaximum?'highest recorded company CTC':'highest recorded for this role'}`} · Class of {placement.year}</span>}</p>
-      {placement.company?.roles.length?<p>{placement.company.roles.slice(0,3).join(' · ')}{placement.company.roles.length>3&&` · +${placement.company.roles.length-3} roles`}</p>:<p>No recorded role details. Add your own role below.</p>}
+    <div aria-live="polite">{placement.loading?<p>Loading recorded roles and CTC…</p>:placement.error?<p>Placement details unavailable. You can enter your role below. <button type="button" onClick={placement.retry}>Retry</button></p>:!placement.company&&readCompanyProfile(company.profile)?<CompanyProfileDetails company={company} role={role}/>:<>
+      <p><strong>{ctc===null?'CTC not recorded':formatCtc(ctc)}</strong>{placement.year&&<span>{ctc!==null&&` · ${showCompanyMaximum?'highest recorded company CTC':'highest recorded for this role'}`} · Class of {placement.year}</span>}</p>
+      {roles.length ? <ul className="writing-company-roles" aria-label="Recorded roles">{roles.map(name => {
+        const amount = roleCtc(name);
+        return <li key={name}><span>{name}</span>{amount !== null && roles.length > 1 && <span>{formatCtc(amount)}</span>}</li>;
+      })}</ul> : <p>No recorded role details. Add your own role below.</p>}
     </>}</div>
   </aside>;
 }

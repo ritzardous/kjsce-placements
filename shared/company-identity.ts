@@ -19,6 +19,9 @@ export const companyGroups = [
   ['ion', 'ION', 'ion-group'],
   ['pravaayu', 'Pravaayu', 'pravaayu-healthcare'],
   ['transbnk-solutions', 'TransBnk Solutions', 'transbnk-solutions-pvt-ltd-tbx'],
+  // Maintainer confirmed these cross-batch identities. Placement details remain batch-specific.
+  ['framatome', 'Framatome', 'framatome-pvt-ltd'],
+  ['iks-health', 'IKS Health', 'iks'],
 ] as const;
 const identities = new Map<string, { key: string; name: string }>();
 for (const [key, name, ...aliases] of companyGroups) for (const alias of [key, ...aliases]) identities.set(alias, { key, name });

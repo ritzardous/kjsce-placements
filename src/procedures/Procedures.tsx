@@ -59,7 +59,7 @@ export default function Procedures({
         }
       />
     ) : parameter === "company" ? (
-      <ProcedureBrowse key={companyKey} companyKey={companyKey} />
+      <ProcedureBrowse key={companyKey} companyKey={companyKey ? canonicalCompanyKey(companyKey) : undefined} />
     ) : parameter === "saved" ? (
       <SavedExperiences />
     ) : parameter === "compare" ? (

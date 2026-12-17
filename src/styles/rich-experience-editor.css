@@ -31,6 +31,12 @@
 .writing-company-context p { margin:0 0 4px; font-size:12px; line-height:1.6; }
 .writing-company-context p:last-child { color:var(--ink-soft); margin-bottom:0; }
 .writing-company-context button { font:inherit; color:var(--accent); }
+.writing-company-roles {
+  display:grid; gap:4px; margin:6px 0 0; padding:0;
+  list-style:none; color:var(--ink-soft); font-size:12px;
+}
+.writing-company-roles li { display:flex; justify-content:space-between; flex-wrap:wrap; gap:2px 12px; }
+.writing-company-roles li span + span { white-space:nowrap; font-variant-numeric:tabular-nums; }
 :is(#app,.portal-shell) .procedure-ui .procedure-editor-page.studio.writing-document .writing-required { border:0; padding:0; margin:0 0 24px; min-width:0; }
 .writing-required>legend { font-size:13px; font-weight:600; margin-bottom:12px; }
 .writing-required-fields { display:grid; grid-template-columns:1fr .8fr 1.3fr; gap:14px; align-items:start; }

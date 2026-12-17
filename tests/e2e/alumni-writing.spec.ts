@@ -7,6 +7,42 @@ import {initialProcedureDraft} from '../../shared/procedures';
 import {signInGoogle} from './auth-helper';
 const text='My interview started with a coding problem about arrays. Then we discussed SQL joins and my projects. Practising the basics and explaining trade-offs clearly helped me more than memorising answers.';
 
+test('reviewed company aliases select one employer and retain batch-specific roles and CTC', async ({page}) => {
+ await signInGoogle(page);
+ await page.goto('/#procedures/contribute');
+ const picker = page.getByRole('combobox', {name:'Company', exact:true});
+ const details = page.getByRole('complementary', {name:'Selected company information'});
+ const year = page.getByLabel('Batch year (graduation)', {exact:true});
+ const role = page.getByLabel('Role', {exact:true});
+ await picker.fill('Framatome Pvt. Ltd.');
+ await expect(page.getByRole('option', {name:/Framatome.*2025.*2027/})).toHaveCount(1);
+ await expect(page.getByRole('button', {name:/Add .*Framatome/})).toHaveCount(0);
+ await picker.press('Enter');
+ await year.fill('2025');
+ await expect(details).toContainText('₹5.00 LPA');
+ await expect(details).toContainText('Class of 2025');
+ await expect(details).toContainText('No recorded role details');
+ await year.fill('2027');
+ await expect(details).toContainText('₹5.37 LPA');
+ await expect(role).toHaveValue('Graduate Engineer Trainee');
+ await page.getByText('Framatome · Change company', {exact:true}).click();
+ await picker.fill('IKS');
+ await expect(page.getByRole('option', {name:/IKS Health.*2026.*2027/})).toHaveCount(1);
+ await expect(page.getByRole('button', {name:/Add .*IKS/})).toHaveCount(0);
+ await page.getByRole('option', {name:/IKS Health/}).click();
+ await expect(details).toContainText('Class of 2027');
+ const recordedRoles = details.getByRole('list', {name:'Recorded roles'});
+ await expect(recordedRoles.getByRole('listitem').filter({hasText:'Tech Engineer'})).toContainText('₹8.00 LPA');
+ await expect(recordedRoles.getByRole('listitem').filter({hasText:'Business Analyst'})).toContainText('₹8.00 LPA');
+ await year.fill('2026');
+ await expect(details).toContainText('Class of 2026');
+ await expect(role).toHaveValue('AI-ML / Data Science Engineer');
+ await expect(details).toContainText('₹8.00 LPA');
+ await expect(recordedRoles).not.toContainText('Business Analyst');
+ await page.goto('/#procedures/company?company=iks');
+ await expect(page.getByRole('heading', {name:'IKS Health experiences', exact:true})).toBeVisible();
+});
+
 test('a company invitation survives sign-in and accepts writing with only the required interview details',async({page},info)=>{
  await page.goto('/#procedures/contribute?company=barclays&name=Barclays');
  await expect(page.getByRole('heading',{name:'Share your Barclays experience.'})).toBeVisible();

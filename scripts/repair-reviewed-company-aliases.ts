@@ -2,19 +2,23 @@ import { createHash } from 'node:crypto';
 import { prepareDirectoryChange } from '../functions/src/company-directory.js';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { createAdminTarget, safeMigrationError } from './firebase-admin.js';
-import { planReviewedAliases, reviewedAliasPairs, type CatalogFields } from './reviewed-company-aliases.js';
+import { framatomeIksAliasPairs, planReviewedAliases, reviewedAliasPairs, type CatalogFields } from './reviewed-company-aliases.js';
 
 let target:ReturnType<typeof createAdminTarget>|undefined;
 try {
+  const scopeAt = process.argv.indexOf('--scope');
+  const scope = scopeAt < 0 ? 'november' : process.argv[scopeAt + 1];
+  if (scope !== 'november' && scope !== 'framatome-iks') throw new Error('Unknown reviewed alias scope.');
+  const pairs = scope === 'framatome-iks' ? framatomeIksAliasPairs : reviewedAliasPairs;
   target=createAdminTarget();
-  const refs=reviewedAliasPairs.flatMap(pair=>pair.map(key=>target!.db.doc('procedureCompanies/'+key)));
+  const refs=pairs.flatMap(pair=>pair.map(key=>target!.db.doc('procedureCompanies/'+key)));
   const snapshot=await target.db.getAll(...refs);
   const backup=snapshot.map(doc=>({key:doc.id,revision:doc.updateTime?{seconds:doc.updateTime.seconds,nanoseconds:doc.updateTime.nanoseconds}:null,fields:doc.exists?{
     name:doc.data()!.name,years:doc.data()!.years,...(Object.hasOwn(doc.data()!,'aliasOf')?{aliasOf:doc.data()!.aliasOf}:{}),
   }:null}));
   const hash=createHash('sha256').update(JSON.stringify(backup)).digest('hex');
   const rows=new Map(backup.flatMap(row=>row.fields?[[row.key,row.fields as CatalogFields] as const]:[]));
-  const plan=planReviewedAliases(rows);
+  const plan=planReviewedAliases(rows,pairs);
   const at=process.argv.indexOf('--expected-hash'),expected=at<0?undefined:process.argv[at+1];
   const apply=process.argv.includes('--apply');
   if(apply&&expected!==hash)throw new Error('Repair requires the exact current --expected-hash from a reviewed dry run. No records changed.');
