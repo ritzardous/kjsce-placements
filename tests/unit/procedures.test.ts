@@ -35,3 +35,16 @@ test('new company names are bounded plain text and 2027 graduates can contribute
   assert.equal(createCompanySchema.safeParse({name:'New Labs',years:[2027]}).success,false);
   assert.equal(submissionSchema.safeParse({...initialProcedureDraft(),companyKey:'new-labs',graduationYear:2027,campus:'On campus',role:'Software Engineer',body:'I attended the technical interview and explained how I solved arrays and SQL questions, then discussed my project and the choices behind its design.'}).success,true);
 });
+
+test('company proposals can report optional compensation for every outcome', () => {
+  const draft = {
+    ...initialProcedureDraft(), graduationYear: 2027, campus: 'Off campus', role: 'Engineering Intern',
+    body: 'The technical interview covered arrays and SQL. I explained how I approached each question and described a project.',
+  };
+  for (const outcome of ['Selected', 'Not selected', 'Result pending']) {
+    const companyProposal = { name: 'Example Labs', employmentType: 'Internship' };
+    assert.equal(submissionSchema.parse({ ...draft, outcome, companyProposal: { ...companyProposal, compensation: 25000 } }).companyProposal?.compensation, 25000);
+    assert.equal(submissionSchema.safeParse({ ...draft, outcome, companyProposal }).success, true);
+  }
+  assert.equal(procedureDraftSchema.safeParse({ ...draft, companyProposal: { name: 'Example Labs', compensation: 25000 } }).success, false);
+});

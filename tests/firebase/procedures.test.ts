@@ -252,7 +252,7 @@ test('a missing company and its experience only appear after admin approval', as
   const company = db.doc('procedureCompanies/' + key), post = db.doc('procedurePosts/' + id);
   const draft: ProcedureDraft = {
     ...initialProcedureDraft(), companyProposal: { name, employmentType: 'Internship', compensation: 25000 },
-    graduationYear: 2027, role: 'Software Engineering Intern', campus: 'Off campus', outcome: 'Selected', body,
+    graduationYear: 2027, role: 'Software Engineering Intern', campus: 'Off campus', outcome: 'Not selected', body,
   };
   await assert.rejects(community(db, actor, { action: 'createCompany', payload: { name } }), /submit it for review/i);
   const logo = 'data:image/webp;base64,UklGRjwAAABXRUJQVlA4IDAAAADQAQCdASoIAAgAAUAmJaACdLoB+AADsAD+8ut//NgVzXPv9//S4P0uD9Lg/9KQAAA=';
@@ -285,6 +285,7 @@ test('a missing company and its experience only appear after admin approval', as
   assert.equal(published.published, true);
   assert.equal(published.companyKey, key);
   assert.equal(published.employmentType, 'Internship');
+  assert.equal(published.outcome, 'Not selected');
   assert.equal(published.compensation, 25000);
   assert.equal(published.companyProposal, undefined);
   assert.equal(published.companyLogo, undefined);

@@ -148,6 +148,8 @@ export function ProcedureEditor({ draftId, freshKey }: { draftId?: string; fresh
   }
   const locked = status === 'pending' || busy || leaving;
   const proposal = draft.companyProposal;
+  const compensationLabel = proposal?.employmentType === 'Internship' ? 'Monthly stipend (₹, optional)'
+    : proposal?.employmentType === 'Full-time' ? 'Annual CTC (₹ LPA, optional)' : 'Stipend or CTC (optional)';
   const submitDisabled = locked || conflict || (!proposal && (companiesLoading || Boolean(companyError)));
   const directoryCompany = companies.find(company => company.key === draft.companyKey);
   const selectedCompany = directoryCompany && writerCompany(directoryCompany);
@@ -183,11 +185,6 @@ export function ProcedureEditor({ draftId, freshKey }: { draftId?: string; fresh
     if (value === undefined) delete next[key];
     update('companyProposal', next);
   }
-  function changeOutcome(outcome: ProcedureDraft['outcome']) {
-    update('outcome', outcome);
-    if (outcome !== 'Selected') changeProposal('compensation', undefined);
-  }
-
   const canUseStarter = !draft.body.trim() || [procedureStarter, oneRoundStarter, procedureStarter.replace(/<!--[\s\S]*?-->/g, '')].some(starter => starter.trim() === draft.body.trim());
   const names: Record<keyof ProcedureDraft, string> = { companyKey: 'Company', companyProposal: 'New company details', appearanceYear: 'Year you appeared', body: 'Your experience', title: 'Experience title (optional)', summary: 'Short summary (optional)', rounds: 'Rounds covered', graduationYear: 'Batch year (graduation)', role: 'Role', attribution: 'Public name', customName: 'Custom public name', coverage: 'Coverage', campus: 'Recruitment route', outcome: 'Did you get selected?' };
   const fieldProps = (key: keyof ProcedureDraft) => ({ id: `procedure-${key}`, 'aria-label': names[key], 'aria-invalid': Boolean(issues[key]), 'aria-describedby': issues[key] ? `procedure-error-${key}` : undefined });
@@ -296,10 +293,10 @@ export function ProcedureEditor({ draftId, freshKey }: { draftId?: string; fresh
             <p className="procedure-note">An admin reviews the company details and your experience together.</p>
             <div className="writing-required-fields">
               <label>Employment type<select {...fieldProps('companyProposal')} aria-label="Employment type" aria-required="true" value={proposal.employmentType || ''} onChange={event => changeProposal('employmentType', (event.target.value || undefined) as CompanyProposal['employmentType'])}><option value="">Choose an employment type</option>{employmentTypes.map(type => <option key={type}>{type}</option>)}</select>{fieldError('companyProposal')}</label>
-              <label>Did you get selected?<select {...fieldProps('outcome')} aria-required="true" value={draft.outcome} onChange={event => changeOutcome(event.target.value as ProcedureDraft['outcome'])}><option value="Not specified">Choose an outcome</option><option>Selected</option><option>Not selected</option><option>Result pending</option></select>{fieldError('outcome')}</label>
-              {draft.outcome === 'Selected' && proposal.employmentType && <label>{proposal.employmentType === 'Internship' ? 'Monthly stipend (₹, optional)' : 'Annual package (₹ LPA, optional)'}<input type="number" min="0" max="100000000" step="0.01" inputMode="decimal" value={proposal.compensation ?? ''} onChange={event => changeProposal('compensation', event.target.value ? Number(event.target.value) : undefined)} /></label>}
+              <label>Did you get selected?<select {...fieldProps('outcome')} aria-required="true" value={draft.outcome} onChange={event => update('outcome', event.target.value as ProcedureDraft['outcome'])}><option value="Not specified">Choose an outcome</option><option>Selected</option><option>Not selected</option><option>Result pending</option></select>{fieldError('outcome')}</label>
+              <label>{compensationLabel}<input type="number" min="0" max="100000000" step="0.01" inputMode="decimal" disabled={!proposal.employmentType} placeholder={proposal.employmentType ? undefined : 'Choose an employment type first'} value={proposal.compensation ?? ''} onChange={event => changeProposal('compensation', event.target.value ? Number(event.target.value) : undefined)} /></label>
             </div>
-            {draft.outcome === 'Selected' && proposal.employmentType && <p className="procedure-note">Compensation you share can appear on the approved experience.</p>}
+            <p className="procedure-note">If you know the amount advertised or discussed for the role, you can share it on the approved experience.</p>
             <button type="button" className="text-button" onClick={() => {
               chooseCompany('');
               requestAnimationFrame(() => document.getElementById('procedure-companyKey')?.focus());
@@ -322,7 +319,7 @@ export function ProcedureEditor({ draftId, freshKey }: { draftId?: string; fresh
             <div className="procedure-composer-heading">
               <div className="procedure-composer-controls">
 
-                <ConfirmAction label="Clear" title="Clear your writing?" description="Remove the blog text, title and optional details? Your company, recruitment route, graduation batch and role will stay." confirmLabel="Clear writing" disabled={locked || (!draft.body.length && !draft.title && !draft.summary && !draft.appearanceYear && !draft.rounds.length && draft.coverage === 'Not specified' && draft.outcome === 'Not specified' && draft.attribution === 'anonymous' && !draft.customName)} onConfirm={() => { const defaults = initialProcedureDraft(); for (const key of ['title', 'summary', 'body', 'appearanceYear', 'coverage', 'rounds', 'attribution', 'customName'] as const) update(key, key === 'body' ? '' : defaults[key]); if (!proposal) changeOutcome(defaults.outcome); setPreview(false); requestAnimationFrame(() => writing.current?.focus()); }} />
+                <ConfirmAction label="Clear" title="Clear your writing?" description="Remove the blog text, title and optional details? Your company, recruitment route, graduation batch and role will stay." confirmLabel="Clear writing" disabled={locked || (!draft.body.length && !draft.title && !draft.summary && !draft.appearanceYear && !draft.rounds.length && draft.coverage === 'Not specified' && draft.outcome === 'Not specified' && draft.attribution === 'anonymous' && !draft.customName)} onConfirm={() => { const defaults = initialProcedureDraft(); for (const key of ['title', 'summary', 'body', 'appearanceYear', 'coverage', 'rounds', 'attribution', 'customName'] as const) update(key, key === 'body' ? '' : defaults[key]); if (!proposal) update('outcome', defaults.outcome); setPreview(false); requestAnimationFrame(() => writing.current?.focus()); }} />
                 <button type="button" aria-pressed={preview} className="preview-toggle" onClick={togglePreview}><AppIcon name={preview ? 'pen' : 'eye'} />{preview ? 'Continue writing' : 'Preview'}</button>
               </div>
             </div>

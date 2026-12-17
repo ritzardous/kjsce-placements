@@ -43,7 +43,7 @@ export const procedureDraftSchema = z.object({
   body: z.string().max(20_000),
 }).strict().refine(draft=>Object.values(draft).every(value=>typeof value!=='string'||!hasHiddenText(value)),{message:'Remove hidden control characters from your writing.',path:['body']})
   .refine(draft => !draft.companyKey || !draft.companyProposal, { message: 'Choose one company for this experience.', path: ['companyKey'] })
-  .refine(draft => draft.companyProposal?.compensation === undefined || (draft.outcome === 'Selected' && Boolean(draft.companyProposal.employmentType)), { message: 'Choose an employment type and a selected outcome to share compensation.', path: ['companyProposal'] });
+  .refine(draft => draft.companyProposal?.compensation === undefined || Boolean(draft.companyProposal.employmentType), { message: 'Choose an employment type to share compensation.', path: ['companyProposal'] });
 export type ProcedureDraft = z.infer<typeof procedureDraftSchema>;
 export const submissionSchema = procedureDraftSchema
   .refine(d => Boolean(d.companyKey || d.companyProposal), {message:'Choose or add a company.',path:['companyKey']})

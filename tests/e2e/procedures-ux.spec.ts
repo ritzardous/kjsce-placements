@@ -19,13 +19,18 @@ test('new company details survive draft recovery and reach readers after approva
   const outcome = page.getByLabel('Did you get selected?');
   const stipend = page.getByLabel('Monthly stipend (₹, optional)');
   await expect(employment).toBeFocused();
+  const untypedCompensation = page.getByLabel('Stipend or CTC (optional)');
+  await expect(untypedCompensation).toBeVisible();
+  await expect(untypedCompensation).toBeDisabled();
   await employment.selectOption('Full-time');
-  await outcome.selectOption('Not selected');
-  await expect(page.getByLabel('Annual package (₹ LPA, optional)')).toHaveCount(0);
-  await outcome.selectOption('Selected');
-  await expect(page.getByLabel('Annual package (₹ LPA, optional)')).toBeVisible();
+  await expect(page.getByLabel('Annual CTC (₹ LPA, optional)')).toBeEnabled();
   await employment.selectOption('Internship');
   await stipend.fill('25000');
+  for (const value of ['Selected', 'Result pending', 'Not selected']) {
+    await outcome.selectOption(value);
+    await expect(stipend).toBeVisible();
+    await expect(stipend).toHaveValue('25000');
+  }
   await expect(page.getByLabel(/company logo/i)).toHaveCount(0);
   await page.getByLabel('Recruitment route', { exact: true }).selectOption('Off campus');
   await page.getByLabel('Batch year (graduation)', { exact: true }).fill('2027');
@@ -37,6 +42,7 @@ test('new company details survive draft recovery and reach readers after approva
   await expect.poll(async () => (await db.doc(`procedureSubmissions/${id}`).get()).data()?.draft.companyProposal.compensation).toBe(25000);
   await page.reload();
   await expect(stipend).toHaveValue('25000');
+  await expect(outcome).toHaveValue('Not selected');
   const submitLabel = await page.evaluate(() => matchMedia('(max-width: 720px)').matches)
     ? 'Hold to submit' : 'Hold to submit for review';
   await page.getByRole('button', { name: submitLabel, exact: true }).press('Space', { delay: 1300 });
