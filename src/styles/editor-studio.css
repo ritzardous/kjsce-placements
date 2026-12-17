@@ -1255,32 +1255,28 @@
 }
 
 :is(#app,.portal-shell) .procedure-ui .procedure-editor-page.studio.writing-document .studio-submit-actions > button.publish-press-ring {
-  gap: 12px;
-  padding: 6px 17px 6px 7px;
-  border: 2px solid var(--ink);
+  gap: 9px;
+  padding: 6px 14px 6px 10px;
+  border: 1px solid color-mix(in srgb, var(--accent) 38%, var(--line-soft));
   border-radius: 8px;
-  box-shadow: 3px 3px 0 var(--ink);
-  font-weight: 700;
+  background: color-mix(in srgb, var(--accent-soft) 60%, var(--surface));
+  color: var(--ink);
 }
 .studio-submit-actions > .publish-press-ring .publish-press-indicator {
-  width: 34px;
-  height: 34px;
-  border-radius: 5px;
-  background: var(--accent-ink);
+  width: 28px;
+  height: 28px;
   color: var(--accent);
-}
-:is(#app,.portal-shell) .procedure-ui .procedure-editor-page.studio.writing-document .studio-submit-actions > button.publish-press-ring:disabled {
-  box-shadow: none;
 }
 @media (hover: hover) {
   :is(#app,.portal-shell) .procedure-ui .procedure-editor-page.studio.writing-document .studio-submit-actions > button.publish-press-ring:enabled:hover {
-    box-shadow: 4px 4px 0 var(--ink);
+    background: var(--accent-soft);
     filter: none;
     transform: none;
   }
 }
 :is(#app,.portal-shell) .procedure-ui .procedure-editor-page.studio.writing-document .studio-submit-actions > button.publish-press-ring:enabled[data-holding="true"] {
-  box-shadow: 1px 1px 0 var(--ink);
+  background: color-mix(in srgb, var(--accent) 14%, var(--accent-soft));
+  border-color: var(--accent);
 }
 @media (width > 720px) {
   :is(#app,.portal-shell) .procedure-ui .procedure-editor-page.studio.writing-document button.studio-phone-submit { display: none; }
