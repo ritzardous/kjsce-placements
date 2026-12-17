@@ -47,7 +47,8 @@ test('a company invitation survives sign-in and accepts writing with only the re
  await submit.focus();
  await page.keyboard.down('Space');
  await expect(submit).toHaveAttribute('data-holding','true');
- await expect(submit.locator('.publish-press-meter')).toBeVisible();
+ await expect(submit.locator('svg')).toHaveCount(0);
+ expect(await submit.evaluate(button => getComputedStyle(button, '::before').transitionDuration)).toBe('1.2s');
  await page.keyboard.up('Space');
  await expect(submit).toHaveAttribute('data-holding','false');
  await expect(body).toHaveText(text);

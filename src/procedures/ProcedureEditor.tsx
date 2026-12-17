@@ -357,7 +357,7 @@ export function ProcedureEditor({ draftId, freshKey }: { draftId?: string; fresh
         <ConfirmAction label="Cancel & back" icon="back" title="Discard changes and go back?" description="New drafts will be removed from your profile. Existing drafts return to the version you opened. Published experiences stay unchanged." confirmLabel="Discard & go back" disabled={locked} onConfirm={() => void discardWriting()} tone="warning" />
         <button type="button" disabled={busy || leaving} title="Keep your draft and return to My contributions" onClick={() => void cancelWriting()}>{leaving && !discarding.current ? <SaveMotion phase="saving" /> : <AppIcon name="document" />}{leaving ? (discarding.current ? 'Discarding changes…' : 'Keeping your draft…') : 'Save & close'}</button>
         </div>
-        <PublishHoldButton className="action-button" progressIcon={pending.current ? 'clock' : 'send'} disabled={locked || conflict || companiesLoading || !companies.length} onConfirm={() => void send()}>{busy ? 'Submitting…' : pending.current ? 'Pending approval' : 'Hold to submit for review'}</PublishHoldButton>
+        <PublishHoldButton className="action-button publish-press-line" disabled={locked || conflict || companiesLoading || !companies.length} onConfirm={() => void send()}>{busy ? 'Submitting…' : pending.current ? 'Pending approval' : 'Hold to submit for review'}</PublishHoldButton>
       </div>
       {pending.current && <a href="#procedures/contributions?status=pending">View submission status ↗</a>}
     </div>

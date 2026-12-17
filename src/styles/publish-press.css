@@ -10,7 +10,7 @@
   --publish-marker: #302064;
 }
 
-.publish-press:not(.publish-press-ring)::before {
+.publish-press:not(.publish-press-ring, .publish-press-line)::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -28,11 +28,31 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .publish-press:not(.publish-press-ring)::before {
+  .publish-press:not(.publish-press-ring, .publish-press-line)::before {
     transition: clip-path 220ms ease-out;
   }
   .publish-press:enabled[data-holding="true"]::before {
     transition: clip-path var(--publish-hold-duration) linear;
+  }
+}
+
+.publish-press-line::before {
+  content: "";
+  position: absolute;
+  inset: auto 7px 3px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+  pointer-events: none;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.publish-press-line:enabled[data-holding="true"]::before { transform: scaleX(1); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .publish-press-line::before { transition: transform 140ms ease-out; }
+  .publish-press-line:enabled[data-holding="true"]::before {
+    transition: transform var(--publish-hold-duration) linear;
   }
 }
 
@@ -72,5 +92,6 @@
 }
 
 @media (forced-colors: active) {
-  .publish-press:not(.publish-press-ring)::before { border-bottom: 4px solid Highlight; }
+  .publish-press:not(.publish-press-ring, .publish-press-line)::before { border-bottom: 4px solid Highlight; }
+  .publish-press-line::before { border-bottom: 2px solid Highlight; }
 }
