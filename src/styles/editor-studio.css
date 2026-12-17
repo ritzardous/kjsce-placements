@@ -1253,6 +1253,35 @@
   filter: none;
   transform: none;
 }
+
+:is(#app,.portal-shell) .procedure-ui .procedure-editor-page.studio.writing-document .studio-submit-actions > button.publish-press-ring {
+  gap: 12px;
+  padding: 6px 17px 6px 7px;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  box-shadow: 3px 3px 0 var(--ink);
+  font-weight: 700;
+}
+.studio-submit-actions > .publish-press-ring .publish-press-indicator {
+  width: 34px;
+  height: 34px;
+  border-radius: 5px;
+  background: var(--accent-ink);
+  color: var(--accent);
+}
+:is(#app,.portal-shell) .procedure-ui .procedure-editor-page.studio.writing-document .studio-submit-actions > button.publish-press-ring:disabled {
+  box-shadow: none;
+}
+@media (hover: hover) {
+  :is(#app,.portal-shell) .procedure-ui .procedure-editor-page.studio.writing-document .studio-submit-actions > button.publish-press-ring:enabled:hover {
+    box-shadow: 4px 4px 0 var(--ink);
+    filter: none;
+    transform: none;
+  }
+}
+:is(#app,.portal-shell) .procedure-ui .procedure-editor-page.studio.writing-document .studio-submit-actions > button.publish-press-ring:enabled[data-holding="true"] {
+  box-shadow: 1px 1px 0 var(--ink);
+}
 @media (width > 720px) {
   :is(#app,.portal-shell) .procedure-ui .procedure-editor-page.studio.writing-document button.studio-phone-submit { display: none; }
 }
