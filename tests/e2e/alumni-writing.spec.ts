@@ -39,6 +39,7 @@ test('a company invitation survives sign-in and accepts writing with only the re
  await page.getByRole('button',{name:'Switch to dark mode'}).click();
  const title=page.getByLabel('Experience title (optional)',{exact:true});await title.focus();await expect(title).toHaveCSS('outline-style','none');
  await page.screenshot({path:'artifacts/alumni-editor-dark-'+info.project.name+'.png',fullPage:true});
+ await expect(page.locator('html')).not.toHaveClass(/\btheme-transitioning\b/);
  const phone = await page.evaluate(() => matchMedia('(max-width: 720px)').matches);
  await expect(page.getByRole('button',{name:'Cancel & back',exact:true})).toHaveCount(phone ? 1 : 0);
  await expect(page.getByRole('button',{name:'Save & close',exact:true})).toHaveCount(phone ? 1 : 0);
