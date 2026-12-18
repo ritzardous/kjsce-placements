@@ -361,3 +361,37 @@
 #app > main > :is(.page-back, .live-notice) + .section {
   padding-top: 12px;
 }
+
+/* Fit all branches cleanly in one equal-width row on desktop, and 4x2 on tablet. */
+@media (min-width: 1100px) {
+  #app .branch-chip-row {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  #app .branch-chip-row .branch-chip {
+    min-width: 0;
+    padding: 10px 12px;
+  }
+  #app .branch-chip-row .bc-count {
+    display: grid;
+    gap: 1px;
+    margin-top: 4px;
+    line-height: 1.35;
+  }
+  #app .branch-chip-row .bc-sep {
+    display: none;
+  }
+}
+@media (min-width: 721px) and (max-width: 1099px) {
+  #app .branch-chip-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  #app .branch-chip-row .branch-chip {
+    min-width: 0;
+    padding: 11px 12px;
+  }
+}
