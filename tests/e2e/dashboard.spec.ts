@@ -216,6 +216,18 @@ test('branches, timeline and insights render without browser exceptions', async 
   await expect(page.getByText('Company not found', { exact: true })).toBeVisible();
   expect(errors).toEqual([]);
 });
+test('selecting a branch on the branches view preserves scroll position', async ({ page }) => {
+  await page.goto('/#2026/branches');
+  await expect(page.locator('.branch-chip-row')).toBeVisible();
+  await page.locator('.branch-chip-row').scrollIntoViewIfNeeded();
+  const scrollBefore = await page.evaluate(() => window.scrollY);
+  expect(scrollBefore).toBeGreaterThan(0);
+  await page.locator('.branch-chip').filter({ hasText: 'IT' }).click();
+  await expect(page).toHaveURL(/#2026\/branches\/IT$/);
+  await expect(page.locator('h1.detail-name')).toHaveText('IT');
+  const scrollAfter = await page.evaluate(() => window.scrollY);
+  expect(Math.abs(scrollAfter - scrollBefore)).toBeLessThanOrEqual(40);
+});
 test('Firestore loading error displays retry and recovers using real emulator data', async ({ page }) => {
   await page.route(/\/src\/dashboard\/repository\.ts(?:\?t=\d+)?$/, route => route.fulfill({
     contentType: 'application/javascript',

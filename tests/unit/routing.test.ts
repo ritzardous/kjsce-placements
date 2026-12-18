@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseRoute, visibleYears, hiddenYears } from '../../src/app/routing';
+import { parseRoute, preservesRouteScroll, visibleYears, hiddenYears } from '../../src/app/routing';
 test('new public and portal routes remain distinct from legacy statistics links', () => {
   assert.equal(parseRoute('').page, 'landing');
   assert.equal(parseRoute('#login').page, 'login');
@@ -15,4 +15,8 @@ test('new public and portal routes remain distinct from legacy statistics links'
   assert.deepEqual(visibleYears, [2027,2026,2025]);
   assert.equal(hiddenYears.has(2027), false);
   assert.equal(parseRoute('#2025/company/%bad').parameter, undefined);
+  assert.equal(preservesRouteScroll(parseRoute('#2027/branches'), parseRoute('#2027/branches/EXCP')), true);
+  assert.equal(preservesRouteScroll(parseRoute('#2027/branches/COMP'), parseRoute('#2027/branches/IT')), true);
+  assert.equal(preservesRouteScroll(parseRoute('#2026/branches/COMP'), parseRoute('#2027/branches/COMP')), false);
+  assert.equal(preservesRouteScroll(parseRoute('#2027/overview'), parseRoute('#2027/branches/EXCP')), false);
 });

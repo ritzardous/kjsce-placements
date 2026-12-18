@@ -14,18 +14,25 @@ export function parseRoute(hash = location.hash): Route {
   try { parameter = encoded ? decodeURIComponent(encoded) : undefined; } catch { parameter = undefined; }
   return { page: page || (explicitYear ? 'overview' : 'landing'), parameter, year };
 }
+export function preservesRouteScroll(previous: Route, next: Route, returnCompanyKey: string | null = null) {
+  return (next.page === 'companies' && Boolean(returnCompanyKey))
+    || (previous.page === 'branches' && next.page === 'branches' && previous.year === next.year);
+}
 export function useRoute() {
   const [route, setRoute] = useState(parseRoute);
   useEffect(() => {
+    let previous = parseRoute();
     const handle = () => {
       const next = parseRoute();
-      setRoute(next);
       let returnKey: string | null = null;
       try { returnKey = sessionStorage.getItem('return-company-key'); } catch {}
-      if (next.page === 'companies' && returnKey) return;
+      const preserve = preservesRouteScroll(previous, next, returnKey);
+      previous = next;
+      setRoute(next);
       if (next.page !== 'company') {
         try { sessionStorage.removeItem('return-company-key'); } catch {}
       }
+      if (preserve) return;
       window.scrollTo(0, 0);
       requestAnimationFrame(() => document.getElementById('portal-main')?.focus({ preventScroll: true }));
     };
