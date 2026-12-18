@@ -28,7 +28,7 @@ export function AppHeader({ active, batchPicker = false }: { active: string; bat
       {active !== 'home' && <a className="home-control" href="#home" aria-label="Go to the year selection" title="Go to the year selection"><AppIcon name="home"/></a>}
       <AuthControls/>
     </div></header>
-    <div className="workspace-area-navigation">{batchPicker ? <div className="area-nav" aria-hidden="true" /> : <AreaNav active={active}/>}</div>
+    {!batchPicker && <div className="workspace-area-navigation"><AreaNav active={active}/></div>}
   </>;
 }
 export function PageBack({ href, label }: { href: string; label: string }) {

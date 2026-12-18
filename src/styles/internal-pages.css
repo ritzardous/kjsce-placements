@@ -330,3 +330,34 @@
   background:var(--accent-soft); color:var(--accent);
   font-size:12px; font-weight:500; line-height:1.4; white-space:nowrap;
 }
+
+/* Tighten top spacing on batch picker (no empty area-nav spacer) and unify batch dashboard gaps. */
+:is(#app, .portal-shell):is([data-app-page="home"], [data-app-page="statistics"]) .portal-main {
+  padding-top: 24px;
+}
+:is(#app, .portal-shell):is([data-app-page="home"], [data-app-page="statistics"]) .portal-welcome {
+  margin-bottom: 24px;
+}
+:is(#app, .portal-shell):is([data-app-page="home"], [data-app-page="statistics"]) .portal-welcome h1 {
+  margin-top: 0;
+}
+
+#app > main > .page-back {
+  margin: 8px 0 0;
+}
+#app > main > .live-notice {
+  margin: 4px 0 14px;
+}
+#app > main > .hero {
+  padding-top: 6px;
+  padding-bottom: 12px;
+}
+#app > main > .live-notice + .hero {
+  padding-top: 2px;
+}
+#app > main > .hero .hero-title {
+  margin: 8px 0 20px;
+}
+#app > main > :is(.page-back, .live-notice) + .section {
+  padding-top: 12px;
+}

@@ -27,7 +27,7 @@ test('landing identity carries through reader, contributor, account and admin sc
       await page.goto('/#' + route);
       await expect(page.locator('.app-header .workspace-brand-mark')).toBeVisible();
       await expect(page.locator('.app-header .area-nav')).toHaveCount(0);
-      if (info.project.name === 'desktop') {
+      if (info.project.name === 'desktop' && route !== 'home') {
         const navigation = page.locator('.workspace-area-navigation .area-nav');
         await expect(navigation).toBeVisible();
         const header = await page.locator('.app-header').boundingBox();
@@ -39,6 +39,8 @@ test('landing identity carries through reader, contributor, account and admin sc
         await expect(navigation).toHaveCSS('overflow-y', 'visible');
         const current = navigation.locator('a[aria-current="page"]');
         if (await current.count()) await expect(current).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+      } else if (route === 'home') {
+        await expect(page.locator('.workspace-area-navigation')).toHaveCount(0);
       }
       await expect(page.locator('.app-header .notification-entry')).toHaveCSS('box-shadow', 'none');
       await expect(page.locator('.app-header .notification-entry-label')).toHaveCount(0);

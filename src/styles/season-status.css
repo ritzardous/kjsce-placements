@@ -32,7 +32,7 @@
   .season-status-mark::after { animation:none; display:none; }
 }
 :is(#app,.portal-shell) .live-notice {
-  border:0; padding:0; margin:22px 0 6px; gap:6px 16px; align-items:center;
+  border:0; padding:0; margin:4px 0 14px; gap:6px 16px; align-items:center;
   color:var(--identity-muted); font-size:12px;
 }
 :is(#app,.portal-shell) .live-notice .season-status { color:var(--identity-ink); }
