@@ -215,6 +215,8 @@ Copy length and rendered height were compared before/after at 320, 393, 1280 and
 
 ## Placement-season toolkit positioning
 
+On initial render, the hero headline rises in two beats and a single band of light crosses the italic line. The heading renders immediately in its final style when motion is disabled.
+
 The hero now introduces a KJSCE-specific toolkit for final-year placement season: “Your season. Your edge.” followed by clear stats, campus rounds and alumni in one toolkit. Supporting copy separates typical pay/hiring analysis with visible sources and gaps, alumni accounts of KJSCE company rounds, and company-wise LinkedIn discovery for direct seniors. No claim of exclusive access, verified alumni identities, guaranteed outcomes or misconduct in college reporting is introduced. Legal/source disclosure and data are unchanged.
 
 The main text blocks retain their previous heights at 320, 393, 1280 and 1440px. Eight focused desktop/mobile scenarios and the production build/typecheck passed. Desktop/mobile hero and the supporting laptop sections were visually reviewed. This pass changes copy and matching test expectations only.

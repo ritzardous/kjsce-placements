@@ -14,6 +14,20 @@ async function ready(page: import("@playwright/test").Page) {
   await page.evaluate(() => document.fonts.ready);
 }
 
+test("headline reveals once and respects reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/#landing");
+  const headline = page.getByRole("heading", { name: "Don’t prep in the dark.", exact: true });
+  const accent = headline.locator("em");
+  await expect(accent).toHaveCSS("animation-name", "headline-enter, headline-light");
+  await expect(accent).toHaveCSS("animation-iteration-count", "1, 1");
+  await expect.poll(() => accent.evaluate(node => node.getAnimations().length)).toBe(0);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.reload();
+  await expect(headline).toBeVisible();
+  await expect(accent).toHaveCSS("animation-name", "none");
+});
+
 test('closing section fits one screen and browser icons are available', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await ready(page);
