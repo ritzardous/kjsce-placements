@@ -33,7 +33,7 @@ Use this checklist in order. **Namecheap connects the name, Vercel serves the si
 2. In [Google Cloud](https://console.cloud.google.com/apis/credentials), select **placement-stats-kjsce**. Open **Google Auth Platform → Clients** or **APIs & Services → Credentials**. Open the existing **Web application** OAuth client already used by Firebase Google sign-in. If there are several clients, match the one with the existing callback in its list before editing.
 3. Under **Authorized redirect URIs**, click **Add URI**, paste `https://placd.xyz/__/auth/handler`, and save. Keep the Firebase and old Vercel callback entries. If this client already lists the old website under **Authorized JavaScript origins**, add `https://placd.xyz` there too. That field takes only the origin, with no path.
 4. If the Firebase web API key has a **Websites** restriction in Google Cloud, add `https://placd.xyz/*` to its allowed referrers. Keep the existing restrictions and entries. If there is no website restriction, skip this step.
-5. In [src/lib/firebase.ts](../src/lib/firebase.ts), extend the existing production check so **both** hosts use their own sign-in helper. Replace `location.hostname === 'kjsce-placements.vercel.app'` with `['kjsce-placements.vercel.app', 'placd.xyz'].includes(location.hostname)`. Keep the existing `import.meta.env.PROD` check and the fallback after the colon.
+5. Deploy a revision that includes the production hostname check in [src/lib/firebase.ts](../src/lib/firebase.ts). Both the old and new hosts use their own sign-in helper during the move.
 6. Keep the [Vercel auth proxy](../vercel.json) in place. It already passes `/__/auth/*` to the correct Firebase project. The new domain needs this proxy for same-tab sign-in, especially on Safari. It must serve the helper directly without sending the browser to a different hostname.
 
 **Database:** Use the same Firebase project ID and Vercel environment variables. Accounts, admin roles, existing drafts, experiences, and placement records live in that project. There is no database migration, rules deployment, reseed, or service-account change for this move. Visitors may need to sign in again because the browser stores the old site's session under its old address. Using the same Google account restores access to the same data.
@@ -42,7 +42,7 @@ Use this checklist in order. **Namecheap connects the name, Vercel serves the si
 
 ## 4. Prepare analytics and deploy
 
-1. In [src/lib/analytics.ts](../src/lib/analytics.ts), change `analyticsOrigin` to `https://placd.xyz` in the release that switches the primary domain. GA4 and Vercel Web Analytics both use that value.
+1. Deploy the revision with `analyticsOrigin` set to `https://placd.xyz` in [src/lib/analytics.ts](../src/lib/analytics.ts). GA4 and Vercel Web Analytics both use that value.
 2. If GA4 is enabled, go to **Google Analytics → Admin → Data streams → existing web stream** and update its website URL to `https://placd.xyz`. Keep the existing measurement ID, consent handling, and Vercel settings. Keep the existing Vercel project for its Web Analytics history.
 3. Run `npm test` and `npm run build` from the repository folder. Release the code containing the new SEO metadata and the host changes above through the existing Vercel project.
 4. Open the new site in private browsing, then check these items before redirecting the old address:

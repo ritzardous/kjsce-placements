@@ -1,7 +1,7 @@
 import { parseRoute, type Route } from '../app/routing';
 import { analyticsCampaign, safeEventParameters, type AnalyticsParameters, type ProductEvent } from './analytics-events';
 
-export const analyticsOrigin = 'https://kjsce-placements.vercel.app';
+export const analyticsOrigin = 'https://placd.xyz';
 export type AnalyticsPage = { path: string; title: string };
 type Command = (...args: unknown[]) => void;
 type AnalyticsWindow = Window & {

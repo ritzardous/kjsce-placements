@@ -13,7 +13,7 @@ function initializeServices() {
   const config: FirebaseOptions = {
     projectId,
     apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
-    authDomain: import.meta.env.PROD && location.hostname === 'kjsce-placements.vercel.app'
+    authDomain: import.meta.env.PROD && ['kjsce-placements.vercel.app', 'placd.xyz'].includes(location.hostname)
       ? location.hostname : import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
     appId: import.meta.env.VITE_FIREBASE_APP_ID,
     storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
