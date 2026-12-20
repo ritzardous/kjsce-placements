@@ -31,6 +31,7 @@ Start with [Getting started](getting-started.md) to run the local beta, [Feature
 | Guide | Purpose |
 | --- | --- |
 | [Deployment](deployment.md) | Hosting and release ordering |
+| [Domain shift guidelines](domain-shift-guidelines.md) | Namecheap, Vercel, Firebase sign-in, and Search Console checklist for moving to placd.xyz |
 | [Operations](operations.md) | Trusted CLI, reconciliation and recovery |
 | [Company Procedures setup](company-procedures-setup.md) | Backend activation checklist |
 | [Admin workspace](admin-workspace-implementation.md) | Account, job, repair and audit procedures |
