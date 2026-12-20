@@ -97,6 +97,33 @@ export type Candidate = Statistics['candidates'][number];
 export type Branch = Statistics['branches'][number];
 export interface DashboardResponse { metadata: Dataset['metadata']; statistics: Statistics; }
 
+/** Sum the recorded annual CTC once per selection, preserving publication coverage. */
+export function recordedSelectionCtc(candidates: readonly Pick<Candidate, 'ctc'>[]) {
+  let totalLpa = 0, coverage = 0;
+  for (const { ctc } of candidates) {
+    if (ctc === null) continue;
+    totalLpa += ctc;
+    coverage++;
+  }
+  return { totalLpa: coverage ? totalLpa : null, coverage };
+}
+
+export function companiesPreviouslySeenInMonth(batches: readonly Statistics[], month: string) {
+  const results = new Map<string, { key: string; name: string; years: number[] }>();
+  for (const batch of [...batches].sort((a, b) => b.batch.year - a.batch.year)) {
+    for (const company of batch.companies) {
+      if (!company.announcements.some(row => row.result.declared_date?.slice(5, 7) === month &&
+        row.campus !== 'Off campus' && row.hiring.students_hired > 0)) continue;
+      const key = canonicalCompanyKey(company.key);
+      const entry = results.get(key) ?? { key, name: company.name, years: [] };
+      if (!entry.years.includes(batch.batch.year)) entry.years.push(batch.batch.year);
+      results.set(key, entry);
+    }
+  }
+  return [...results.values()].sort((a, b) => b.years.length - a.years.length ||
+    b.years[0] - a.years[0] || a.name.localeCompare(b.name));
+}
+
 /** Rank employers once, retaining separate source announcements and selections. */
 export function highestCtcCompanies(companies: Company[], limit = 8) {
   return [...companies].filter(c => c.highestCtc !== null)

@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { ThemeControl } from '../ui/ThemeControl';
 import { ProductFooter } from '../ui/ProductFooter';
 import { AppIcon } from '../ui/AppIcon';
+import { ProjectReturn } from './ProjectReturn';
 import '../styles/developer-note.css';
 import '../styles/support.css';
 
@@ -13,7 +14,6 @@ export default function SupportPage({ signedIn }: { signedIn: boolean }) {
   return <div className="developer-note-page support-page">
     <header className="note-header"><a href={home} aria-label="Placement Stats home">Placement Stats<span>× KJSCE</span></a><ThemeControl/></header>
     <main className="support-main" id="support-main">
-      <a className="support-back" href={home}><AppIcon name="back"/>Back to Placement Stats</a>
       <div className="support-layout"><div className="support-story">
         <h1>Help good information<br/><em>go a little further.</em></h1>
         <p>Behind a clear chart or a useful interview account are hours of reading, checking, reaching out to alumni, writing code and fixing the little things. We put that work in because we know what it feels like to prepare without the right information.</p>
@@ -27,6 +27,6 @@ export default function SupportPage({ signedIn }: { signedIn: boolean }) {
         <a className="support-save" href="/support/upi-qr.jpg" download="placement-stats-upi.jpg">Save QR for your UPI app <AppIcon name="arrow"/></a>
       </aside></div>
       <div className="support-sponsorship"><div><h2><a href={sponsorshipEmail}>Something bigger in mind?</a></h2><p>For sponsorships or a partnership that makes sense for students, let’s start with a conversation.</p></div><a href={sponsorshipEmail}>Talk to us <AppIcon name="arrow"/></a></div>
-    </main><ProductFooter publicView={!signedIn} showCredits={false}/>
+    </main><ProductFooter publicView={!signedIn} showCredits={false}/><ProjectReturn signedIn={signedIn}/>
   </div>;
 }

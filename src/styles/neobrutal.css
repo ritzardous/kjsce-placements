@@ -177,7 +177,7 @@ body:has(:is(#app,.portal-shell,.login-page)) { background:var(--identity-paper)
 :is(#app,.portal-shell) :is(footer,.portal-footer) { border-top:2px solid var(--line); color:var(--ink-soft); background:var(--surface); }
 :is(#app,.portal-shell) dialog { background:var(--surface); color:var(--ink); border:2px solid var(--line); border-radius:0; box-shadow:6px 6px 0 var(--neo-shadow); }
 :is(#app,.portal-shell) dialog::backdrop,.mobile-statistics-sheet::backdrop { background:#0009; backdrop-filter:blur(3px); }
-.mobile-statistics-sheet { border:2px solid var(--line); border-radius:0!important; background:var(--surface); color:var(--ink); box-shadow:5px 5px 0 var(--neo-shadow); }
+.mobile-statistics-sheet { border:1px solid var(--line-soft); border-radius:14px; background:var(--surface); color:var(--ink); box-shadow:0 12px 36px #0004; }
 .mobile-statistics-sheet a { border:2px solid var(--line); border-radius:0; background:var(--surface); color:var(--ink); min-height:52px; }
 .mobile-statistics-sheet a[aria-current=page] { background:var(--neo-lime); color:var(--ink); }
 :is(#app,.portal-shell) .mobile-app-nav { background:var(--surface); border-top:2px solid var(--line); }
@@ -347,23 +347,17 @@ body:has(:is(#app,.portal-shell,.login-page)) { background:var(--identity-paper)
 :is(#app,.portal-shell) .profile-avatar { overflow:hidden; }
 :is(#app,.portal-shell) .profile-avatar img { width:100%; height:100%; object-fit:cover; }
 
-/* Distinct dark chart segments and matching legend swatches. */
-[data-theme=dark] #app .react-donut circle:nth-of-type(1) { stroke:#c8c8c8; }
-[data-theme=dark] #app .react-legend > div:nth-child(1) .legend-swatch { background:#c8c8c8 !important; }
-[data-theme=dark] #app .react-donut circle:nth-of-type(2) { stroke:#858585; }
-[data-theme=dark] #app .react-legend > div:nth-child(2) .legend-swatch { background:#858585 !important; }
-[data-theme=dark] #app .react-donut circle:nth-of-type(3) { stroke:#bababa; }
-[data-theme=dark] #app .react-legend > div:nth-child(3) .legend-swatch { background:#bababa !important; }
-[data-theme=dark] #app .react-donut circle:nth-of-type(4) { stroke:#6c6c6c; }
-[data-theme=dark] #app .react-legend > div:nth-child(4) .legend-swatch { background:#6c6c6c !important; }
-[data-theme=dark] #app .react-donut circle:nth-of-type(5) { stroke:#969696; }
-[data-theme=dark] #app .react-legend > div:nth-child(5) .legend-swatch { background:#969696 !important; }
-[data-theme=dark] #app .react-donut circle:nth-of-type(6) { stroke:#b0b0b0; }
-[data-theme=dark] #app .react-legend > div:nth-child(6) .legend-swatch { background:#b0b0b0 !important; }
-[data-theme=dark] #app .react-donut circle:nth-of-type(7) { stroke:#777777; }
-[data-theme=dark] #app .react-legend > div:nth-child(7) .legend-swatch { background:#777777 !important; }
-[data-theme=dark] #app .react-donut circle:nth-of-type(8) { stroke:#a0a0a0; }
-[data-theme=dark] #app .react-legend > div:nth-child(8) .legend-swatch { background:#a0a0a0 !important; }
+/* Shared dark donut colors for both segments and swatches. */
+[data-theme=dark] #app .react-donut {
+ --donut-color-1:var(--accent);
+ --donut-color-2:#778d82;
+ --donut-color-3:#a2a9c6;
+ --donut-color-4:#a59a80;
+ --donut-color-5:#807e9e;
+ --donut-color-6:#97aca1;
+ --donut-color-7:#717fa7;
+ --donut-color-8:#bab6a9;
+}
 
 /* Personal navigation and a gentle invitation to the community. */
 :is(#app,.portal-shell) .profile-avatar.navigation-avatar { width:32px; height:32px; font-size:14px; border:0; border-radius:50%; box-shadow:none; }
@@ -450,13 +444,12 @@ body:has(:is(#app,.portal-shell,.login-page)) { background:var(--identity-paper)
 @media(max-width:480px) { :is(#app,.portal-shell) :is(.contribution-content-actions,.contribution-management) { grid-template-columns:1fr; } }
 @media(prefers-reduced-motion:reduce) { :is(#app,.portal-shell) :is(.scroll-top-control,.app-feedback,.feedback-progress>.app-icon,button.article-bookmark[data-saving=true] .app-icon) { animation:none; } }
 /* Chart details can be explored with a pointer, touch or keyboard. */
-#app .chart-segment { cursor:pointer; transition:opacity 160ms ease,stroke-width 160ms ease; }
+#app .chart-segment { cursor:pointer; transition:opacity 160ms ease; }
 #app .chart-segment.is-muted { opacity:.4; }
-#app .chart-segment.is-active { stroke-width:30px; }
 #app .react-legend > div { padding:0; }
 #app button.chart-legend-button { display:flex; width:100%; align-items:center; gap:10px; min-height:44px; padding:8px 10px; text-align:left; border:1px solid transparent; box-shadow:none; font-size:12px; font-weight:500; }
-#app button.chart-legend-button .legend-swatch { flex:none; }
-#app button.chart-legend-button > span:nth-child(2) { min-width:0; overflow-wrap:anywhere; }
+#app button.chart-legend-button .chart-legend-icon { width:16px; height:16px; flex:none; }
+#app button.chart-legend-button .chart-legend-label { min-width:0; overflow-wrap:anywhere; }
 #app button.chart-legend-button:is(:hover,:focus-visible,[aria-pressed=true]) { transform:none; box-shadow:none; border-color:var(--line-soft); background:var(--accent-soft); color:var(--ink); }
 #app .chart-readout { padding:10px 12px; border-left:3px solid var(--accent); background:var(--accent-soft); color:var(--ink); margin-top:12px; line-height:1.6; min-height:40px; }
 #app .chart-column { cursor:pointer; outline:none; }

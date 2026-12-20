@@ -11,7 +11,6 @@ button{color:inherit;}
 .react-legend{flex:1;min-width:0;}
 .react-legend>div{display:flex;gap:8px;align-items:center;padding:6px 0;font-size:12px;}
 .react-legend .mono{margin-left:auto;white-space:nowrap;font-size:11px;}
-.legend-swatch{width:9px;height:9px;flex-shrink:0;}
 .react-legend>div>span:nth-child(2){min-width:0;overflow-wrap:anywhere;}
 .announcement-provenance{padding:10px 16px;}
 .auth-controls{margin-left:14px;flex-shrink:0;}

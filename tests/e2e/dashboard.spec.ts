@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { signInGoogle } from './auth-helper';
 import { readFileSync } from 'node:fs';
 import { batch2026, datasetSchema } from '../../shared/dataset';
-import { buildStatistics } from '../../shared/statistics';
+import { buildStatistics, combineAptiaResults } from '../../shared/statistics';
 
 const dataset = datasetSchema.parse(JSON.parse(readFileSync('data/placements-2026.json', 'utf8')));
 const payload = { metadata: dataset.metadata, statistics: buildStatistics(dataset, batch2026) };
@@ -144,16 +144,42 @@ test('overview renders legacy totals, chart series, and fits viewport', async ({
   await expect(page.getByRole('heading', { name: /Placement Stats/ })).toBeVisible();
   await expect(page.locator('.stat').filter({ hasText: 'Unique B.Tech students placed' }).locator('.stat-value')).toHaveText('299');
   await expect(page.locator('.stat').filter({ hasText: 'Candidate selections recorded' }).locator('.stat-value')).toHaveText('311');
-  await page.getByRole('button', { name: 'Unique students', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Unique students', exact: true })).toHaveCount(0);
   await expect(page.getByRole('group', { name: 'Calculated unique students placed' })).toBeVisible();
+  const segment = page.getByRole('img', { name: 'Company types' }).locator('.chart-segment').last();
+  const ringWidth = await segment.evaluate(node => getComputedStyle(node).strokeWidth);
+  const legendItem = page.getByRole('button', { name: /Other - Advertising/ });
+  await expect(legendItem.locator('.chart-legend-icon')).toHaveCSS('color', await segment.evaluate(node => getComputedStyle(node).stroke));
+  await expect(legendItem.locator('.legend-swatch')).toHaveCount(0);
+  await legendItem.focus();
+  await expect(segment).toHaveClass(/is-active/);
+  await expect(segment).toHaveCSS('stroke-width', ringWidth);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 test('companies search, type and CTC filters work; old detail URLs load', async ({ page }) => {
   await page.goto('/#companies');
   await page.getByRole('textbox', { name: 'Search companies' }).fill('Barclays');
-  await expect(page.locator('.result-count')).toHaveText('1 / 82');
+  await expect(page.locator('.result-count')).toHaveText(`1 / ${combineAptiaResults(payload.statistics).companies.length}`);
+  if (test.info().project.name === 'mobile') {
+    await expect(page.locator('tbody tr').first().locator('td:visible')).toHaveCount(3);
+    await expect(page.locator('svg.mobile-statistics-hint')).toBeVisible();
+    await page.getByRole('button', { name: 'Statistics', exact: true }).click();
+    const sheet = page.getByRole('dialog');
+    const sections = sheet.getByRole('navigation', { name: 'Statistics sections' });
+    await expect(sections.locator('.mobile-section-icon svg')).toHaveCount(4);
+    await expect(sections.getByRole('link', { name: 'Companies', exact: true })).toHaveAttribute('aria-current', 'page');
+    await sheet.getByRole('button', { name: 'Close', exact: true }).click();
+  }
   await page.locator('tbody').getByRole('link', { name: 'Barclays', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Barclays', exact: true })).toBeVisible();
+  if (test.info().project.name === 'mobile') {
+    const candidate = page.locator('.announcement-block tbody tr').first();
+    await expect(candidate).toHaveCSS('display', 'grid');
+    const details = candidate.locator('.candidate-mobile-details');
+    await expect(details).toContainText(/Roll \d+/);
+    await expect(details.locator('svg')).toHaveCount(0);
+    expect((await candidate.boundingBox())!.height).toBeLessThan(130);
+  }
   await page.goBack();
   await expect(page.getByRole('textbox', { name: 'Search companies' })).toHaveValue('Barclays');
   await page.goForward();

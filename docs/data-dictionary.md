@@ -21,9 +21,12 @@
 | `summary.avgCtc` / `medianCtc` | Announcement-weighted for 2026/2027, preserving legacy behavior; selection-weighted for the 2025 official-report dataset. |
 | `branches[].avgCtc` / `medianCtc` | Selection-weighted compensation metrics; no compensation is inferred for mixed/unknown bands. |
 | `ctcCoverage` | Count of known numerical compensation observations used by the relevant aggregate. |
+| Total recorded annual CTC | Sum of the known annual CTC across candidate selection rows. The overview shows how many of all selections contribute to the total. Repeat offers count separately, mixed or missing amounts are excluded, and the total describes announced compensation. |
 | `timeline[].reportedCumulative` | Unmodified TPO counter, including nulls. |
 | `timeline[].selections` | Calculated cumulative candidate rows, ordered by result date and then announcement ID. |
 | `timeline[].uniqueStudents` | Calculated cumulative distinct source roll numbers in the same ordering. |
+| Overview placement progress | A single series of cumulative unique students from dated results. The dedicated timeline still offers the source counter and cumulative selections. |
+| Companies to watch | On the ongoing 2027 Overview, this lists up to four employers with a dated result in the same calendar month in the 2025 or 2026 publications. It excludes records explicitly marked off-campus and ranks employers appearing in both batches first. Past results do not establish an upcoming visit. |
 | `summary.techCompanies` | Legacy substring heuristic applied to role titles; explicitly labeled as a heuristic. |
 
 - The 2026 B.Tech registration base is 524, sourced to the T&PO director's 19 September 2025 mail.

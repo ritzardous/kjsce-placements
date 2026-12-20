@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { CompanyIdentity } from './CompanyIdentity';
+import { AppIcon, type IconName } from '../ui/AppIcon';
 
 export const money = (value: number | null) => value === null ? 'Not available' : `₹${value.toFixed(2)}L`;
 export const date = (value: string | null, full = false) => value ? new Date(value + 'T00:00:00').toLocaleDateString('en-GB', { day: '2-digit', month: 'short', ...(full ? { year: 'numeric' as const } : {}) }) : 'Not available';
@@ -31,18 +32,27 @@ export function RankedBars({ rows, unit = 'sel.', format }: { rows: Rank[]; unit
   const max = Math.max(1, ...rows.map(r => r.value));
   return <>{rows.map((r, i) => <a className="rank-row" key={`${r.label}-${i}`} href={r.href}><span className="rank-idx">{i + 1}</span><span className="rank-main"><span className="rank-name">{r.companyKey ? <CompanyIdentity companyKey={r.companyKey} name={r.label} size="small" /> : r.label}{r.detail && <span className="company-campus">{r.detail}</span>}</span><span className="rank-bar-track"><span className="rank-bar-fill" style={{ width: `${r.value / max * 100}%` }} /></span></span><span className="rank-val">{format ? format(r.value) : r.value}<span className="unit">{unit}</span></span></a>)}</>;
 }
-const colors = ['#1B4CFF', '#0F0F12', '#8FA6FF', '#68665F', '#C9D2FF', '#B0AEA6', '#4C6BFF', '#D8D6CE'];
-export function Donut({ rows, label }: { rows: Rank[]; label: string }) {
+const donutColors = ['#1B4CFF', '#0F0F12', '#8FA6FF', '#68665F', '#C9D2FF', '#B0AEA6', '#4C6BFF', '#D8D6CE']
+  .map((color, index) => `var(--donut-color-${index + 1}, ${color})`);
+function donutArc(start: number, length: number) {
+  const point = (fraction: number) => {
+    const angle = fraction * 2 * Math.PI;
+    return `${100 + 72 * Math.sin(angle)} ${100 - 72 * Math.cos(angle)}`;
+  };
+  if (length >= 1) return 'M 100 28 A 72 72 0 0 1 100 172 A 72 72 0 0 1 100 28';
+  return `M ${point(start)} A 72 72 0 ${length > .5 ? 1 : 0} 1 ${point(start + length)}`;
+}
+export function Donut({ rows, label, iconFor }: { rows: Rank[]; label: string; iconFor?: (name: string) => IconName }) {
   const [selected,setSelected]=useState<number|null>(null),[hovered,setHovered]=useState<number|null>(null);
   const active=hovered??selected;
   const total = rows.reduce((n, r) => n + r.value, 0);
   let offset = 0;
   if (!total) return <Empty title="No data available" />;
   return <><div className="react-donut"><svg viewBox="0 0 200 200" role="img" aria-label={label}><title>{label}</title>{rows.map((r, i) => {
-    const length = r.value / total * 100;
+    const length = r.value / total;
     const start = offset; offset += length;
-    return <circle className={`chart-segment ${active===i?'is-active':active!==null?'is-muted':''}`} onMouseEnter={()=>setHovered(i)} onMouseLeave={()=>setHovered(null)} onClick={()=>setSelected(selected===i?null:i)} key={r.label} cx="100" cy="100" r="72" fill="none" stroke={colors[i % colors.length]} strokeWidth="26" pathLength="100" strokeDasharray={`${length} ${100 - length}`} strokeDashoffset={-start} transform="rotate(-90 100 100)"><title>{r.label}: {r.value}</title></circle>;
-  })}<text x="100" y="100" textAnchor="middle" dominantBaseline="middle" className="donut-total">{total}</text></svg><div className="react-legend">{rows.map((r, i) => <div key={r.label}><button type="button" className="chart-legend-button" aria-pressed={selected===i} onFocus={()=>setHovered(i)} onBlur={()=>setHovered(null)} onClick={()=>setSelected(selected===i?null:i)}><span className="legend-swatch" style={{ background: colors[i % colors.length] }} /><span>{r.label}</span><span className="mono">{r.value} · {(r.value / total * 100).toFixed(1)}%</span></button></div>)}</div></div><div className="chart-description chart-readout" role="status">{active!==null&&rows[active]?`${rows[active].label}: ${rows[active].value} (${(rows[active].value/total*100).toFixed(1)}%)`:''}</div></>;
+    return length > 0 && <path className={`chart-segment ${active===i?'is-active':active!==null?'is-muted':''}`} onMouseEnter={()=>setHovered(i)} onMouseLeave={()=>setHovered(null)} onClick={()=>setSelected(selected===i?null:i)} key={r.label} d={donutArc(start, length)} fill="none" stroke={donutColors[i % donutColors.length]} strokeWidth="26"><title>{r.label}: {r.value}</title></path>;
+  })}<text x="100" y="100" textAnchor="middle" dominantBaseline="middle" className="donut-total">{total}</text></svg><div className="react-legend">{rows.map((r, i) => <div key={r.label}><button type="button" className="chart-legend-button" aria-pressed={selected===i} onFocus={()=>setHovered(i)} onBlur={()=>setHovered(null)} onClick={()=>setSelected(selected===i?null:i)}><AppIcon className="chart-legend-icon" name={iconFor?.(r.label) ?? "briefcase"} style={{ color: donutColors[i % donutColors.length] }} /><span className="chart-legend-label">{r.label}</span><span className="mono">{r.value} · {(r.value / total * 100).toFixed(1)}%</span></button></div>)}</div></div><div className="chart-description chart-readout" role="status">{active!==null&&rows[active]?`${rows[active].label}: ${rows[active].value} (${(rows[active].value/total*100).toFixed(1)}%)`:''}</div></>;
 }
 function useChartWidth() {
   const ref = useRef<HTMLDivElement>(null);

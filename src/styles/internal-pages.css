@@ -99,6 +99,28 @@
 #app .company-table-controls .search-box>.app-icon { position:absolute; left:14px; top:50%; transform:translateY(-50%); pointer-events:none; }
 #app .company-table-controls .result-count { align-self:end; min-height:46px; display:flex; align-items:center; white-space:nowrap; margin:0; }
 #app .overview-grid .placed-total { color:var(--accent); }
+#app .overview-ctc-summary {
+  display:flex; align-items:baseline; flex-wrap:wrap; gap:2px 12px;
+  margin:12px 0 0; color:var(--ink-soft); font-size:13px;
+}
+#app .overview-ctc-summary strong { color:var(--ink); font-size:15px; }
+#app .overview-ctc-summary small { font-size:12px; }
+#app .overview-progress-grid { display:grid; gap:12px; }
+#app .season-watch {
+  min-width:0; padding:16px; border:1px solid var(--line-soft);
+  background:var(--surface); overflow-wrap:anywhere;
+}
+#app .season-watch h3 { margin:0 0 6px; font-size:15px; }
+#app .season-watch p { margin:0 0 8px; font-size:12px; color:var(--ink-soft); }
+#app .season-watch ul { margin:0; padding:0; list-style:none; }
+#app .season-watch li {
+  display:flex; justify-content:space-between; gap:8px;
+  padding:7px 0; border-top:1px solid var(--line-faint); font-size:13px;
+}
+#app .season-watch small { color:var(--ink-soft); white-space:nowrap; }
+@media(min-width:901px) {
+  #app .overview-progress-grid { grid-template-columns:minmax(0, 3fr) minmax(235px, 1fr); }
+}
 @media(hover:hover) and (pointer:fine) {
   #app .overview-grid > .stat:hover {
     background:color-mix(in srgb,var(--accent) 6%,var(--surface));
@@ -180,6 +202,9 @@
 
 #app :is(.col-chart-wrap,.timeline-chart-wrap) > svg { display:block; width:100%; max-width:100%; height:auto; }
 #app .react-donut { min-width:0; }
+.branch-identity { display:inline-flex; align-items:center; gap:6px; min-width:0; }
+.branch-identity .app-icon { width:15px; height:15px; flex:none; color:var(--accent); }
+.candidate-mobile-details { display:none; }
 #app .react-donut > svg { display:block; max-width:100%; height:auto; }
 #app .grid2 > div { min-width:0; }
 #app .grid2 h3.section-title { max-width:100%; white-space:normal; overflow-wrap:anywhere; }
@@ -208,6 +233,41 @@
 }
 
 /* Keep company names intact between the phone cards and full-width table. */
+@media(max-width:720px) {
+  #app :is(.company-table-controls ~ .table-wrap, .announcement-block > .table-wrap) .card-table tbody tr:not(:has(td[colspan])) {
+    display:grid; grid-template-columns:minmax(0,1fr) auto;
+    align-items:center; column-gap:8px; padding:8px 12px;
+    margin-bottom:8px; border-width:1px; box-shadow:none;
+  }
+  #app :is(.company-table-controls ~ .table-wrap, .announcement-block > .table-wrap) .card-table tbody tr:not(:has(td[colspan])) td {
+    min-width:0; padding:0; border:0; background:none; text-align:left;
+  }
+  #app .company-table-controls ~ .table-wrap .card-table tbody :is(
+    td[data-label="Type"], td[data-label="Roles"], td[data-label="Latest Result"],
+    td[data-label="Announcements"], td[data-label="Record groups"], .company-cell-campus
+  ) { display:none; }
+  #app .company-table-controls ~ .table-wrap .card-table tbody td.card-title { grid-column:1/-1; }
+  #app .company-table-controls ~ .table-wrap .card-table tbody td:not(.card-title):not([colspan]) {
+    justify-content:flex-start; align-items:baseline; flex-wrap:wrap; gap:2px 6px;
+  }
+  #app .company-table-controls ~ .table-wrap .card-table tbody td:not(.card-title)::before { max-width:none; }
+  #app .announcement-block > .table-wrap .card-table tbody tr:not(:has(td[colspan])) {
+    margin:0; padding:6px 12px; border:0; border-radius:0;
+  }
+  #app .announcement-block > .table-wrap .card-table tbody tr + tr:not(:has(td[colspan])) {
+    border-top:1px solid var(--line-soft);
+  }
+  #app .announcement-block > .table-wrap .card-table tbody td.card-title { align-self:center; font-size:14px; line-height:1.35; }
+  #app .announcement-block > .table-wrap .card-table tbody td::before { content:none; }
+  #app .announcement-block > .table-wrap .card-table tbody :is(td[data-label="Roll No."],td[data-label="Branch"],td[data-label="Role"]) { display:none; }
+  #app .announcement-block > .table-wrap .card-table tbody td[data-label="LinkedIn"] { min-height:44px; justify-content:flex-end; }
+  #app .announcement-block > .table-wrap .candidate-linkedin-pending { display:none; }
+  #app .announcement-block > .table-wrap a.candidate-linkedin {
+    justify-content:center; width:44px; min-height:44px; padding:0; border:0; background:transparent; box-shadow:none;
+  }
+  #app .announcement-block > .table-wrap a.candidate-linkedin span { display:none; }
+  #app .candidate-mobile-details { display:block; margin-top:3px; color:var(--ink-soft); font-size:12px; font-weight:400; overflow-wrap:anywhere; }
+}
 @media(min-width:721px) and (max-width:1050px) {
   #app .company-table-controls ~ .table-wrap .card-table {
     display:block; min-width:0; width:100%;

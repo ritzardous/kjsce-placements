@@ -1,11 +1,13 @@
+import { branchIcon, companyTypeIcon } from './identities';
 import { OtherBatchMatches } from './OtherBatchMatches';
+import { SeasonWatch } from './SeasonWatch';
 import { InviteWriter } from '../procedures/InviteWriter';
 import { trackFilter, trackProductEvent } from '../lib/analytics';
 import { companyAnalytics } from '../lib/analytics-events';
 import { useAnalyticsContent, useAnalyticsSearch } from '../lib/analytics-hooks';
 import { useCompanyExperienceCount } from '../procedures/useCompanyExperiences';
 import { canonicalCompanyKey } from '../../shared/company-identity';
-import { highestCtcCompanies } from '../../shared/statistics';
+import { highestCtcCompanies, recordedSelectionCtc } from '../../shared/statistics';
 import { companyMatchScore, matchesSearch } from '../../shared/search';
 import { CompanyIdentity, CompanyLogo } from './CompanyIdentity';
 import { AppIcon } from '../ui/AppIcon';
@@ -60,6 +62,10 @@ export function Progress({ statistics: s }: { statistics: Statistics }) {
 }
 export function Overview({ statistics: s }: { statistics: Statistics }) {
   const m = s.summary;
+  const recorded = recordedSelectionCtc(s.candidates);
+  const totalCtc = recorded.totalLpa !== null && recorded.totalLpa >= 100
+    ? `₹${(recorded.totalLpa / 100).toFixed(2)} crore`
+    : money(recorded.totalLpa);
   const topHiring = [...s.companies].sort((a, b) => b.totalHired - a.totalHired).slice(0, 8);
   const topCtc = highestCtcCompanies(s.companies);
   const recent = announcements(s).filter(p => p.result.declared_date !== null).sort((a, b) => (b.result.declared_date ?? "").localeCompare(a.result.declared_date ?? "")).slice(0, 10);
@@ -79,10 +85,17 @@ export function Overview({ statistics: s }: { statistics: Statistics }) {
       <Stat value={topHiring[0]?.name ?? 'Not available'} label="Most hiring company" extra={`${topHiring[0]?.totalHired ?? 0} selections`} />
       <Stat value={date(m.latestDate)} label="Most recent result" extra={recent[0]?.company.name} />
     </div>
-    <Section title="Placement Progress" note="Season timeline"><Progress statistics={s} /></Section>
+    <p className="overview-ctc-summary"><span>Total recorded annual CTC</span><strong>{totalCtc}</strong>
+      <small>{recorded.coverage} of {m.selections} selections covered</small></p>
+    <Section title="Placement Progress" note="Season timeline">
+      <div className={s.batch.year === 2027 ? 'overview-progress-grid' : undefined}>
+        <LineChart points={s.timeline.map(point => ({ ...point, value: point.uniqueStudents }))} label="Calculated unique students placed" />
+        {s.batch.year === 2027 && <SeasonWatch />}
+      </div>
+    </Section>
     <Section title="Companies at a glance"><div className="grid2"><div><h3 className="section-title">Top Hiring Companies</h3><RankedBars unit={s.batch.year === 2025 ? 'sel.' : 'hired'} rows={topHiring.map(c => ({ label: c.name, companyKey: c.key, value: c.totalHired, href: companyHref(c.key), detail: campusLabel(c.announcements) }))} /></div><div><h3 className="section-title">Highest CTCs · {s.batch.year === 2025 ? 'Report packages' : 'Highest per company'}</h3><RankedBars unit="LPA" format={n => n.toFixed(2)} rows={topCtc.map(c => ({ label: c.name, companyKey: c.key, value: c.highestCtc!, href: companyHref(c.key), detail: campusLabel(c.announcements) }))} /></div></div></Section>
     <details className="recent-results"><summary>{s.batch.year === 2025 ? "Recent results" : "Recent announcements"}<span>Latest {recent.length}</span></summary><Table rows={recent} columns={announcementColumns} rowKey={p => p.placement_id} /></details>
-    <Section title="Roles & Company Mix"><div className="grid2"><div><h3 className="section-title">Popular roles</h3><RankedBars rows={s.roles.slice(0, 7).map(r => ({ ...r, href: routeHref("candidates") }))} /></div><div><h3 className="section-title">Company Mix · Unique companies</h3><Donut rows={s.types} label="Company types" /></div></div></Section>
+    <Section title="Roles & Company Mix"><div className="grid2"><div><h3 className="section-title">Popular roles</h3><RankedBars rows={s.roles.slice(0, 7).map(r => ({ ...r, href: routeHref("candidates") }))} /></div><div><h3 className="section-title">Company Mix · Unique companies</h3><Donut rows={s.types} label="Company types" iconFor={companyTypeIcon} /></div></div></Section>
   </>;
 }
 
@@ -214,7 +227,7 @@ export function CompanyDetail({ company: c, year }: { company: Company | undefin
     <div className="detail-head"><div className="company-detail-identity"><div className="company-detail-copy"><div className="eyebrow">{c.type}</div><div className="company-title-row"><CompanyLogo companyKey={c.key} name={c.name} size="large" /><h1 className="detail-name">{c.name}</h1></div><div className="detail-tags">{campusLabel(c.announcements) && <Tag>{campusLabel(c.announcements)}</Tag>}{c.roles.map(r => <Tag key={r}>{r}</Tag>)}</div><div className="company-detail-actions">{hasExperiences ? <a className="action-button company-experience-link" href={`#procedures/company?company=${encodeURIComponent(canonicalCompanyKey(c.key))}`}><AppIcon name="book" /><span>View hiring experiences</span><AppIcon name="arrow" /></a> : (!experiencesLoading && <InviteWriter company={c} />)}</div></div></div><div className="detail-stats">{[[money(c.highestCtc), 'Highest CTC'], [c.totalHired, c.announcements.some(p => p.campus) ? 'Selections' : 'Students hired'], [date(c.lastDate, true), 'Latest result'], [c.branches.join(', '), 'Branches hired']].map(([value, label]) => <div className="detail-stat" key={label}><div className="v">{value}</div><div className="l">{label}</div></div>)}</div></div>
     <div className="company-candidates-heading"><h2>Selected candidates</h2><p>Selections are grouped by placement announcement below.</p><aside className="company-contacts" aria-labelledby="company-contacts-title"><div><h3 id="company-contacts-title">Alumni contacts</h3><p>LinkedIn profiles appear beside available names.</p></div>{hasExperiences && <InviteWriter company={c} />}</aside></div>
     {c.announcements.map(p => <article className="announcement-block" key={p.placement_id}><div className="announcement-head"><div className="a-date">{date(p.result.declared_date, true)}</div><div className="a-role">{p.roles.join(' / ') || 'Role not provided'}{campusLabel([p]) && <Tag>{campusLabel([p])}</Tag>}</div><div className="a-ctc">{ctcLabel(p)}</div></div><Table rows={p.candidates} rowKey={(candidate, index) => `${candidate.roll_number}-${index}`} columns={[
-      { label: 'Candidate', render: row => row.name }, { label: 'LinkedIn', render: row => <CandidateLinkedIn roll={row.roll_number} name={row.name} year={year} /> }, { label: 'Roll No.', render: row => <span className="mono">{row.roll_number}</span> }, { label: 'Branch', render: row => <Tag>{row.branch}</Tag> }, { label: 'Role', render: row => row.role || "Not provided" },
+      { label: 'Candidate', render: row => <><span className='candidate-row-name'>{row.name}</span><span className='candidate-mobile-details'>{[row.branch, `Roll ${row.roll_number}`, p.roles.length === 1 && row.role === p.roles[0] ? null : row.role || 'Role not provided'].filter(Boolean).join(' · ')}</span></> }, { label: 'LinkedIn', render: row => <CandidateLinkedIn roll={row.roll_number} name={row.name} year={year} /> }, { label: 'Roll No.', render: row => <span className="mono">{row.roll_number}</span> }, { label: 'Branch', render: row => <Tag>{row.branch}</Tag> }, { label: 'Role', render: row => row.role || "Not provided" },
     ]} /></article>)}
     <details className="company-source-details"><summary>Sources &amp; data notes</summary><p>Reported selections can include repeat selections. Unknown packages, dates and roles stay marked as unavailable.</p>{c.announcements.map(p => <article key={p.placement_id}><h3>{date(p.result.declared_date, true)} · {p.roles.join(' / ') || 'Placement result'}</h3>{p.notes && <p>{p.notes}</p>}<p className="methodology announcement-provenance">Reference: {p.placement_id}<br />Source: {p.source.source_file}{p.source.pages.length > 0 && `, pages ${p.source.pages.join(', ')}`}<SourceDetails announcement={p} /><br />Reported running total: {p.hiring.placement_count ?? 'Unavailable'} · {p.hiring.students_hired} selections</p></article>)}</details>
   </Section>;
@@ -224,7 +237,7 @@ export function Branches({ statistics: s, selected, onCandidates }: { statistics
   const branch = selected ? s.branches.find(b => b.branch === selected) : s.branches[0];
   if (!branch) return <Empty title="Branch not found"><a href={routeHref("branches")}>← All Branches</a></Empty>;
   const columns: Column<Branch>[] = [
-    { label: 'Branch', render: b => <a href={routeHref('branches/' + encodeURIComponent(b.branch))}>{b.branch}</a> },
+    { label: 'Branch', render: b => <a href={routeHref('branches/' + encodeURIComponent(b.branch))}><span className="branch-identity"><AppIcon name={branchIcon(b.branch)} />{b.branch}</span></a> },
     { label: 'Selections', numeric: true, render: b => b.selections }, { label: 'Unique Students', numeric: true, render: b => b.uniqueStudents },
     { label: 'Share', numeric: true, render: b => b.pctOfTotal.toFixed(1) + '%' }, { label: 'Companies', numeric: true, render: b => b.companiesCount },
     { label: 'Highest CTC', numeric: true, render: b => money(b.highestCtc) }, { label: 'Average CTC', numeric: true, render: b => money(b.avgCtc) },
@@ -232,7 +245,7 @@ export function Branches({ statistics: s, selected, onCandidates }: { statistics
     { label: 'Top Hiring Company', render: b => `${b.companyRanking[0]?.label ?? 'Not available'} (${b.companyRanking[0]?.value ?? 0})` },
   ];
   return <><Section title="Branch statistics" note={`${s.summary.selections} selections · ${s.summary.uniqueStudents} unique students · ${s.summary.multiSelectedStudents} students selected more than once`}><Table rows={s.branches} columns={columns} rowKey={b => b.branch} /><p className="methodology">Branch shares count selections. Branch average/median CTC are selection-weighted and exclude unknown compensation.</p></Section>
-    <Section title="Branch Breakdown" note="Select a branch for a full breakdown"><div className="branch-chip-row">{s.branches.map(b => <a className={'branch-chip ' + (b.branch === branch.branch ? 'active' : '')} href={routeHref('branches/' + encodeURIComponent(b.branch))} key={b.branch}><div className="bc-name">{b.branch}</div><div className="bc-count"><span>{b.selections} selections</span><span className="bc-sep" aria-hidden="true"> · </span><span>{b.uniqueStudents} students</span></div></a>)}</div><h1 className="detail-name">{branch.branch}</h1><div className="statgrid"><Stat value={branch.selections} label="Selections" /><Stat value={branch.uniqueStudents} label="Unique students" /><Stat value={branch.companiesCount} label="Companies hired" /><Stat value={money(branch.highestCtc)} label="Highest CTC" /></div></Section>
+    <Section title="Branch Breakdown" note="Select a branch for a full breakdown"><div className="branch-chip-row">{s.branches.map(b => <a className={'branch-chip ' + (b.branch === branch.branch ? 'active' : '')} href={routeHref('branches/' + encodeURIComponent(b.branch))} key={b.branch}><div className="bc-name branch-identity"><AppIcon name={branchIcon(b.branch)} />{b.branch}</div><div className="bc-count"><span>{b.selections} selections</span><span className="bc-sep" aria-hidden="true"> · </span><span>{b.uniqueStudents} students</span></div></a>)}</div><h1 className="detail-name">{branch.branch}</h1><div className="statgrid"><Stat value={branch.selections} label="Selections" /><Stat value={branch.uniqueStudents} label="Unique students" /><Stat value={branch.companiesCount} label="Companies hired" /><Stat value={money(branch.highestCtc)} label="Highest CTC" /></div></Section>
     <Section title="Companies & Roles"><div className="grid2"><div><h3 className="section-title">Top Hiring Companies</h3><RankedBars rows={branch.companyRanking.slice(0, 8).map(r => ({ ...r, companyKey: s.companies.find(c => c.name === r.label)?.key, href: companyHref(s.companies.find(c => c.name === r.label)?.key ?? '') }))} /></div><div><h3 className="section-title">Top Roles</h3><Donut rows={branch.roleRanking.slice(0, 6)} label="Top six branch roles" /></div></div></Section>
     <Section title={`CTC Distribution · ${branch.branch}`} note={`${branch.ctcCoverage} selections with confirmed CTC`}><ColumnChart rows={branch.histogram} label="Selection-weighted branch CTC distribution" /></Section>
     <Section title={`${branch.branch} Candidates`} note="All recorded selections"><div className="desktop-only-table"><Table rows={[...branch.candidates].sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""))} columns={candidateColumns} rowKey={(c, i) => `${c.placementId}-${c.roll}-${i}`} /></div><a className="branch-candidates-cta" href={`${routeHref("candidates")}?page=1`} onClick={() => onCandidates(branch.branch)}><span>View all {branch.selections} {branch.branch} candidates by name, company &amp; CTC</span><span className="bc-arrow">→</span></a></Section>
@@ -285,7 +298,7 @@ export function Insights({ statistics: s }: { statistics: Statistics }) {
     { label: 'Season span', value: `${date(m.firstDate)}–${date(m.latestDate)}`, detail: 'First to latest declared result' },
   ];
   return <><Section title="Insights" note="Computed from the T&PO dataset"><div className="insight-grid">{cards.map(c => <article className="insight-card" key={c.label}><div className="ic-label">{c.label}</div><div className="ic-value">{c.value}</div><div className="ic-detail">{c.detail}</div></article>)}</div></Section>
-    <Section title="Branch & Company Distribution"><div className="grid2"><div><h3 className="section-title">Branch Distribution · Selections</h3><Donut rows={s.branchRanking} label="Selections by branch" /><a className="back-link" href={routeHref("branches")}>Full branch breakdown →</a></div><div><h3 className="section-title">Company Type Breakdown</h3><Donut rows={s.types} label="Unique companies by type" /></div></div></Section>
+    <Section title="Branch & Company Distribution"><div className="grid2"><div><h3 className="section-title">Branch Distribution · Selections</h3><Donut rows={s.branchRanking} label="Selections by branch" iconFor={branchIcon} /><a className="back-link" href={routeHref("branches")}>Full branch breakdown →</a></div><div><h3 className="section-title">Company Type Breakdown</h3><Donut rows={s.types} label="Unique companies by type" iconFor={companyTypeIcon} /></div></div></Section>
     <Section title="CTC Distribution" note={s.batch.ctcWeighting === "selection" ? "Known report selections grouped by package band" : "Announcements grouped by package band"}><ColumnChart rows={s.histogram} label={s.batch.ctcWeighting === "selection" ? "Selection-weighted CTC distribution" : "Announcement-weighted CTC distribution"} /></Section>
     <Section title="Placement Activity by Month" note="Dated result records per month · undated records excluded"><ColumnChart rows={s.months.map(r => ({ ...r, label: new Date(r.label + '-01T00:00:00').toLocaleDateString('en-GB', { month: 'short', year: '2-digit' }) }))} label="Announcements per month" /></Section>
   </>;

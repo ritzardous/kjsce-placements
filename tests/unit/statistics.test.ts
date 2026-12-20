@@ -3,10 +3,36 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { batch2026, datasetSchema } from '../../shared/dataset.js';
-import { average, buildStatistics, histogram, median } from '../../shared/statistics.js';
+import { average, buildStatistics, companiesPreviouslySeenInMonth, histogram, median, recordedSelectionCtc } from '../../shared/statistics.js';
 
 const dataset = datasetSchema.parse(JSON.parse(readFileSync('data/placements-2026.json', 'utf8')));
 const statistics = buildStatistics(dataset, batch2026);
+
+test('recorded annual CTC counts each valued selection and preserves missing coverage', () => {
+  assert.deepEqual(recordedSelectionCtc([{ ctc: 8 }, { ctc: 8 }, { ctc: null }, { ctc: 0 }]),
+    { totalLpa: 16, coverage: 3 });
+  assert.deepEqual(recordedSelectionCtc([{ ctc: null }]), { totalLpa: null, coverage: 0 });
+});
+
+test('monthly employer history ranks reviewed repeat employers and omits off-campus results', () => {
+  const source = dataset.placements[0];
+  const result = (year: number, key: string, name: string, campus?: 'Off campus') => ({
+    ...source, company: { ...source.company, normalized_name: key, name },
+    result: { ...source.result, declared_date: `${year}-12-01` },
+    ...(campus ? { campus } : {}),
+  });
+  const older = buildStatistics({metadata:{},placements:[result(2024,'framatome-pvt-ltd','Framatome Pvt. Ltd.')]},
+    {...batch2026,year:2025});
+  const recent = buildStatistics({metadata:{},placements:[
+    result(2025,'framatome','Framatome'), result(2025,'barclays','Barclays'),
+    result(2025,'google','Google','Off campus'),
+  ]}, batch2026);
+  assert.deepEqual(companiesPreviouslySeenInMonth([older,recent],'12'), [
+    {key:'framatome',name:'Framatome',years:[2026,2025]},
+    {key:'barclays',name:'Barclays',years:[2026]},
+  ]);
+  assert.deepEqual(companiesPreviouslySeenInMonth([older,recent],'11'), []);
+});
 
 test('migration reconciles all known source counts and preserves metadata', () => {
   assert.equal(statistics.summary.announcements, 100);

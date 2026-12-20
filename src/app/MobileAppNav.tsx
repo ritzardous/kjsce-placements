@@ -1,10 +1,11 @@
 import {ProfileAvatar} from '../ui/ProfileAvatar';
-import {AppIcon} from '../ui/AppIcon';
+import {AppIcon,type IconName} from '../ui/AppIcon';
 import {useAuth} from '../lib/auth';
 import {useEffect,useLayoutEffect,useRef} from 'react';
 import {useStatisticsHref,statisticsSections} from './statistics-navigation';
 import {routeHref} from '../dashboard/components';
 // Route changes can remount the navigation when switching between page shells.
+const sectionIcons: Record<string, IconName> = {overview:'chart',companies:'building',branches:'branches',explore:'compass'};
 let previousTab = -1;
 let interrupted: {left: number; width: number; time: number} | undefined;
 
@@ -96,7 +97,7 @@ export function MobileAppNav({active,statisticsHref,year,section}:{active:string
  }, [selected]);
  return <><nav ref={nav} className="mobile-app-nav" aria-label="Quick navigation"><span ref={indicator} className="mobile-nav-switch" aria-hidden="true"/>{items.map(item=>{
  const opensSections = item.key === 'statistics' && Boolean(section);
- const content=<>{item.key==='account'?<ProfileAvatar user={user} compact/>:<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={item.path}/></svg>}<span className="mobile-nav-label">{item.label}{opensSections && <svg className="mobile-statistics-hint" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 14 6-6 6 6"/></svg>}</span></>;
+ const content=<>{item.key==='account'?<ProfileAvatar user={user} compact/>:<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={item.path}/></svg>}<span className="mobile-nav-label">{item.label}{opensSections && <AppIcon name="chevronUp" className="mobile-statistics-hint"/>}</span></>;
  return opensSections?<button key={item.key} type="button" aria-current="page" aria-haspopup="dialog" aria-description="Open Overview, Companies, Branches and Career explorer" onClick={()=>dialog.current?.showModal()}>{content}</button>:<a key={item.key} href={item.href} aria-current={active===item.key?'page':undefined}>{content}</a>;
- })}</nav><dialog ref={dialog} className="mobile-statistics-sheet" aria-labelledby="mobile-statistics-title"><div className="mobile-sheet-heading"><h2 id="mobile-statistics-title">Class of {year}</h2><button type="button" autoFocus onClick={()=>dialog.current?.close()}>Close</button></div><nav aria-label="Statistics sections">{statisticsSections.map(([key,label])=><a key={key} href={routeHref(key,year)} aria-current={section===key?'page':undefined} onClick={()=>dialog.current?.close()}>{label}<span aria-hidden="true">→</span></a>)}</nav><a className="batch-back" href="#home" onClick={()=>dialog.current?.close()}><AppIcon name="back"/><span>All batches</span></a></dialog></>;
+ })}</nav><dialog ref={dialog} className="mobile-statistics-sheet" aria-labelledby="mobile-statistics-title"><div className="mobile-sheet-heading"><h2 id="mobile-statistics-title">Class of {year}</h2><button type="button" autoFocus aria-label="Close" onClick={()=>dialog.current?.close()}><AppIcon name="close"/></button></div><nav aria-label="Statistics sections">{statisticsSections.map(([key,label])=><a key={key} href={routeHref(key,year)} aria-current={section===key?'page':undefined} onClick={()=>dialog.current?.close()}><span className="mobile-section-icon"><AppIcon name={sectionIcons[key] ?? 'compass'}/></span><span>{label}</span>{section===key && <AppIcon name="check" className="mobile-section-current"/>}</a>)}</nav><a className="batch-back" href="#home" onClick={()=>dialog.current?.close()}><AppIcon name="back"/><span>All batches</span></a></dialog></>;
 }

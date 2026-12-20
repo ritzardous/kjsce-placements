@@ -1,5 +1,15 @@
 import type { SVGProps } from 'react';
 const paths = {
+ chevronUp:'m6 15 6-6 6 6', monitor:'M3 4h18v13H3zM8 21h8m-4-4v4',
+ chip:'M7 7h10v10H7zM10 10h4v4h-4zM9 3v4m6-4v4m-6 10v4m6-4v4M3 9h4m-4 6h4m10-6h4m-4 6h4',
+ circuit:'M7 6h5v6h5M7 18h5v-6M7 6a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm0 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm14-6a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z',
+ signal:'M12 20v-7m-4 7h8M8 11a6 6 0 0 1 8 0M5 8a10 10 0 0 1 14 0M2 5a14 14 0 0 1 20 0',
+ wrench:'M14 7a5 5 0 0 0-6 6L3 18l3 3 5-5a5 5 0 0 0 6-6l-3 3-3-3z',
+ bank:'m3 9 9-5 9 5H3Zm2 2v7m5-7v7m4-7v7m5-7v7M3 21h18',
+ health:'M9 4h6v5h5v6h-5v5H9v-5H4V9h5z',
+ briefcase:'M3 7h18v13H3zM8 7V4h8v3M3 12h18m-9 0v3',
+ network:'M12 5v7m-6 5v-5h12v5M10 2h4v3h-4zM4 17h4v4H4zm12 0h4v4h-4z',
+ robot:'M5 8h14v12H5zM12 8V4m-3 9h.01m6 0h.01M9 17h6M2 12v4m20-4v4',
  user:'M20 21v-2a8 8 0 0 0-16 0v2M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z',
  moon:'M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z',
  sun:'M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z',

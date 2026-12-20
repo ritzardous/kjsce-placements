@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { ProjectLegalNotice } from './ProjectLegalNotice';
 import { ThemeControl } from '../ui/ThemeControl';
 import { ProductFooter } from '../ui/ProductFooter';
+import { ProjectReturn } from './ProjectReturn';
 import '../styles/developer-note.css';
 
 export default function DeveloperNote({section, signedIn}: {section?:string; signedIn:boolean}) {
@@ -34,6 +35,6 @@ export default function DeveloperNote({section, signedIn}: {section?:string; sig
         <a className="note-repository" href="https://github.com/ritzardous/kjsce-placements" target="_blank" rel="noopener noreferrer">Explore the code on GitHub <AppIcon name="arrow"/></a>
       </section>
       <ProjectLegalNotice/>
-    </main><ProductFooter publicView={!signedIn} showCredits={false}/><a className="note-return" href={signedIn?'#home':'#landing'}><AppIcon name="back"/>Back to Placement Stats</a>
+    </main><ProductFooter publicView={!signedIn} showCredits={false}/><ProjectReturn signedIn={signedIn}/>
   </div>;
 }
