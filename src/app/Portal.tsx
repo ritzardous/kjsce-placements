@@ -15,7 +15,7 @@ import {useStatisticsHref} from './statistics-navigation';
 import { MobileAppNav } from './MobileAppNav';
 import { AppIcon } from '../ui/AppIcon';
 
-const areas = [['statistics', 'Placement Stats'], ['procedures', 'Company Procedures']];
+const areas = [['statistics', 'Placement Statistics'], ['procedures', 'Company Procedures']];
 export function AreaNav({ active }: { active: string }) {
   const statisticsHref=useStatisticsHref();
   return <nav className="area-nav" aria-label="App"><div className="area-switcher">{areas.map(([key, label]) => <a key={key} href={key==='statistics'?statisticsHref:`#${key}`} aria-current={active === key ? 'page' : undefined}><AppIcon name={key==='statistics'?'chart':'book'}/><span>{label}</span></a>)}</div></nav>;
@@ -73,7 +73,7 @@ export function YearChoices() {
 }
 export function Home({ statisticsOnly = false }: { statisticsOnly?: boolean }) {
   const { user } = useAuth();
-  return <PortalShell active={statisticsOnly ? 'statistics' : 'home'} batchPicker><section className="portal-welcome"><h1>{statisticsOnly ? 'Placement Stats' : `Welcome${user?.displayName ? `, ${user.displayName.split(' ')[0]}` : ''}.`}</h1></section><YearChoices />{!statisticsOnly && <HomeExperienceCard/>}</PortalShell>;
+  return <PortalShell active={statisticsOnly ? 'statistics' : 'home'} batchPicker><section className="portal-welcome"><h1>{statisticsOnly ? 'Placement Statistics' : `Welcome${user?.displayName ? `, ${user.displayName.split(' ')[0]}` : ''}.`}</h1></section><YearChoices />{!statisticsOnly && <HomeExperienceCard/>}</PortalShell>;
 }
 export function Account() {
   const { user, admin, busy, error, profileError, logout } = useAuth();

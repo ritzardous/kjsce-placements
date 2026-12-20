@@ -12,7 +12,7 @@ type AnalyticsWindow = Window & {
 
 // Only fixed labels reach GA. Never use document.title, user input or route IDs.
 export function analyticsPage(route: Route, access: { ready: boolean; allowed: boolean; invitation: boolean; redirecting: boolean }): AnalyticsPage | null {
-  const page = (path: string, title: string) => ({ path, title: `${title} · Placement Stats` });
+  const page = (path: string, title: string) => ({ path, title: `${title} · placd.xyz` });
   if (route.page === 'about') return page('/about', 'About');
   if (route.page === 'support') return page('/support', 'Support');
   if (!access.allowed && access.invitation) return page('/experiences/invitation', 'Experience invitation');

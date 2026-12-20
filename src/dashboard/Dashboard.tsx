@@ -36,7 +36,7 @@ export default function Dashboard({ route }: { route: Route }) {
       }
     } catch { /* Search can still be entered manually. */ }
     setCandidateFilters({ search, role: null });
-    document.title = `Placement Stats @ KJSCE '${String(route.year).slice(-2)}`;
+    document.title = `Placement Statistics @ KJSCE '${String(route.year).slice(-2)}`;
   }, [route.year]);
   useEffect(() => {
     let active = true;

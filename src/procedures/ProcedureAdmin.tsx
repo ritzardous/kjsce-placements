@@ -153,6 +153,6 @@ export function AdminProcedures() {
     return query.get('view') === 'discussion' ? 'discussion' : safeStored(viewKey,'reviews');
   }),[revision,setRevision]=useState(0);
   useEffect(()=>{const handle=()=>{const value=new URLSearchParams(location.hash.split('?')[1]).get('view');if(value==='discussion'||value==='reviews')setView(value);};window.addEventListener('hashchange',handle);return()=>window.removeEventListener('hashchange',handle);},[]);
-  useEffect(()=>{storeSession(viewKey,view);document.title='Moderation · Placement Stats KJSCE';},[viewKey,view]);
+  useEffect(()=>{storeSession(viewKey,view);document.title='Moderation · placd.xyz';},[viewKey,view]);
   return <AdminLayout active="Moderation"><div className="procedure-ui">{admin?<><details><summary>Moderation overview</summary><OverviewPanel revision={revision}/></details><div className="procedure-actions admin-workspace-tabs"><button aria-pressed={view==='reviews'} onClick={()=>setView('reviews')}><AppIcon name="shield"/>Experience reviews</button><button aria-pressed={view==='discussion'} onClick={()=>setView('discussion')}><AppIcon name="bell"/>Reports</button></div>{view==='reviews'?<ReviewQueue changed={()=>setRevision(value=>value+1)}/>:<ModerationInbox changed={()=>setRevision(value=>value+1)}/>}</>:<p role="alert">Admin access is required. Contact the app owner if you need access.</p>}</div></AdminLayout>;
 }

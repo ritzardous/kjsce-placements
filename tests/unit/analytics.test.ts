@@ -30,8 +30,8 @@ test('analytics requires explicit canonical production enablement and honors pri
 test('page views deduplicate remounts but count back navigation and update engagement context', () => {
   const commands: unknown[][] = [];
   const tracker = createAnalyticsTracker((...args) => commands.push(args), 'https://www.google.com/search?q=private@example.com');
-  const home = { path: '/home', title: 'Home · Placement Stats' };
-  const overview = { path: '/2027/overview', title: 'Class of 2027: overview · Placement Stats' };
+  const home = { path: '/home', title: 'Home · placd.xyz' };
+  const overview = { path: '/2027/overview', title: 'Class of 2027: overview · placd.xyz' };
   tracker.view(home); tracker.view(home); tracker.scroll(); tracker.scroll();
   tracker.view(overview); tracker.scroll(); tracker.view(home);
   const views = commands.filter(command => command[1] === 'page_view');

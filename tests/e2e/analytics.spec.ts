@@ -57,9 +57,9 @@ test('one tag and sanitized views survive remounts, navigation and repeated prod
   const requests = await harness(page);
   await page.evaluate(() => {
     const api = (window as HarnessWindow).analyticsHarness!;
-    api.trackPage({ path:'/home', title:'Home · Placement Stats' });
-    api.trackPage({ path:'/home', title:'Home · Placement Stats' });
-    api.trackPage({ path:'/2027/companies', title:'Class of 2027: companies · Placement Stats' });
+    api.trackPage({ path:'/home', title:'Home · placd.xyz' });
+    api.trackPage({ path:'/home', title:'Home · placd.xyz' });
+    api.trackPage({ path:'/2027/companies', title:'Class of 2027: companies · placd.xyz' });
     api.trackProductEvent('search', { search_surface:'companies', result_bucket:'1_5' });
     api.trackProductEvent('search', { search_surface:'companies', result_bucket:'1_5' });
     api.trackProductEvent('view_company', { company_group:'jpmc', content_type:'company' }, 'private-record');

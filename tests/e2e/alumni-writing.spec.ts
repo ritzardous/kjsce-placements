@@ -102,7 +102,7 @@ test('company invitation controls allow inviting alumni with a manual-copy fallb
  await page.evaluate(()=>{Object.defineProperty(navigator,'share',{value:undefined,configurable:true});Object.defineProperty(navigator,'clipboard',{value:{writeText:async()=>{throw new Error('Clipboard unavailable');}},configurable:true});});
  await page.getByRole('button',{name:'Invite an alum',exact:true}).click();
  const value=await page.getByRole('textbox',{name:'Experience invitation message'}).inputValue();
- expect(value).toContain('Could you share your Barclays interview experience on Placement Stats?');
+ expect(value).toContain('Could you share your Barclays interview experience on placd.xyz?');
  const url=value.split('\n\n').at(-1)!;
  expect(new URL(url).hash).toMatch(/^#procedures\/contribute\?company=barclays&name=Barclays$/);
  await page.evaluate(()=>{Object.defineProperty(navigator,'clipboard',{value:{writeText:async(text:string)=>{sessionStorage.setItem('test-invitation',text);}},configurable:true});});

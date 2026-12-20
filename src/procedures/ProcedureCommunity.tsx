@@ -754,7 +754,7 @@ export function PostDetail({ id }: { id: string }) {
     );
   }, [id, post?.published, user]);
   useEffect(() => {
-    if (post) document.title = `${postTitle(post)} · Placement Stats KJSCE`;
+    if (post) document.title = `${postTitle(post)} · placd.xyz`;
   }, [post?.title, post?.companyName, post?.appearanceYear]);
   async function share() {
     setShareMessage("");

@@ -187,7 +187,7 @@ Validation: 55 unit tests passed. Four browser scenarios passed with isolated Au
 
 ## Detached workspace navigation and Lora typography
 
-The statistics and Company Procedures switcher now sits directly below, and outside, the rounded header frame. Its desktop alignment and destinations remain unchanged; phones retain the existing bottom navigation. Lora replaces Instrument Serif throughout headings, editorial marks and the generated social-preview image, paired with the existing sans-serif interface and monospace metadata. Variable normal/italic fonts are hosted locally with their OFL license, including Latin extended coverage. The former font files are removed.
+The Placement Statistics and Company Procedures switcher now sits directly below, and outside, the rounded header frame. Its desktop alignment and destinations remain unchanged; phones retain the existing bottom navigation. Lora replaces Instrument Serif throughout headings, editorial marks and the generated social-preview image, paired with the existing sans-serif interface and monospace metadata. Variable normal/italic fonts are hosted locally with their OFL license, including Latin extended coverage. The former font files are removed.
 
 Headline sizes and line heights are adjusted for Lora's wider proportions across the landing page and workspace. Browser checks cover detached navigation placement, typography, light/dark themes, narrow layouts, delayed font loading, stable alumni cards and authenticated screens.
 

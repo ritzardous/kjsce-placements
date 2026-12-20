@@ -14,7 +14,7 @@ test('selected batch survives app sections and refresh; changing batch starts at
  await expect(page.getByRole('heading',{name:'Company Procedures',exact:true})).toBeVisible();
  if(phone)await quick.getByRole('link',{name:'Account',exact:true}).click();else await openAccount(page);
  await page.reload();await expect(page.getByRole('heading',{name:'My Account',exact:true})).toBeVisible();
- if(phone)await quick.getByRole('link',{name:'Statistics',exact:true}).click();else await page.getByRole('navigation',{name:'App',exact:true}).getByRole('link',{name:'Placement Stats',exact:true}).click();
+ if(phone)await quick.getByRole('link',{name:'Statistics',exact:true}).click();else await page.getByRole('navigation',{name:'App',exact:true}).getByRole('link',{name:'Placement Statistics',exact:true}).click();
  await expect(page).toHaveURL(/#2025\/overview$/);
  if(phone){await quick.getByRole('button',{name:'Statistics',exact:true}).click();await expect(page.getByRole('dialog')).toBeVisible();await page.screenshot({path:'artifacts/mobile-statistics-menu.png',fullPage:false});await page.getByRole('dialog').getByRole('link',{name:'Career explorer',exact:true}).click();}
  else await page.getByRole('navigation',{name:'Dashboard',exact:true}).getByRole('link',{name:'Career explorer',exact:true}).click();

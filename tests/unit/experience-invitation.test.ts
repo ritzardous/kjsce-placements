@@ -22,6 +22,6 @@ test('an invited writer supplies route, graduation batch and role without guessi
 test('invitation copy names the selected company in a short personal request',()=>{
  const message=experienceInviteMessage({name:'JPMorgan Chase & Co.'});
  assert.ok(message.includes('JPMorgan Chase & Co. interview experience'));
- assert.ok(message.includes('Placement Stats'));
+ assert.ok(message.includes('placd.xyz'));
  assert.ok(message.length<200);
 });

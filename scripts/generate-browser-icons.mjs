@@ -50,7 +50,7 @@ try {
     offset += png.length;
   });
   await writeFile(new URL('public/favicon.ico', root), Buffer.concat([header, ...sizes.map(size => images.get(size))]));
-  console.log('Generated Placement Stats browser icons (16, 32, 48 and 180px).');
+  console.log('Generated placd.xyz browser icons (16, 32, 48 and 180px).');
 } finally {
   await browser.close();
 }

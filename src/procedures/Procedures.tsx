@@ -43,7 +43,7 @@ export default function Procedures({
       ? titles[parameter] || "Recruitment experience"
       : "Company Procedures";
   useEffect(() => {
-    document.title = `${title} · Placement Stats KJSCE`;
+    document.title = `${title} · placd.xyz`;
     document.getElementById("portal-main")?.focus({ preventScroll: true });
   }, [title]);
   const content =

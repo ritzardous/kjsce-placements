@@ -43,8 +43,8 @@ function Application() {
       document.title = ['landing', 'login'].includes(route.page)
         ? 'KJSCE Placement Stats & Interview Experiences | Placd'
         : route.page === 'account'
-          ? 'My Account · Placement Stats KJSCE'
-          : 'Placement Stats KJSCE';
+          ? 'My Account · placd.xyz'
+          : 'placd.xyz';
     }
   }, [route.page]);
   useEffect(() => {
