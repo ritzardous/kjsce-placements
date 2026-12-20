@@ -1,16 +1,16 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
+import { origin, socialImage } from './placement-seo.mjs';
 
 // Give newly shared links a fresh card identity without redirects or JavaScript
 // metadata. Both URLs serve the real app, including its existing auth flow.
 const output = new URL('../dist/', import.meta.url);
-const origin = 'https://kjsce-placements.vercel.app';
-const image = await readFile(new URL('social/placement-stats-preview.png', output));
+const image = await readFile(new URL('.' + socialImage, output));
 const hash = createHash('sha256').update(image).digest('hex').slice(0, 12);
-const imagePath = `social/placement-stats-${hash}.png`;
+const imagePath = `social/placd-${hash}.png`;
 await writeFile(new URL(imagePath, output), image);
 const html = (await readFile(new URL('index.html', output), 'utf8'))
-  .replaceAll(`${origin}/social/placement-stats-preview.png`, `${origin}/${imagePath}`);
+  .replaceAll(`${origin}${socialImage}`, `${origin}/${imagePath}`);
 await writeFile(new URL('index.html', output), html);
 const share = html
   .replace('<title>', '<meta name="robots" content="noindex, follow" />\n    <title>')

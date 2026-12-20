@@ -25,7 +25,7 @@ try {
     .node span{color:#2845ff;font-size:28px}.records{top:22px;left:80px;transform:rotate(-5deg)}
     .experiences{top:154px;left:133px;transform:rotate(4deg)}.people{top:281px;left:38px;transform:rotate(-3deg)}
   </style></head><body><main>
-    <header><span class="logo">p</span><span class="brand">Placement<br>Stats.</span><span class="college">KJSCE</span></header>
+    <header><span class="logo">p</span><span class="brand">Placd</span><span class="college">KJSCE</span></header>
     <h1>Don’t prep<br><em>in the dark.</em></h1>
     <p>Clear stats. Campus rounds.<br>Alumni. One toolkit.</p>
     <div class="visual">
@@ -41,11 +41,11 @@ try {
       <div class="node experiences"><span>◎</span>Firsthand experiences</div>
       <div class="node people"><span>✳</span>Alumni perspectives</div>
     </div>
-    <footer><span>Placement intelligence. Your next move.</span><span>kjsce-placements.vercel.app ↗</span></footer>
+    <footer><span>Placement intelligence. Your next move.</span><span>placd.xyz ↗</span></footer>
   </main></body></html>`);
   await page.evaluate(() => document.fonts.ready);
   await mkdir(new URL('public/social/', root), { recursive: true });
-  await page.screenshot({ path: fileURLToPath(new URL('public/social/placement-stats-preview.png', root)) });
+  await page.screenshot({ path: fileURLToPath(new URL('public/social/placd-preview.png', root)) });
 } finally {
   await browser.close();
 }

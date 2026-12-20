@@ -40,8 +40,8 @@ function Application() {
   }, [auth.ready, auth.allowed, route.page]);
   useEffect(() => {
     if (['landing','login','home','statistics','account'].includes(route.page)) {
-      document.title = route.page === 'landing'
-        ? 'KJSCE Placement Statistics & Experiences | Placement Stats'
+      document.title = ['landing', 'login'].includes(route.page)
+        ? 'KJSCE Placement Stats & Interview Experiences | Placd'
         : route.page === 'account'
           ? 'My Account · Placement Stats KJSCE'
           : 'Placement Stats KJSCE';
