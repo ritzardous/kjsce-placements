@@ -134,6 +134,9 @@
   #app .overview-no-registration > .stat:nth-child(-n+2) { grid-column:span 2; }
 }
 :is(#app,.portal-shell) main > .page-back { margin:8px 0; }
+:is(#app,.portal-shell)[data-app-page="procedures"] > .portal-main:has(> .page-back[href="#home"]) {
+  padding-top:12px;
+}
 .portal-main:has(.procedure-back-link, .settings-back) > .page-back { display:none; }
 #app .company-sort-tip {
   position:relative; display:flex; align-items:center; gap:12px; width:fit-content;
