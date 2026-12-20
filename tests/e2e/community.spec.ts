@@ -33,6 +33,9 @@ test('discovery, clean reading, saved prep and report moderation work together',
     await expect(reader.getByRole('link',{name:'Company details',exact:true})).toHaveCount(0);
     await expect(reader.getByRole('heading',{name:'Barclays experiences'})).toBeVisible();
     await reader.goto(`/#procedures/${ids[0]}`);
+    const article = reader.locator('.reader-view');
+    await expect(article.getByRole('heading', { name: `${tag} 0`, exact: true })).toBeVisible();
+    await expect(article.locator('.company-logo')).toHaveCount(0);
     await expect(reader.getByRole('navigation',{name:'Experience sections'})).toHaveCount(0);
     await expect(reader.getByLabel('Ask a question')).toHaveCount(0);
     await reader.getByRole('button',{name:'Save for prep',exact:true}).click();

@@ -34,7 +34,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { doc, onSnapshot } from "firebase/firestore";
 import { useAuth } from "../lib/auth";
 import { getFirebase } from "../lib/firebase";
-import { CompanyIdentity, CompanyLogo, hasBundledCompanyLogo } from "../dashboard/CompanyIdentity";
+import { CompanyIdentity, CompanyLogo } from "../dashboard/CompanyIdentity";
 import { Markdown } from "./ProcedureMarkdown";
 import {
   callProcedure,
@@ -825,7 +825,6 @@ export function PostDetail({ id }: { id: string }) {
         fallback={`#procedures/company?company=${encodeURIComponent(post.companyKey)}`}
         label={post.companyName + " experiences"}
       />
-      {(post.companyLogo || hasBundledCompanyLogo(post.companyKey)) && <CompanyLogo companyKey={post.companyKey} name={post.companyName} communityLogo={post.companyLogo} size="large" />}
       <h1>{postTitle(post)}</h1>
       <p className="procedure-reader-meta">
         {publishedText && (
