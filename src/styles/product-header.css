@@ -11,10 +11,11 @@
   min-height:80px; padding:12px 24px; box-sizing:border-box;
 }
 .ps-landing .lp-header .lp-brand,
-:is(#app,.portal-shell) .app-header .brand-name {
-  font:500 16px/1.04 var(--font-display); letter-spacing:-.045em;
+:is(#app,.portal-shell) .app-header .brand-name,
+.developer-note-page .note-header > a,
+.experience-invitation-page > header > a {
+  font:700 20px/1.1 var(--font-display); letter-spacing:-.035em;
 }
-.ps-landing .lp-header .lp-brand strong { font-weight:600; }
 :is(#app,.portal-shell) .app-header .brand-mark.workspace-brand-mark { width:42px; height:42px; }
 :is(#app,.portal-shell) .workspace-brand-mark>span:first-child { font-size:50px; }
 .ps-landing .lp-header .theme-toggle,
@@ -48,7 +49,9 @@
   .ps-landing .lp-header,
   :is(#app,.portal-shell) .app-header .app-header-inner { min-height:72px; padding:12px; }
   .ps-landing .lp-header .lp-brand,
-  :is(#app,.portal-shell) .app-header .brand-name { font-size:14px; }
+  :is(#app,.portal-shell) .app-header .brand-name,
+  .developer-note-page .note-header > a,
+  .experience-invitation-page > header > a { font-size:17px; }
   .ps-landing .lp-header .lp-brand-mark,
   :is(#app,.portal-shell) .app-header .brand-mark.workspace-brand-mark { width:36px; height:36px; }
   :is(#app,.portal-shell) .workspace-brand-mark>span:first-child { font-size:43px; }

@@ -84,7 +84,7 @@ test('ongoing 2027 season stays explicit across routes, reload, refresh and year
 });
 test('year switching keeps 2025 links, refresh, missing data and campus filters isolated from 2026', async ({ page }) => {
   await page.goto('/#overview');
-  await expect(page.getByRole('heading', { name: /Placement Stats/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Placement Statistics/ })).toBeVisible();
   await chooseBatch(page,2025);
   await expect(page.getByRole('heading', { name: /KJSCE '25/ })).toBeVisible();
   await expect(page.locator('.stat').filter({ hasText: 'Unique UG students placed' }).locator('.stat-value')).toHaveText('323');
@@ -141,7 +141,7 @@ test('2027 results through the December update remain available across all stati
 });
 test('overview renders legacy totals, chart series, and fits viewport', async ({ page }) => {
   await page.goto('/#overview');
-  await expect(page.getByRole('heading', { name: /Placement Stats/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Placement Statistics/ })).toBeVisible();
   await expect(page.locator('.stat').filter({ hasText: 'Unique B.Tech students placed' }).locator('.stat-value')).toHaveText('299');
   await expect(page.locator('.stat').filter({ hasText: 'Candidate selections recorded' }).locator('.stat-value')).toHaveText('311');
   await expect(page.getByRole('button', { name: 'Unique students', exact: true })).toHaveCount(0);
@@ -269,7 +269,7 @@ test('Firestore loading error displays retry and recovers using real emulator da
   await expect(page.getByRole('heading', { name: 'Placement data unavailable' })).toBeVisible();
   await page.evaluate(() => { Object.assign(window, { retryEnabled: true }); });
   await page.getByRole('button', { name: 'Try again' }).click();
-  await expect(page.getByRole('heading', { name: /Placement Stats/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Placement Statistics/ })).toBeVisible();
 });
 
 

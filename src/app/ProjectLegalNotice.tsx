@@ -31,7 +31,7 @@ export function ProjectLegalNotice() {
         <h2>1. Sources and data limitations</h2>
         <h3>1.1 Independent status and scope</h3>
         <p>
-          Placement Stats is an independent student-built project providing
+          placd.xyz is an independent student-built project providing
           historical placement information and recruitment experiences. It is
           not an official service, agent or representative of KJSCE, Somaiya
           Vidyavihar University, its Training and Placement Office, any employer

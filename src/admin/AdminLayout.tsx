@@ -8,6 +8,7 @@ const descriptions: Record<string, string> = {
   Moderation: 'Review submissions for publication or resolve reader reports.',
   Users: 'Find an account to check its activity and manage access.',
   Analytics: 'Compare daily activity and see which companies have published experiences.',
+  Operations: 'Administration · placd',
 };
 export function AdminLayout({active,children}:{active:string;children:ReactNode}) {
   const {admin}=useAuth();

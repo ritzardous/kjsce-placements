@@ -1,4 +1,4 @@
-# Move Placement Stats to placd.xyz
+# Move the site to placd.xyz
 
 Use this checklist in order. **Namecheap connects the name, Vercel serves the site, Firebase signs people in and stores the data, and Search Console tells Google about the move.** Keep using the existing Vercel and Firebase projects.
 

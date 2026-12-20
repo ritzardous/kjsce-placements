@@ -371,7 +371,6 @@ body:has(:is(#app,.portal-shell,.login-page)) { background:var(--identity-paper)
 @media(hover:hover) { :is(#app,.portal-shell) .app-header .home-control:hover { transform:translate(-1px,-1px); background:var(--accent-soft); color:var(--accent); box-shadow:3px 3px 0 var(--neo-shadow); } }
 :is(#app,.portal-shell) .app-header .home-control:active { transform:translate(2px,2px); box-shadow:none; }
 :is(#app,.portal-shell) .app-header .home-control { width:44px; flex:0 0 44px; order:0; }
-@media(max-width:480px) { :is(#app,.portal-shell) .app-header-inner:has(.home-control) .brand-name { display:none; } }
 :is(#app,.portal-shell) .year-card h3 { color:inherit; }
 :is(#app,.portal-shell) .home-community-link { position:relative; overflow:hidden; color:var(--ink); text-decoration:none; border-color:var(--line); background:var(--surface); transition:transform 160ms ease,box-shadow 160ms ease; }
 :is(#app,.portal-shell) .home-community-link::after { content:''; position:absolute; inset:0; pointer-events:none; background:linear-gradient(110deg,transparent 30%,color-mix(in srgb,var(--accent) 9%,transparent) 48%,transparent 66%); transform:translateX(-110%); animation:community-sweep 7s ease-in-out infinite; }

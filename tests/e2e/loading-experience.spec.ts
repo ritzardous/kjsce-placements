@@ -70,7 +70,7 @@ test('slow reader requests show content skeletons and retain working theme contr
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
     await page.screenshot({ path: `artifacts/loading-dashboard-${info.project.name}.png` });
   } finally { releaseDashboard(); }
-  await expect(page.locator('main h1')).toContainText('Placement Stats');
+  await expect(page.locator('main h1')).toContainText('Placement Statistics');
   await expect(page.locator('.skeleton-loader')).toHaveCount(0);
   await page.unroute('**/*');
 });

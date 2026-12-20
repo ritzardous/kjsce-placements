@@ -15,7 +15,7 @@ try {
     page.on('pageerror', error => errors.push(error.message));
     page.on('request', request => { if (request.url().includes('/api/v1/') || request.url().includes(':3001')) apiRequests.push(request.url()); });
     await page.goto(route('overview'));
-    await page.getByRole('heading', { name: /Placement Stats/ }).waitFor();
+    await page.getByRole('heading', { name: /Placement Statistics/ }).waitFor();
     await page.screenshot({ path: `artifacts/${year}-${name}-overview.png`, fullPage: true });
     for (const route of ['companies', 'company/barclays', 'branches/IT', 'candidates', 'timeline', 'insights']) {
       await page.goto(`${origin}/#${year === 2026 ? '' : `${year}/`}${route}`);

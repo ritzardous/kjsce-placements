@@ -10,8 +10,8 @@
   display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
   align-items:center; gap:24px; width:100%; max-width:1352px; margin:auto;
 }
-.product-footer .product-footer-brand { display:inline-flex; align-items:center; flex-wrap:wrap; gap:10px; min-height:44px; font-weight:600; color:var(--identity-ink); text-decoration:none; }
-.product-footer .product-footer-brand span { font-weight:400; color:var(--identity-muted); }
+.product-footer .product-footer-brand { display:inline-flex; align-items:center; gap:8px; min-height:44px; font-weight:600; color:var(--identity-ink); text-decoration:none; }
+.product-footer .product-footer-brand > span + span { font-weight:400; color:var(--identity-muted); }
 .product-footer .product-footer-about {
   display:inline-flex; align-items:center; justify-self:center; min-height:44px;
   padding:0; border:0; background:transparent; color:inherit; font:inherit; text-decoration:none;

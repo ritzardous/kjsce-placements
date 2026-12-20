@@ -33,7 +33,7 @@ test('personal sections come first and the return link stays available throughou
   await expect(page.getByRole('link',{name:'sakshamvarshney0701@gmail.com'})).toHaveAttribute('href','mailto:sakshamvarshney0701@gmail.com');
   await expect(page.getByRole('link',{name:'Explore the code on GitHub'})).toHaveAttribute('href','https://github.com/ritzardous/kjsce-placements');
   expect(await page.locator('.developer-note>section').evaluateAll(sections=>sections.map(s=>s.id))).toEqual(['note-story','note-contact','note-sources','note-privacy','note-terms']);
-  const back=page.getByRole('link',{name:'Back to Placement Stats',exact:true});
+  const back=page.getByRole('link',{name:'Back to placd.xyz',exact:true});
   for(const id of ['note-story','note-contact','note-sources','note-privacy','note-terms']) {
     await page.locator('#'+id).scrollIntoViewIfNeeded();
     await expect(back).toBeInViewport();
@@ -95,7 +95,7 @@ test('about copy names source types and uses no em dashes',async({page})=>{
    await page.goto('/#about/'+section);
    await expect(page.locator('#note-'+section+' h2')).toBeInViewport();
    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
-   await expect(page.getByRole('link',{name:'Back to Placement Stats',exact:true})).toBeInViewport();
+   await expect(page.getByRole('link',{name:'Back to placd.xyz',exact:true})).toBeInViewport();
    await page.screenshot({path:`artifacts/legal-${section}-${test.info().project.name}.png`});
  }
  await page.locator('.note-header .theme-toggle').click();

@@ -4,7 +4,7 @@
 >
 > `AGENTS.md` is binding for every human and AI contributor. Every pull request must state whether it was followed. PRs that omit the **AGENTS.md compliance** section in the PR template are incomplete and may be returned without review.
 
-Thanks for helping maintain Placement Stats KJSCE. Start with [setup](docs/getting-started.md), [architecture](docs/architecture.md) and the [development guide](docs/development.md).
+Thanks for helping maintain placd.xyz. Start with [setup](docs/getting-started.md), [architecture](docs/architecture.md) and the [development guide](docs/development.md).
 
 ## Before changing code or data
 

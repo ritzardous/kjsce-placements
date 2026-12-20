@@ -12,16 +12,12 @@ export function LandingHeader() {
       <a
         className="lp-brand"
         href="#landing"
-        aria-label="Placement Stats KJSCE home"
+        aria-label="placd.xyz home"
       >
         <span className="lp-brand-mark" aria-hidden="true">
           p<span>✳</span>
         </span>
-        <span>
-          Placement
-          <br />
-          <strong>Stats.</strong>
-        </span>
+        <span>placd.xyz</span>
       </a>
       <nav aria-label="Landing navigation">
         <ThemeControl />

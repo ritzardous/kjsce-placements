@@ -11,12 +11,12 @@ test('support is public, optional, concise and reachable from Footer and About',
   await page.goto('/#landing');
   await page.getByRole('navigation', { name: 'Project', exact: true }).getByRole('link', { name: 'Support us', exact: true }).click();
   await expect(page).toHaveURL(/#support$/);
-  const back = page.getByRole('link', { name: 'Back to Placement Stats', exact: true });
+  const back = page.getByRole('link', { name: 'Back to placd.xyz', exact: true });
   await expect(back).toHaveAttribute('href', '#landing');
   await expect(back).toHaveCSS('position', 'fixed');
   await expect(page.getByRole('heading', { name: 'Help good information go a little further.' })).toBeVisible();
   await expect(page.getByText('You don’t owe us anything.', { exact: true })).toBeVisible();
-  const image = page.getByRole('img', { name: 'UPI QR code supplied by Ritesh for voluntary contributions to Placement Stats' });
+  const image = page.getByRole('img', { name: 'UPI QR code supplied by Ritesh for voluntary contributions to placd.xyz' });
   await expect(image).toBeVisible();
   expect(await image.evaluate((node: HTMLImageElement) => node.complete && node.naturalWidth > 0)).toBe(true);
   const response = await page.request.get('/support/upi-qr.jpg');
@@ -25,7 +25,7 @@ test('support is public, optional, concise and reachable from Footer and About',
   await expect(page.getByRole('link', { name: 'Save QR for your UPI app' })).toHaveAttribute('download', 'placement-stats-upi.jpg');
   await expect(page.getByRole('link', { name: 'Talk to us' })).toHaveAttribute('href', /^mailto:riteshjha.exe@gmail.com,sakshamvarshney0701@gmail.com/);
   const email = await page.getByRole('link', { name: 'Talk to us' }).getAttribute('href');
-  expect(new URL(email!).searchParams.get('subject')).toBe("Let's talk about sponsoring Placement Stats");
+  expect(new URL(email!).searchParams.get('subject')).toBe("Let's talk about sponsoring placd.xyz");
   await expect(page.getByRole('link', { name: 'Something bigger in mind?' })).toHaveAttribute('href', email!);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.screenshot({ path: `artifacts/support-${info.project.name}.png`, fullPage: true });

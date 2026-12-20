@@ -28,7 +28,7 @@ Agents must not treat ignored directories (`dist/`, `functions/lib/`, `artifacts
 
 ## 2. What this project is
 
-Placement Stats KJSCE is a source-backed placement statistics and reviewed-experience application for KJSCE students.
+placd.xyz is a source-backed placement statistics and reviewed-experience application for KJSCE students.
 
 | Area | Implementation |
 | --- | --- |

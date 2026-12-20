@@ -70,7 +70,7 @@ export function Overview({ statistics: s }: { statistics: Statistics }) {
   const topCtc = highestCtcCompanies(s.companies);
   const recent = announcements(s).filter(p => p.result.declared_date !== null).sort((a, b) => (b.result.declared_date ?? "").localeCompare(a.result.declared_date ?? "")).slice(0, 10);
   return <>
-    <section className="hero"><div className="eyebrow">AY {academicYear(s.batch.year)} · {m.announcements} {s.batch.year === 2025 ? "placement record groups" : "TPO announcements"}</div><h1 className="hero-title">Placement Stats<br />@ KJSCE '{String(s.batch.year).slice(-2)}</h1></section>
+    <section className="hero"><div className="eyebrow">AY {academicYear(s.batch.year)} · {m.announcements} {s.batch.year === 2025 ? "placement record groups" : "TPO announcements"}</div><h1 className="hero-title">Placement Statistics<br />@ KJSCE '{String(s.batch.year).slice(-2)}</h1></section>
     <div className={s.batch.registeredStudents === null ? "statgrid overview-grid overview-no-registration" : "statgrid overview-grid"}>
       {s.batch.registeredStudents !== null && <Stat value={s.batch.registeredStudents ?? 'Not available'} label={s.batch.degreeScope === "UG" ? "UG students registered" : "B.Tech students registered"} />}
       <Stat value={<span className="placed-total">{m.uniqueStudents}</span>} label={s.batch.degreeScope === "UG" ? "Unique UG students placed" : "Unique B.Tech students placed"} />

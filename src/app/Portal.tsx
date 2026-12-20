@@ -20,7 +20,7 @@ export function AreaNav({ active }: { active: string }) {
   const statisticsHref=useStatisticsHref();
   return <nav className="area-nav" aria-label="App"><div className="area-switcher">{areas.map(([key, label]) => <a key={key} href={key==='statistics'?statisticsHref:`#${key}`} aria-current={active === key ? 'page' : undefined}><AppIcon name={key==='statistics'?'chart':'book'}/><span>{label}</span></a>)}</div></nav>;
 }
-function Brand() { return <a className="brand" href="#home" aria-label="Placement Stats KJSCE home"><span className="brand-mark workspace-brand-mark" aria-hidden="true"><span>p</span><span className="brand-star">✳</span></span><span className="brand-name">Placement<br/>Stats.</span></a>; }
+function Brand() { return <a className="brand" href="#home" aria-label="placd.xyz home"><span className="brand-mark workspace-brand-mark" aria-hidden="true"><span>p</span><span className="brand-star">✳</span></span><span className="brand-name">placd.xyz</span></a>; }
 export function AppHeader({ active, batchPicker = false }: { active: string; batchPicker?: boolean }) {
   return <>
     <header className="app-header"><div className="app-header-inner">
