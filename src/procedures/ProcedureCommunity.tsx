@@ -3,6 +3,7 @@ import { InviteWriter } from "./InviteWriter";
 import { trackProductEvent } from '../lib/analytics';
 import { trackChangedFilters, useAnalyticsContent, useAnalyticsSearch } from '../lib/analytics-hooks';
 import { CompanyProfileDetails } from "./CompanyProfileDetails";
+import { readCompanyProfile } from "../../shared/company-profile";
 import { experienceInviteHref } from "./experience-invitation";
 import { DialogPortal, openTaskDialog } from "../ui/overlay";
 import { ActionMenu } from "../ui/ActionMenu";
@@ -33,7 +34,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { doc, onSnapshot } from "firebase/firestore";
 import { useAuth } from "../lib/auth";
 import { getFirebase } from "../lib/firebase";
-import { CompanyIdentity, CompanyLogo } from "../dashboard/CompanyIdentity";
+import { CompanyIdentity, CompanyLogo, hasBundledCompanyLogo } from "../dashboard/CompanyIdentity";
 import { Markdown } from "./ProcedureMarkdown";
 import {
   callProcedure,
@@ -316,7 +317,7 @@ export function ProcedureBrowse({ companyKey }: { companyKey?: string }) {
           <div className="procedure-card procedure-company-hub">
             <h2 className="company-hub-title">
               {company && (
-                <CompanyLogo companyKey={company.key} name={company.name} />
+                <CompanyLogo companyKey={company.key} name={company.name} profileLogoPath={readCompanyProfile(company.profile)?.logoPath} />
               )}
               <span>{company?.name || "Company"} experiences</span>
             </h2>
@@ -824,7 +825,7 @@ export function PostDetail({ id }: { id: string }) {
         fallback={`#procedures/company?company=${encodeURIComponent(post.companyKey)}`}
         label={post.companyName + " experiences"}
       />
-      {post.companyLogo && <CompanyLogo companyKey={post.companyKey} name={post.companyName} communityLogo={post.companyLogo} size="large" />}
+      {(post.companyLogo || hasBundledCompanyLogo(post.companyKey)) && <CompanyLogo companyKey={post.companyKey} name={post.companyName} communityLogo={post.companyLogo} size="large" />}
       <h1>{postTitle(post)}</h1>
       <p className="procedure-reader-meta">
         {publishedText && (

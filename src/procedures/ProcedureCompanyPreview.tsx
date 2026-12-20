@@ -18,9 +18,10 @@ export function ProcedureCompanyPreview({company,placement,role}:{company:Proced
     (selectedCtc === null && recordsForRole(role).some(record => announcementMaximum(record) !== null));
   const ctc = showCompanyMaximum ? placement.company?.highestCtc ?? null : selectedCtc;
   const formatCtc = (amount: number) => `₹${amount.toFixed(2)} LPA`;
+  const profile = readCompanyProfile(company.profile);
   return <aside className="procedure-company-preview writing-company-context" aria-label="Selected company information">
-    <CompanyIdentity companyKey={company.key} name={company.name}/>
-    <div aria-live="polite">{placement.loading?<p>Loading recorded roles and CTC…</p>:placement.error?<p>Placement details unavailable. You can enter your role below. <button type="button" onClick={placement.retry}>Retry</button></p>:!placement.company&&readCompanyProfile(company.profile)?<CompanyProfileDetails company={company} role={role}/>:<>
+    <CompanyIdentity companyKey={company.key} name={company.name} profileLogoPath={profile?.logoPath}/>
+    <div aria-live="polite">{placement.loading?<p>Loading recorded roles and CTC…</p>:placement.error?<p>Placement details unavailable. You can enter your role below. <button type="button" onClick={placement.retry}>Retry</button></p>:!placement.company&&profile&&(profile.roles.length>0||profile.ctcMinLpa!==undefined)?<CompanyProfileDetails company={company} role={role}/>:<>
       <p><strong>{ctc===null?'CTC not recorded':formatCtc(ctc)}</strong>{placement.year&&<span>{ctc!==null&&` · ${showCompanyMaximum?'highest recorded company CTC':'highest recorded for this role'}`} · Class of {placement.year}</span>}</p>
       {roles.length ? <ul className="writing-company-roles" aria-label="Recorded roles">{roles.map(name => {
         const amount = roleCtc(name);

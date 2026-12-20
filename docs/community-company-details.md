@@ -6,9 +6,19 @@ Community companies may have an optional `profile` in `procedureCompanies/{key}`
 
 ## Maintainer profiles
 
-The [profile schema](../shared/company-profile.ts) validates role names, an ordered annual INR CTC range in lakhs, a local logo path, an HTTPS website and `source:maintainer`. Roles may be empty or omitted when unknown; the reader defaults them to an empty array and the interface says **Role not specified**. Invalid profiles are ignored. Equal range endpoints display once: `11` to `11` becomes **₹11 LPA**. Optional `ctcEstimated:true` prefixes the amount with **Estimated**. A profile with known roles does not assign its package to an author's different custom role; with unknown roles, the figure remains company-level context and the writer still has to enter their actual role.
+The [profile schema](../shared/company-profile.ts) requires a local logo path, an HTTPS website and `source:maintainer`. A logo-only profile can omit roles and compensation. When supplied, compensation requires both endpoints of an ordered annual INR range in lakhs. Roles default to an empty array, and salary context with unknown roles displays **Role not specified**. Invalid profiles are ignored. Equal range endpoints display once: `11` to `11` becomes **₹11 LPA**. Optional `ctcEstimated:true` prefixes the amount with **Estimated**. A profile with known roles does not assign its package to an author's different custom role; with unknown roles, the figure remains company-level context and the writer still has to enter their actual role.
 
 The experience company page displays these details beneath the company name. The writer shows them when there is no matching historical company snapshot and offers the listed roles alongside the custom-role option. Existing official snapshot details retain priority. A company with no visible placement years has no empty statistics dropdown.
+
+## Frigga Cloud Private Limited
+
+The [Frigga Labs profile](../data/company-profiles/frigga-labs.json) supplies the blue LinkedIn logo and official website for the existing `frigga-cloud-private-limited` listing. Deploy the compatible app and bundled image before updating the live company directory.
+
+```sh
+npx tsx scripts/configure-community-companies.ts --frigga --project YOUR_PROJECT_ID --allow-production
+```
+
+This previews only Frigga. After reviewing the plan, an authorized apply adds `--apply --expected-hash HASH_FROM_CURRENT_PREVIEW`. The update requires the existing company and directory, saves a local backup, and updates both records in one transaction. It verifies the logo in both records and preserves the listing's other metadata. `--cli-auth` uses local Firebase CLI credentials. For rollback, inspect the backup and restore the previous profile and directory entry together after checking for newer changes.
 
 ## Wissen Technology
 

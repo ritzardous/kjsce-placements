@@ -1,0 +1,9 @@
+{
+  "key": "frigga-cloud-private-limited",
+  "name": "Frigga Cloud Private Limited",
+  "profile": {
+    "source": "maintainer",
+    "logoPath": "/company-logos/frigga-labs.png",
+    "website": "https://www.frigga.cloud/"
+  }
+}

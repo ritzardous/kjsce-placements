@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { companyProfileSchema, readCompanyProfile, companyProfileCtc } from '../../shared/company-profile';
+import { directoryEntry, directoryPublication } from '../../shared/company-directory';
 import { readFileSync } from 'node:fs';
 import { existsSync } from 'node:fs';
 test('community profile preserves supplied CTC and rejects unsafe or misleading metadata',()=>{
@@ -38,4 +39,17 @@ test('all 2027 company keys resolve to bundled logo assets',()=>{
     const logo=logos.find(row=>row.aliases.includes(key));
     assert.ok(logo,`Missing reviewed logo mapping: ${key}`);assert.ok(existsSync('public'+logo.file));
   }
+});
+
+test('logo-only profiles survive directory publication without CTC',()=>{
+  const frigga=JSON.parse(readFileSync('data/company-profiles/frigga-labs.json','utf8'));
+  const profile=companyProfileSchema.parse(frigga.profile);
+  assert.deepEqual(profile.roles,[]);
+  assert.equal(companyProfileCtc(profile),undefined);
+  assert.ok(existsSync('public'+profile.logoPath));
+  const entry=directoryEntry(frigga.key,{name:frigga.name,years:[],profile});
+  assert.ok(entry);
+  assert.deepEqual(directoryPublication([entry]).companies[0].profile,profile);
+  for(const patch of [{ctcMinLpa:10},{ctcMaxLpa:10},{ctcEstimated:true},{currency:'INR'},{ctcMinLpa:10,ctcMaxLpa:12}])
+    assert.equal(companyProfileSchema.safeParse({...profile,...patch}).success,false);
 });

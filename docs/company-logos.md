@@ -1,7 +1,7 @@
 # Company logos
 
 - The dashboard bundles 182 company brand assets in `public/company-logos/`. They appear in company tables, overview and branch rankings, candidate company columns, result history, and company headers across all three batches. Assets also cover community-only companies used by the experience writer.
-- `src/data/company-logos.json` records each asset's source URL, company website, and explicit dataset aliases. Most assets are website icons retrieved through Google's favicon cache; sharper alternatives come directly from the company's website or its linked asset host.
+- `src/data/company-logos.json` records each asset's provenance, company website, and explicit dataset aliases. Most assets are website icons retrieved through Google's favicon cache; sharper alternatives come directly from the company's website or its linked asset host.
 - Assets are served by the app itself. Opening the dashboard does not send logo requests to Google or company websites, and logo rendering does not depend on a paid API or API key.
 - Names remain visible and accessible. Logos are decorative. Unmapped companies and failed image loads show initials without removing or changing the company link.
 - Keys use explicit aliases, with underscores normalized to hyphens across the three datasets. For the ambiguous 2025 `ICICI Prudential` entry, the shared ICICI brand mark identifies the brand without assigning it to life insurance or asset management. Likewise, `Edelweiss Insurance` uses Edelweiss group branding without choosing an insurance subsidiary, and `Sumitomo` uses the shared group emblem. Placement names and entity data stay as reported. Refreshing a brand preserves existing aliases, including the live batch's alternate company keys.
@@ -9,6 +9,7 @@
 - EDRA Labs and EDRA Labs LLP share the exact company profile image supplied by the user from its [LinkedIn page](https://www.linkedin.com/company/edra-labs/home/). The JPEG is bundled locally so LinkedIn's signed source URL expiring does not affect runtime rendering. Refreshes preserve the last verified asset if that URL has expired; obtain a fresh profile image URL before attempting to replace it.
 - Logo mapping changes do not alter placement datasets, published statistics or authentication configuration. Catalog/profile updates use the separate [community company workflow](community-company-details.md). Brand assets reflect the retrieved websites' current branding, which may differ from branding during the placement year.
 - To add only missing assets, run `node scripts/fetch-company-logos.mjs --missing`. To refresh a few brands, use `--only=idfy,nsdl` (comma-separated IDs); omit flags to refresh all. Existing verified mappings remain available if a refresh fails. Review skipped downloads, inspect the resulting images, and run `npm run build`. A refresh is a manual maintenance step, not part of app startup or deployment. Company trademarks belong to their respective owners.
+- Frigga Cloud Private Limited uses the supplied blue [Frigga Labs LinkedIn profile image](https://www.linkedin.com/company/frigga-cloud/). Polycab uses the supplied red wordmark. Both images are bundled and kept outside automated downloads so refreshes preserve the supplied artwork.
 
 ## Replace a logo in Admin Data
 

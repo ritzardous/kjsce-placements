@@ -502,6 +502,17 @@
     "source": "https://www.google.com/s2/favicons?domain_url=https%3A%2F%2Fframatome.com&sz=128"
   },
   {
+    "id": "frigga-labs",
+    "aliases": [
+      "frigga-cloud-private-limited",
+      "frigga-cloud-labs",
+      "frigga-labs"
+    ],
+    "file": "/company-logos/frigga-labs.png",
+    "website": "https://www.frigga.cloud",
+    "source": "https://www.linkedin.com/company/frigga-cloud/"
+  },
+  {
     "id": "galvor-ai",
     "aliases": [
       "galvor-ai"
@@ -1244,6 +1255,18 @@
     "file": "/company-logos/piramal-pharma.png",
     "website": "https://piramalpharma.com",
     "source": "https://www.google.com/s2/favicons?domain_url=https%3A%2F%2Fpiramalpharma.com&sz=128"
+  },
+  {
+    "id": "polycab",
+    "aliases": [
+      "polycab",
+      "polycab-india",
+      "polycab-india-limited",
+      "polycab-india-ltd"
+    ],
+    "file": "/company-logos/polycab.png",
+    "website": "https://www.polycab.com",
+    "source": "Maintainer-supplied wordmark"
   },
   {
     "id": "pravaayu",

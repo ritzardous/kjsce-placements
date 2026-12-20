@@ -4,6 +4,7 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { initializeApp, deleteApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
+import { companyDirectoryPath, companyDirectorySchema } from '../../shared/company-directory';
 
 test('Wissen profile update is scoped, hash-guarded and idempotent',async()=>{
   assert.equal(process.env.FIRESTORE_EMULATOR_HOST,'127.0.0.1:8080');
@@ -52,5 +53,36 @@ test('reviewed community additions preserve existing metadata and never create p
     assert.equal((await run(['--apply','--expected-hash',(await run()).hash])).changed,0);
     const stale=await run();await existing.update({customMarker:'newer edit'});await assert.rejects(()=>run(['--apply','--expected-hash',stale.hash]));
     await db.doc('procedureCompanies/morgan-stanley').update({name:'Different identity'});await assert.rejects(()=>run());
+  }finally{await deleteApp(app);}
+});
+
+test('Frigga logo update preserves placement metadata and publishes the logo-only profile',async()=>{
+  assert.equal(process.env.FIRESTORE_EMULATOR_HOST,'127.0.0.1:8080');
+  const projectId='demo-frigga-profile',app=initializeApp({projectId},'frigga-profile-test'),db=getFirestore(app);
+  const run=async(args:string[]=[])=>{
+    const {stdout}=await promisify(execFile)(process.execPath,[
+      'node_modules/tsx/dist/cli.mjs','scripts/configure-community-companies.ts',
+      '--frigga','--emulator','--project',projectId,...args,
+    ],{env:process.env});
+    return JSON.parse(stdout.slice(stdout.indexOf('{'))) as {hash:string;changed:number};
+  };
+  try{
+    const key='frigga-cloud-private-limited';
+    const original={name:'Frigga Cloud Private Limited',years:[],source:'community'};
+    const company=db.doc(`procedureCompanies/${key}`),directory=db.doc(companyDirectoryPath);
+    const unrelated={key:'unrelated',name:'Unrelated',years:[2026]};
+    await company.set(original);
+    await directory.set({schemaVersion:1,updatedAt:1,companies:[{key,name:original.name,years:[]},unrelated]});
+    const preview=await run();
+    await assert.rejects(()=>run(['--apply','--expected-hash','stale']));
+    assert.deepEqual((await company.get()).data(),original);
+    assert.equal((await run(['--apply','--expected-hash',preview.hash])).changed,1);
+    const profile={source:'maintainer',logoPath:'/company-logos/frigga-labs.png',website:'https://www.frigga.cloud/',roles:[]};
+    assert.deepEqual((await company.get()).data(),{...original,profile});
+    const saved=companyDirectorySchema.parse((await directory.get()).data());
+    assert.deepEqual(saved.companies.find(row=>row.key===key),{key,name:original.name,years:[],profile});
+    assert.deepEqual(saved.companies.find(row=>row.key===unrelated.key),unrelated);
+    await company.update({profile:{...profile,ctcMinLpa:10,ctcMaxLpa:10,currency:'INR',period:'year'}});
+    await assert.rejects(()=>run());
   }finally{await deleteApp(app);}
 });

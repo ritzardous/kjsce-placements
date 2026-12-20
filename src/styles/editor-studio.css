@@ -1057,7 +1057,14 @@
 :is(#app,.portal-shell).writing-workspace .portal-main { max-width:940px; width:100%; padding:20px 28px 48px; box-sizing:border-box; }
 :is(#app,.portal-shell) .procedure-ui .studio.writing-document { max-width:840px; --studio-shadow:none; --studio-shadow-sm:none; }
 :is(#app,.portal-shell) .procedure-ui .procedure-editor-page.studio.writing-document .studio-layout { display:block; }
-:is(#app,.portal-shell) .procedure-ui .procedure-editor-page.studio.writing-document .studio-doc-head { padding:12px 0 18px; margin:0; border:0; }
+:is(#app,.portal-shell) .procedure-ui .procedure-editor-page.studio.writing-document .studio-doc-head {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  padding: 12px 0 18px;
+  margin: 0;
+  border: 0;
+}
 :is(#app,.portal-shell) .procedure-ui .procedure-editor-page.studio.writing-document .studio-doc-title { font:500 22px/1.3 var(--font-body); letter-spacing:-.03em; margin:0; }
 :is(#app,.portal-shell) .procedure-ui .procedure-editor-page.studio.writing-document .studio-masthead { margin:0; padding:0 0 12px; border-bottom:1px solid var(--line-soft); flex-wrap:wrap; gap:10px; }
 :is(#app,.portal-shell) .procedure-ui .procedure-editor-page.studio.writing-document .studio-masthead-actions { gap:12px; }
