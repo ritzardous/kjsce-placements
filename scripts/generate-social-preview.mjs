@@ -42,7 +42,7 @@ try {
       <div class="node experiences"><span>◎</span>Firsthand experiences</div>
       <div class="node people"><span>✳</span>Alumni perspectives</div>
     </div>
-    <footer><span>Placement intelligence. Outpace the system.</span><span>placd.xyz ↗</span></footer>
+    <footer><span>Placement intelligence. Your unfair advantage.</span><span>placd.xyz ↗</span></footer>
   </main></body></html>`);
   await page.evaluate(() => document.fonts.ready);
   await mkdir(new URL('public/social/', root), { recursive: true });
