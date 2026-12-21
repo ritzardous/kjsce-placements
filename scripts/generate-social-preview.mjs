@@ -19,7 +19,7 @@ try {
     .logo .p-glyph{transform:translate(-3px,-3px);-webkit-text-stroke:1.8px #171c19;paint-order:stroke fill}
     .logo .brand-star{position:absolute;top:2px;right:2px;font:400 26px/1 Arial,sans-serif;font-style:normal;-webkit-text-stroke:1.2px #171c19;paint-order:stroke fill}
     .brand{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;line-height:1.1;letter-spacing:-.035em;font-size:38px;color:#171a1b}.college{margin-left:auto;font-size:16px;font-weight:400;letter-spacing:2px}
-    h1{position:relative;z-index:2;font:100px/1.12 Editorial;margin:45px 0 23px;letter-spacing:-4px}
+    h1{position:relative;z-index:2;font:104px/1.12 Editorial;margin:108px 0 0;letter-spacing:-4px}
     h1 em{color:#2845ff;font-weight:400}p{position:relative;z-index:2;font-size:23px;margin:0;line-height:1.5}
     footer{position:absolute;bottom:34px;left:54px;right:54px;border-top:1px solid #171a1b;padding-top:20px;display:flex;justify-content:space-between;font-size:16px}
     .visual{position:absolute;right:37px;top:128px;width:420px;height:383px}
@@ -29,7 +29,6 @@ try {
   </style></head><body><main>
     <header><span class="logo"><span class="p-glyph">p</span><span class="brand-star">✳</span></span><span class="brand">placd.xyz</span><span class="college">KJSCE</span></header>
     <h1>Don’t prep<br><em>in the dark.</em></h1>
-    <p>Clear stats. Campus rounds.<br>Alumni. One toolkit.</p>
     <div class="visual">
       <svg width="420" height="383" viewBox="0 0 420 383" fill="none" aria-hidden="true">
         <defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#2845ff" opacity=".22"/></pattern></defs>
@@ -43,7 +42,7 @@ try {
       <div class="node experiences"><span>◎</span>Firsthand experiences</div>
       <div class="node people"><span>✳</span>Alumni perspectives</div>
     </div>
-    <footer><span>Placement intelligence. Your next move.</span><span>placd.xyz ↗</span></footer>
+    <footer><span>Placement intelligence. Outpace the system.</span><span>placd.xyz ↗</span></footer>
   </main></body></html>`);
   await page.evaluate(() => document.fonts.ready);
   await mkdir(new URL('public/social/', root), { recursive: true });
