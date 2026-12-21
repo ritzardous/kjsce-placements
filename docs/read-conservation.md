@@ -2,6 +2,8 @@
 
 [Documentation](README.md) · [Configuration](configuration.md) · [Directory publication](database.md#compact-company-directory)
 
+The launch traffic notice is rendered on the landing page and in the signed-in header. It uses no database reads and expires in the browser at 1:30 PM IST on 22 December 2026.
+
 Set `VITE_READ_CONSERVATION=true` at build time to enable the temporary mitigation. It is off by default. Enabling or disabling it in Vercel requires a new reviewed deployment; changing the variable alone does not alter an existing build. No production push/deployment is authorized merely by enabling this feature locally.
 
 In this mode:

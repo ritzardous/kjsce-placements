@@ -15,6 +15,7 @@ import {useStatisticsHref} from './statistics-navigation';
 import { MobileAppNav } from './MobileAppNav';
 import { AppIcon } from '../ui/AppIcon';
 import { useScrollHeader } from '../ui/useScrollHeader';
+import { LaunchTrafficNotice } from '../ui/LaunchTrafficNotice';
 
 const areas = [['statistics', 'Placement Statistics'], ['procedures', 'Company Procedures']];
 export function AreaNav({ active }: { active: string }) {
@@ -30,6 +31,7 @@ export function AppHeader({ active, batchPicker = false }: { active: string; bat
       {active !== 'home' && <a className="home-control" href="#home" aria-label="Go to the year selection" title="Go to the year selection"><AppIcon name="home"/></a>}
       <AuthControls/>
     </div></header>
+    <LaunchTrafficNotice />
     {!batchPicker && <div className="workspace-area-navigation"><AreaNav active={active}/></div>}
   </>;
 }

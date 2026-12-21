@@ -3,6 +3,7 @@ import { useAuth } from "../lib/auth";
 import { AppIcon } from "../ui/AppIcon";
 import { ArchiveIndex } from "./ArchiveIndex";
 import { LandingFooter, LandingHeader, SignInCTA } from "./LandingChrome";
+import { LaunchTrafficNotice } from "../ui/LaunchTrafficNotice";
 import { PathwayField, useMotionPolicy, usePageMotion } from "./motion";
 import { recordPreviews } from "./archive-data";
 import { visibleYears } from "../app/routing";
@@ -70,6 +71,7 @@ export default function LandingPage({ deepLink = false }: { deepLink?: boolean }
       </a>
       <LandingHeader />
       <main id="landing-content" className="lp-main" tabIndex={-1}>
+        <LaunchTrafficNotice />
         <section className="lp-hero" aria-labelledby="landing-title">
           <PathwayField />
           <div className="lp-hero-copy">
