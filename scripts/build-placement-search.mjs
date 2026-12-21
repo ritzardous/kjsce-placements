@@ -39,7 +39,7 @@ export async function buildPlacementSearch(output, input = '[]') {
 <meta property="og:image" content="${origin+socialImage}"><meta property="og:image:alt" content="Placd: KJSCE placement statistics and firsthand interview experiences.">
 <meta name="twitter:card" content="summary_large_image">
 <style>:root{color-scheme:light dark}body{font:1rem/1.6 system-ui;max-width:48rem;margin:3rem auto;padding:0 1.25rem}li{margin:.3rem 0}small{font-size:.875em}.company-link{display:inline-block;padding:.65rem 1rem;border:1px solid currentColor;border-radius:.45rem;font-weight:650;text-decoration:none}.company-link:hover{text-decoration:underline}</style>
-</head><body><header><a href="/">Placement Stats KJSCE</a></header><main>${body}</main></body></html>`);
+</head><body><header><a href="/">Placd</a></header><main>${body}</main></body></html>`);
   }
   for(const entry of entries) {
     const heading=entry.company+' placement results · Class of '+entry.year;
@@ -48,7 +48,7 @@ export async function buildPlacementSearch(output, input = '[]') {
     const otherYears = related.length ? '<nav aria-label="Other batches"><h2>Other batches at '+escape(entry.company)+'</h2><ul>'+related.map(other=>'<li><a href="'+other.path+'">Class of '+other.year+'</a></li>').join('')+'</ul></nav>' : '';
     await page(entry.path,entry.company+' KJSCE placement results '+entry.year, 'See approved on-campus selections for '+entry.company+' from the KJSCE Class of '+entry.year+'.',
       '<p><a href="/placements/'+entry.year+'/">Class of '+entry.year+' results</a></p><h1>'+escape(heading)+'</h1><p>'+escape(college)+
-      '</p><p><a class="company-link" href="'+dashboard+'">Open '+escape(entry.company)+' in Placement Stats →</a></p>'+
+      '</p><p><a class="company-link" href="'+dashboard+'">Open '+escape(entry.company)+' in Placd →</a></p>'+
       '<h2>On-campus selections approved for public listing</h2><ul>'+
       [...new Set(entry.candidates)].map(name=>'<li>'+candidateLabel(name)+'</li>').join('')+
       '</ul>'+otherYears);

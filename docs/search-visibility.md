@@ -4,7 +4,7 @@
 
 ## Current public search surface
 
-The public, canonical landing page is `https://kjsce-placements.vercel.app/`. Its HTML provides a concise KJSCE placement title and description, a canonical URL and Open Graph/Twitter sharing metadata. The external `public/seo-init.js` bootstrap appends `WebSite` JSON-LD structured data to the document head. The XML sitemap lists the homepage and the approved public placement pages, and `robots.txt` advertises that sitemap.
+The public, canonical landing page is `https://placd.xyz/`. Its HTML provides a concise KJSCE placement title and description, a canonical URL, Open Graph/Twitter sharing metadata, and `WebSite` microdata directly in `index.html`. The XML sitemap lists the homepage and the approved public placement pages, and `robots.txt` advertises that sitemap.
 
 The generated `/share/` page exists for social previews, not as a second search result. It carries `noindex, follow` and the landing page's canonical URL.
 
@@ -17,8 +17,8 @@ Do not add keyword lists, fabricated salary figures, unreviewed recruiter claims
 ## External setup after deployment
 
 1. Verify ownership of the actual production hostname in Google Search Console using a maintainer-approved verification method.
-2. Submit `https://kjsce-placements.vercel.app/sitemap.xml` in Search Console and inspect the canonical landing URL.
-3. If the production hostname changes, update the canonical and Open Graph URLs in `index.html`, structured data in `public/seo-init.js`, `public/sitemap.xml`, `public/robots.txt`, and the origin in `scripts/build-social-pages.mjs` together. Confirm the deployment's redirect/canonical behavior before submitting the new sitemap.
+2. Submit `https://placd.xyz/sitemap.xml` in Search Console and inspect the canonical landing URL.
+3. If the production hostname changes, update the canonical, Open Graph, and `WebSite` microdata URLs in `index.html`, `public/sitemap.xml`, `public/robots.txt`, and the origin in `scripts/placement-seo.mjs` together. Confirm the deployment's redirect/canonical behavior before submitting the new sitemap.
 4. Monitor indexing, query coverage and Core Web Vitals in Search Console. Repository metadata cannot guarantee rankings or indexing.
 
 The homepage includes the maintainer-supplied Google Search Console verification meta tag directly in `index.html`'s `<head>`. Retain it while the URL-prefix property uses HTML-tag verification. The tag is public ownership proof; it is not a server credential. Deploying it does not confirm that ownership verification, sitemap submission or indexing requests have been completed in Search Console; those steps remain with the property owner.
@@ -41,4 +41,4 @@ The public footer links to the placement directory when listings exist. Company 
 
 Subject: Public KJSCE placement results by batch
 
-Hi, Placement Stats has published the approved on-campus results for the Classes of 2025, 2026, and 2027. Students can browse by batch and company at https://kjsce-placements.vercel.app/placements/. If you maintain a placement or alumni resources page, could you include this link where it would help students find the results?
+Hi, Placd has published the approved on-campus results for the Classes of 2025, 2026, and 2027. Students can browse by batch and company at https://placd.xyz/placements/. If you maintain a placement or alumni resources page, could you include this link where it would help students find the results?
