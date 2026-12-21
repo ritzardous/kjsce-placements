@@ -9,7 +9,7 @@ const italic = await readFile(new URL('public/fonts/lora/italic-latin.woff2', ro
 const browser = await chromium.launch();
 try {
   const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
-  await page.setContent(`<!doctype html><html lang="en"><head><meta charset="utf-8"><style>
+  await page.setContent(`<!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap"><style>
     @font-face{font-family:Editorial;src:url(data:font/woff2;base64,${regular.toString('base64')})}
     @font-face{font-family:Editorial;font-style:italic;src:url(data:font/woff2;base64,${italic.toString('base64')})}
     *{box-sizing:border-box}body{margin:0;background:#f7f7ef;color:#171a1b;font-family:Arial,sans-serif}
@@ -18,7 +18,7 @@ try {
     .logo{position:relative;display:grid;place-items:center;width:58px;height:58px;background:#2445eb;color:#171c19;font-family:Editorial;font-style:italic;font-size:64px;line-height:.8;padding:0;font-weight:400;flex:none}
     .logo .p-glyph{transform:translate(-3px,-3px)}
     .logo .brand-star{position:absolute;top:2px;right:2px;font:400 26px/1 Arial,sans-serif;font-style:normal}
-    .brand{line-height:1;letter-spacing:-1.2px;font-size:36px;color:#171a1b}.college{margin-left:auto;font-size:16px;font-weight:400;letter-spacing:2px}
+    .brand{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;line-height:1.1;letter-spacing:-.035em;font-size:38px;color:#171a1b}.college{margin-left:auto;font-size:16px;font-weight:400;letter-spacing:2px}
     h1{position:relative;z-index:2;font:100px/1.12 Editorial;margin:45px 0 23px;letter-spacing:-4px}
     h1 em{color:#2845ff;font-weight:400}p{position:relative;z-index:2;font-size:23px;margin:0;line-height:1.5}
     footer{position:absolute;bottom:34px;left:54px;right:54px;border-top:1px solid #171a1b;padding-top:20px;display:flex;justify-content:space-between;font-size:16px}
