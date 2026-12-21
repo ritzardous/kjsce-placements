@@ -481,6 +481,13 @@
   isolation: isolate;
   color: var(--lp-blue);
 }
+.index-stage::before {
+  content: "";
+  position: absolute;
+  inset: 12% 9%;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 53% 48%, color-mix(in srgb, var(--lp-blue) 13%, transparent), transparent 67%);
+}
 .index-world,
 .index-poster {
   position: absolute;
@@ -810,9 +817,12 @@
     padding 0.25s,
     background 0.25s;
 }
-.lp-record-rows > a:hover {
+.lp-record-rows > a:is(:hover, :focus-visible) {
   background: var(--lp-soft);
-  padding-inline: 8px;
+  box-shadow: inset 2px 0 var(--lp-blue);
+}
+.lp-record-rows > a:is(:hover, :focus-visible) > .lp-record-compensation {
+  color: var(--lp-blue);
 }
 .lp-record-rows > a > span:first-child {
   display: flex;

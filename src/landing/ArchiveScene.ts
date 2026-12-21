@@ -54,6 +54,7 @@ export function mountArchiveScene(
   const uniforms = {
     uTime: { value: 0 },
     uBlue: { value: new THREE.Color(dark ? "#8da3ff" : "#2445eb") },
+    uLight: { value: new THREE.Vector2() },
   };
   const keep = <T extends THREE.BufferGeometry>(g: T) => {
     geometries.push(g);
@@ -76,7 +77,26 @@ export function mountArchiveScene(
     transparent: true,
     depthWrite: false,
     vertexShader: `varying vec2 vUv;varying float vDepth;varying vec3 vNormal;void main(){vUv=uv;vNormal=normalize(normalMatrix*normal);vec4 mv=modelViewMatrix*vec4(position,1.);vDepth=-mv.z;gl_Position=projectionMatrix*mv;}`,
-    fragmentShader: `uniform float uTime;uniform vec3 uBlue;varying vec2 vUv;varying float vDepth;varying vec3 vNormal;void main(){float edge=step(.93,abs(vUv.y-.5)*2.);float ribs=1.-smoothstep(.035,.075,abs(fract(vUv.x*92.)-.5));float line=max(edge,ribs*.58);float signal=pow(max(0.,sin(vUv.x*25.-uTime*1.3)),18.);float front=clamp(1.6-vDepth*.055,.5,1.);float panel=step(.54,fract(vUv.x*12.));float light=.65+.35*abs(dot(vNormal,normalize(vec3(.3,.7,1.))));vec3 color=uBlue*light;float alpha=(.09+panel*.2+line*.65+signal*.25)*front;gl_FragColor=linearToOutputTexel(vec4(color,alpha));}`,
+    fragmentShader: `
+      uniform float uTime;
+      uniform vec3 uBlue;
+      uniform vec2 uLight;
+      varying vec2 vUv;
+      varying float vDepth;
+      varying vec3 vNormal;
+      void main(){
+        float edge=smoothstep(.88,.97,abs(vUv.y-.5)*2.);
+        float ribs=1.-smoothstep(.035,.075,abs(fract(vUv.x*92.)-.5));
+        float line=max(edge,ribs*.58);
+        float signal=pow(max(0.,sin(vUv.x*25.-uTime*1.3)),18.);
+        float front=clamp(1.6-vDepth*.055,.5,1.);
+        float panel=step(.54,fract(vUv.x*12.));
+        vec3 lightDirection=normalize(vec3(.3+uLight.x*.55,.7-uLight.y*.45,1.));
+        float light=abs(dot(normalize(vNormal),lightDirection));
+        vec3 color=mix(uBlue*.66,mix(uBlue,vec3(1.),.28),pow(light,3.));
+        float alpha=(.09+panel*.2+line*.65+signal*.25)*front;
+        gl_FragColor=linearToOutputTexel(vec4(color,alpha));
+      }`,
   });
   materials.push(ribbonMaterial);
   for (let lane = 0; lane < 3; lane++) {
@@ -284,6 +304,7 @@ export function mountArchiveScene(
     if (disposed || lost) return;
     const blend = motion ? 1 - Math.exp(-delta * 4) : 1;
     currentPointer.lerp(pointer, blend);
+    uniforms.uLight.value.copy(currentPointer);
     const box = host.getBoundingClientRect(),
       scroll = motion
         ? THREE.MathUtils.clamp(-box.top / Math.max(innerHeight, 1), 0, 1)

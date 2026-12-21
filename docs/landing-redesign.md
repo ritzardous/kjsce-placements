@@ -68,6 +68,8 @@ Follow-up verification: 55 unit checks and all 26 desktop/mobile browser checks 
 
 ## Highest-CTC preview and flame refinement
 
+The hero orbit has a soft blue backlight shared by its WebGL view and static poster. The WebGL ribbon tint follows mouse movement through the existing pointer smoothing. Placement preview rows emphasize the CTC on hover and keyboard focus without shifting their columns.
+
 The 2025 preview now ranks the top three distinct companies by highest reported numeric CTC: Google (51.72 LPA), Goldman Sachs (30 LPA) and CrackedDevs (24.16 LPA). These individual source records are off-campus. The source fixtures leave two roles unavailable; web-researched estimates are marked “inferred” in the public preview, without changing the fixtures. A ranking check compares these examples with the complete source fixture. The 2026 selection remains unchanged.
 
 The center mark is a curved, beveled flame with a negative-space heart, an inset ember, normal-based blue shading and subtle motion. `flame-mark.ts` supplies shared contours for the GPU geometry and reduced-motion/no-WebGL SVG. The requested hero description and company-record caption are removed. The animation control has an accessible label and icon, with no visible play/pause text.
