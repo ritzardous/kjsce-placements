@@ -6,7 +6,7 @@
 
 Explore KJSCE placement outcomes, learn from recruitment experiences, and give the next batch a head start. placd.xyz brings reviewed placement records and community knowledge into one place, with the sources and limits kept close to the numbers.
 
-[**Open placd.xyz**](https://kjsce-placements.vercel.app) · [Documentation](docs/README.md) · [Contribute](CONTRIBUTING.md) · [Our story](https://kjsce-placements.vercel.app/#about)
+[**Open placd.xyz**](https://placd.xyz/) · [Documentation](docs/README.md) · [Contribute](CONTRIBUTING.md) · [Our story](https://placd.xyz/#about)
 
 [![Node.js 22](https://img.shields.io/badge/Node.js-22-43853d)](package.json)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6)](tsconfig.json)
@@ -91,4 +91,4 @@ For vulnerabilities, follow [SECURITY.md](SECURITY.md). Keep credentials and per
 
 Original project code and documentation are available under the [MIT License](LICENSE). Third-party logos, placement source material, personal records and user contributions retain their separate rights; the code license does not grant permission to reuse them. Bundled Lora fonts use the [SIL Open Font License](public/fonts/lora/OFL.txt).
 
-Built by **Ritesh and Saksham**, with thanks to the students and alumni who shared their experiences, supported the [original dashboard](https://placementsatkjsce-26.vercel.app/), and helped this project grow. placd.xyz is an independent student project. Read [our story, sources and privacy notes](https://kjsce-placements.vercel.app/#about).
+Built by **Ritesh and Saksham**, with thanks to the students and alumni who shared their experiences, supported the [original dashboard](https://placementsatkjsce-26.vercel.app/), and helped this project grow. placd.xyz is an independent student project. Read [our story, sources and privacy notes](https://placd.xyz/#about).
