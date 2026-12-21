@@ -37,6 +37,11 @@ test("public previews preserve source CTC and distinguish estimates for missing 
       readFileSync(`data/placements-${year}.json`, "utf8"),
     );
     for (const preview of records) {
+      assert.ok(existsSync("public" + preview.logo));
+      if (preview.placementId === null) {
+        assert.deepEqual([year, preview.key, preview.role, preview.ctc], ["2027", "ion", "Role not shown", "17.30 LPA"]);
+        continue;
+      }
       const source = dataset.placements.find(
         (row: { placement_id: string }) =>
           row.placement_id === preview.placementId,
@@ -44,7 +49,12 @@ test("public previews preserve source CTC and distinguish estimates for missing 
       assert.ok(source);
       assert.equal(source.company.normalized_name, preview.key);
       if (source.roles.length) assert.ok(source.roles.includes(preview.role));
-      else {
+      else if (preview.roleConfirmation) {
+        assert.deepEqual([year, preview.placementId, preview.role], [
+          "2025", "Y25-0004", "Software Development Engineer in Test",
+        ]);
+        assert.equal(preview.roleInference, undefined);
+      } else {
         assert.ok(
           preview.role === "Role not provided" || preview.roleInference,
           "Missing source roles must retain their inference metadata",
@@ -56,13 +66,13 @@ test("public previews preserve source CTC and distinguish estimates for missing 
         );
       }
       assert.equal(source.compensation.ctc_text, preview.ctc);
-      assert.ok(existsSync("public" + preview.logo));
     }
   }
 });
 test("landing previews use the requested on-campus company sets and original packages", () => {
   assert.deepEqual(recordPreviews[2025].map(p=>p.key), ['browserstack','jpmc','eventstrat-labsprivatelimited']);
   assert.deepEqual(recordPreviews[2026].map(p=>p.key), ['jp_morgan_chase_co','ion_group','edra_labs_llp']);
+  assert.deepEqual(recordPreviews[2027].map(p=>p.key), ['jpmc','ion','edelweiss-global-markets']);
   const data=JSON.parse(readFileSync('data/placements-2025.json','utf8'));
   for (const p of recordPreviews[2025]) assert.equal(data.placements.find((r: {placement_id:string; campus?:string})=>r.placement_id===p.placementId).campus,'On campus');
 });

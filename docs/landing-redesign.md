@@ -34,7 +34,7 @@ The previous hero used fixed minimum heights alongside typography scaled only to
 
 ## Data provenance
 
-`archive-data.ts` contains only source-verified 2025/2026 examples, using source-specific route keys. `tests/landing-archive.test.ts` checks those combinations against the checked-in fixtures. IBM remains excluded from these 2025/2026 landing examples because it appears only in the 2027 data.
+`archive-data.ts` supplies public examples for the Classes of 2025, 2026 and 2027. The maintainer confirmed BrowserStack’s 2025 preview role as Software Development Engineer in Test. JPMC and Edelweiss Global Markets use the checked-in 2027 source. The ION Group example uses the maintainer-supplied Class of 2027 dashboard screenshot for its name and CTC, and displays “Role not shown” because the screenshot shows no role. `tests/unit/landing-archive.test.ts` checks source-backed examples against the checked-in fixtures. The separate alumni and hero examples keep their existing batch links.
 
 The original supplied [reference](https://github.com/Team-Managed/EVM-Web3MCP/blob/main/apps/website/components/HeroRibbonWave.tsx) was inspected during V1. This implementation uses original 3D woven pathways and SVG route traces, rather than that implementation's ASCII/dither ribbon.
 

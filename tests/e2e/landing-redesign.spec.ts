@@ -314,16 +314,16 @@ test("year-independent company controls preserve the Google sign-in destination"
   await expect(page.locator(".index-motion-icon")).toHaveCount(0);
   const link = page
     .locator(".lp-record-sheet")
-    .getByRole("link", { name: /JPMorgan Chase & Co.: Software Engineer/ });
+    .getByRole("link", { name: /JPMC: SEP - Full Time Analyst/ });
   await expect(link).toHaveAttribute(
     "href",
-    "#2026/company/jp_morgan_chase_co",
+    "#2027/company/jpmc",
   );
   await link.click();
   await expect(page.locator(".lp-return")).toHaveCount(0);
   await signInGoogle(page, false);
-  await expect(page).toHaveURL(/#2026\/company\/jp_morgan_chase_co$/);
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Morgan");
+  await expect(page).toHaveURL(/#2027\/company\/jpmc$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("JPMC");
   await expect(page.locator(".opportunity-index")).toHaveCount(0);
 });
 
@@ -678,7 +678,19 @@ test("record previews change companies, roles and reported CTC by batch", async 
 }) => {
   await ready(page);
   const preview = page.locator(".lp-record-sheet");
+  const batches = page.getByRole("group", { name: "Preview placement batch" });
+  await expect(batches.getByRole("button", { name: "2027", exact: true }))
+    .toHaveAttribute("aria-pressed", "true");
   await expect(preview.locator(".lp-record-role")).toHaveCount(3);
+  await expect(preview.locator(".lp-record-company")).toHaveText([
+    "JPMC", "ION Group", "Edelweiss Global Markets",
+  ]);
+  await expect(preview.locator(".lp-record-compensation")).toHaveText([
+    "19.75 LPA", "17.30 LPA", "16.00 LPA",
+  ]);
+  await expect(preview.getByRole("link", { name: /ION Group: Role not shown/ }))
+    .toHaveAttribute("href", "#2027/company/ion");
+  await batches.getByRole("button", { name: "2026", exact: true }).click();
   await expect(preview).toContainText("Technical Analyst - Client Services");
   await expect(preview).toContainText("16.50 LPA");
   const before = await preview.locator(".lp-record-company").allTextContents();
@@ -696,7 +708,7 @@ test("record previews change companies, roles and reported CTC by batch", async 
   await expect(preview).toContainText("18 LPA");
   await expect(preview.locator(".lp-inferred-mark")).toHaveCount(0);
   await expect(
-    preview.getByRole("link", { name: /Browserstack: Role not provided, 22.00/ }),
+    preview.getByRole("link", { name: /Browserstack: Software Development Engineer in Test, 22.00/ }),
   ).toHaveAttribute("href", "#2025/company/browserstack");
   await expect(preview.locator(".lp-record-line")).toHaveCount(0);
 });

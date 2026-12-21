@@ -74,17 +74,20 @@ export function companyRoute(company: ArchiveCompany, year: number) {
 }
 
 /** Maintainer-selected on-campus source records for the public preview.
- * Reported roles/CTC map to the cited record. roleInference marks public-preview
- * estimates where the placement source has no role; base datasets stay unchanged. */
+ * Reported roles/CTC map to the cited record. A role confirmation records a
+ * maintainer-supplied role. roleInference marks public-preview
+ * estimates where the placement source has no role. A null placementId identifies
+ * a maintainer-supplied dashboard example beyond the checked-in source snapshot. */
 export const recordPreviews: Record<
   number,
   {
     key: string;
     name: string;
     logo: string;
-    placementId: string;
+    placementId: string | null;
     role: string;
     ctc: string;
+    roleConfirmation?: string;
     roleInference?: { url: string; title: string; note: string };
   }[]
 > = {
@@ -95,7 +98,8 @@ export const recordPreviews: Record<
       "name": "Browserstack",
       "logo": "/company-logos/browserstack.png",
       "placementId": "Y25-0004",
-      "role": "Role not provided",
+      "role": "Software Development Engineer in Test",
+      "roleConfirmation": "Role confirmed by the maintainer.",
       "ctc": "22.00 LPA"
     },
     {
@@ -113,6 +117,32 @@ export const recordPreviews: Record<
       "placementId": "Y25-0007",
       "role": "Software Development Engineer",
       "ctc": "18 LPA"
+    }
+  ],
+  "2027": [
+    {
+      "key": "jpmc",
+      "name": "JPMC",
+      "logo": "/company-logos/jpmorgan.svg",
+      "placementId": "Y27-0012",
+      "role": "SEP - Full Time Analyst",
+      "ctc": "19.75 LPA"
+    },
+    {
+      "key": "ion",
+      "name": "ION Group",
+      "logo": "/company-logos/ion.png",
+      "placementId": null,
+      "role": "Role not shown",
+      "ctc": "17.30 LPA"
+    },
+    {
+      "key": "edelweiss-global-markets",
+      "name": "Edelweiss Global Markets",
+      "logo": "/company-logos/edelweiss.png",
+      "placementId": "Y27-0002",
+      "role": "Data Engineer",
+      "ctc": "16.00 LPA"
     }
   ],
   "2026": [

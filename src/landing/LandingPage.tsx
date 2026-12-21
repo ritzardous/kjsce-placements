@@ -35,7 +35,7 @@ export default function LandingPage({ deepLink = false }: { deepLink?: boolean }
     root = useRef<HTMLDivElement>(null),
     support = useRef<HTMLElement>(null),
     allowed = useMotionPolicy(),
-    [batch, setBatch] = useState(2026);
+    [batch, setBatch] = useState(2027);
   // Background playback must not collapse the scroll chapters and shift the page.
   const experience = useScrollStory(3, allowed, true);
   const people = useScrollStory(3, allowed, true);
@@ -133,7 +133,7 @@ export default function LandingPage({ deepLink = false }: { deepLink?: boolean }
           </div>
           <div className="lp-record-desk" data-reveal>
             <div className="lp-desk-under" aria-hidden="true" />
-            <div className="lp-record-sheet">
+            <div className="lp-record-sheet" data-batch={batch}>
               <div className="lp-sheet-top">
                 <span>KJSCE / Placement records</span>
                 <span className="lp-sheet-stamp">Sources linked</span>
@@ -183,7 +183,7 @@ export default function LandingPage({ deepLink = false }: { deepLink?: boolean }
                     </span>
                     <span
                       className="lp-record-role"
-                      title={item.roleInference?.note}
+                      title={item.roleConfirmation ?? item.roleInference?.note}
                     >
                       {item.role}
                       {item.roleInference && (

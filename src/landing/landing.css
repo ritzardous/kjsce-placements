@@ -764,9 +764,13 @@
 .lp-record-year {
   padding: 25px 0;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+}
+.lp-record-year > .lp-serif {
+  white-space: nowrap;
 }
 .lp-serif {
   font: 400 28px var(--lp-serif);
@@ -2522,7 +2526,7 @@
   box-shadow: 5px 5px 0 color-mix(in srgb, var(--lp-blue) 10%, transparent);
 }
 /* Authentic JPMorgan wordmark with its original proportions and neutral surface. */
-.lp-record-rows > a .lp-record-company:has(img[src$="jpmorgan.svg"]) img {
+.lp-record-sheet:not([data-batch="2027"]) .lp-record-company:has(img[src$="jpmorgan.svg"]) img {
   width: 104px;
   height: 30px;
   max-width: 100%;
@@ -2530,7 +2534,7 @@
   background: #fff;
   padding: 5px;
 }
-.lp-record-company:has(img[src$="jpmorgan.svg"]):not(.logo-unavailable) > span {
+.lp-record-sheet:not([data-batch="2027"]) .lp-record-company:has(img[src$="jpmorgan.svg"]):not(.logo-unavailable) > span {
   display: none;
 }
 .ps-landing .lp-handoff-target button[data-company="jpmc"] {
@@ -2564,7 +2568,7 @@
   .lp-experience-workbench {
     padding: 20px;
   }
-  .lp-record-rows > a .lp-record-company:has(img[src$="jpmorgan.svg"]) img {
+  .lp-record-sheet:not([data-batch="2027"]) .lp-record-company:has(img[src$="jpmorgan.svg"]) img {
     width: 82px;
     height: 28px;
     padding: 3px;
