@@ -63,7 +63,7 @@ export async function buildPlacementSearch(output, input = '[]', imagePath = soc
 <meta name="twitter:title" content="${escape(fullTitle)}"><meta name="twitter:description" content="${escape(description)}">
 <meta name="twitter:image" content="${imageUrl}"><meta name="twitter:image:alt" content="${escape(imageAlt)}">
 <style>:root{color-scheme:light dark}body{font:1rem/1.6 system-ui;max-width:48rem;margin:3rem auto;padding:0 1.25rem}li{margin:.3rem 0}small{font-size:.875em}.breadcrumbs ol{list-style:none;display:flex;flex-wrap:wrap;gap:.4rem;padding:0;margin:1rem 0 0;font-size:.875rem;opacity:.85}.breadcrumbs li+li::before{content:"/";margin-right:.4rem}.company-link{display:inline-block;padding:.65rem 1rem;border:1px solid currentColor;border-radius:.45rem;font-weight:650;text-decoration:none}.company-link:hover{text-decoration:underline}footer{margin-top:3rem;padding-top:1rem;border-top:1px solid color-mix(in srgb,currentColor 20%,transparent);font-size:.875rem;display:flex;flex-wrap:wrap;gap:1rem}</style>
-</head><body><header><a href="/">Placd</a>${crumbHtml}</header><main>${body}</main><footer><a href="/">Placd home</a><a href="/placements/">All placement batches</a></footer></body></html>`);
+</head><body><header><a href="/">Placd</a>${crumbHtml}</header><main>${body}</main><footer><a href="/">placd.xyz (Placement Stats KJSCE)</a><a href="/placements/">All placement batches</a></footer></body></html>`);
   }
   for(const entry of entries) {
     const heading=entry.company+' placement results · Class of '+entry.year;
@@ -76,7 +76,7 @@ export async function buildPlacementSearch(output, input = '[]', imagePath = soc
     await page(
       entry.path,
       entry.company+' KJSCE placement results '+entry.year,
-      countLabel+' at '+entry.company+' for the KJSCE (KJSSE) Class of '+entry.year+'. View listed students and explore more batches on Placd.',
+      countLabel+' at '+entry.company+' for the KJSCE (KJSSE) Class of '+entry.year+'. View listed students and explore Placement Stats on placd.xyz.',
       '<h1>'+escape(heading)+'</h1><p>'+escape(college)+
       '</p><p><a class="company-link" href="'+dashboard+'">Open '+escape(entry.company)+' in Placd →</a></p>'+
       '<h2>On-campus selections approved for public listing ('+count+')</h2><ul>'+
