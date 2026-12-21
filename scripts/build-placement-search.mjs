@@ -2,7 +2,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { z } from 'zod';
 
 import { origin, siteName, socialImage } from './placement-seo.mjs';
-const college = 'K. J. Somaiya College of Engineering (KJSCE / KJSSE)';
+const college = 'K. J. Somaiya College of Engineering / School of Engineering (KJSCE / KJSSE), Mumbai';
 const label = z.string().trim().min(1).max(160);
 const approvedPages = z.array(z.object({
   year: z.union([z.literal(2025), z.literal(2026), z.literal(2027)]),
@@ -76,7 +76,7 @@ export async function buildPlacementSearch(output, input = '[]', imagePath = soc
     await page(
       entry.path,
       entry.company+' KJSCE placement results '+entry.year,
-      countLabel+' at '+entry.company+' for the KJSCE (KJSSE) Class of '+entry.year+'. View listed students and explore Placement Stats on placd.xyz.',
+      countLabel+' at '+entry.company+' for KJSCE / KJSSE (Somaiya, Mumbai) Class of '+entry.year+'. View listed students and explore Placement Stats on placd.xyz.',
       '<h1>'+escape(heading)+'</h1><p>'+escape(college)+
       '</p><p><a class="company-link" href="'+dashboard+'">Open '+escape(entry.company)+' in Placd →</a></p>'+
       '<h2>On-campus selections approved for public listing ('+count+')</h2><ul>'+
@@ -102,7 +102,7 @@ export async function buildPlacementSearch(output, input = '[]', imagePath = soc
     await page(
       path,
       'KJSCE placement results '+year,
-      'Browse '+rows.length+' companies and '+totalSelections+' approved on-campus selections for the KJSCE (KJSSE) Class of '+year+' on Placd.',
+      'Browse '+rows.length+' companies and '+totalSelections+' approved on-campus selections for KJSCE / KJSSE (Somaiya, Mumbai) Class of '+year+' on Placd.',
       '<h1>'+title+'</h1><p>'+escape(college)+'</p>'+
       '<p>Browse '+rows.length+' companies and '+totalSelections+' approved public listings from reviewed on-campus placement announcements. Coverage is limited to those listings.</p><ul>'+
       rows.map(entry=>'<li><a href="'+entry.path+'">'+escape(entry.company)+'</a></li>').join('')+'</ul>',
