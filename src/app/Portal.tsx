@@ -14,6 +14,7 @@ import {useStatisticsHref} from './statistics-navigation';
 
 import { MobileAppNav } from './MobileAppNav';
 import { AppIcon } from '../ui/AppIcon';
+import { useScrollHeader } from '../ui/useScrollHeader';
 
 const areas = [['statistics', 'Placement Statistics'], ['procedures', 'Company Procedures']];
 export function AreaNav({ active }: { active: string }) {
@@ -22,8 +23,9 @@ export function AreaNav({ active }: { active: string }) {
 }
 function Brand() { return <a className="brand" href="#home" aria-label="placd.xyz home"><span className="brand-mark workspace-brand-mark" aria-hidden="true"><span>p</span><span className="brand-star">✳</span></span><span className="brand-name">placd.xyz</span></a>; }
 export function AppHeader({ active, batchPicker = false }: { active: string; batchPicker?: boolean }) {
+  const header = useScrollHeader();
   return <>
-    <header className="app-header"><div className="app-header-inner">
+    <header ref={header} className="app-header" data-collapsed="false"><div className="app-header-inner">
       <Brand/>
       {active !== 'home' && <a className="home-control" href="#home" aria-label="Go to the year selection" title="Go to the year selection"><AppIcon name="home"/></a>}
       <AuthControls/>

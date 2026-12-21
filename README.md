@@ -1,4 +1,4 @@
-<p align="center"><img src="public/apple-touch-icon.png" width="64" height="64" alt="placd.xyz logo" /></p>
+<p align="center"><img src="public/social/placd-readme-logo.png" width="64" height="64" alt="placd.xyz logo" /></p>
 
 # placd.xyz
 
@@ -12,7 +12,7 @@ Explore KJSCE placement outcomes, learn from recruitment experiences, and give t
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6)](tsconfig.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-![placd.xyz project preview](public/social/placement-stats-preview.png)
+![placd.xyz project preview](public/social/placd-preview.png)
 
 ## A clearer picture of placement season
 

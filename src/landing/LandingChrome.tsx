@@ -3,7 +3,7 @@ import { ProductFooter } from '../ui/ProductFooter';
 import { ThemeControl } from "../ui/ThemeControl";
 import { BetaAccounts, GoogleButton, useAuth } from "../lib/auth";
 import { useMagnet } from "./motion";
-import { useScrollHeader } from "./useScrollHeader";
+import { useScrollHeader } from "../ui/useScrollHeader";
 export function LandingHeader() {
   const header = useScrollHeader();
   const { login, busy, ready } = useAuth();

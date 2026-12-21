@@ -199,6 +199,8 @@ Validation: production build/typecheck and both focused desktop/mobile workspace
 
 ## Shared header chrome and icon-only notifications
 
+The signed-in header uses the same scroll thresholds as the landing header. It hides on downward scroll and returns on upward scroll, near the top of the page, or when keyboard navigation reaches it. Reduced-motion settings disable the transition.
+
 `product-header.css` applies one paper background, ink border, rounded capsule, shadow, width, brand typography and circular utility treatment to both the landing and signed-in headers. Existing landing scroll behavior and workspace routes are retained. Notification navigation displays the bell and unread badge, with the name retained through aria-label and tooltip. The section rail explicitly uses visible overflow: the inherited horizontal-auto rule had also made the active underline create a tiny vertical scroll container.
 
 Validation: four focused public/workspace desktop/mobile browser scenarios passed, including both themes, icon-only accessible notification entry, rail overflow and 320px containment. The shared circular border was additionally checked against the resolved CSS cascade; production build/typecheck passed.

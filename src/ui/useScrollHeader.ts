@@ -27,7 +27,7 @@ export function useScrollHeader() {
           active instanceof HTMLElement &&
           header!.contains(active) &&
           active.matches(":focus-visible");
-      if (y <= 80 || keyboardFocus) {
+      if (y <= 80 || keyboardFocus || header!.querySelector('details[open]')) {
         show();
         return;
       }
