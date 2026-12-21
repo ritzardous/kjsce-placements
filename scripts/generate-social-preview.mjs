@@ -15,9 +15,9 @@ try {
     *{box-sizing:border-box}body{margin:0;background:#f7f7ef;color:#171a1b;font-family:Arial,sans-serif}
     main{position:relative;width:1200px;height:630px;overflow:hidden;padding:42px 54px;border:1px solid #171a1b}
     header{display:flex;align-items:center;gap:16px;font-size:34px;line-height:1;font-weight:700}
-    .logo{position:relative;display:grid;place-items:center;width:58px;height:58px;background:#2445eb;color:#171c19;font-family:Editorial;font-style:italic;font-size:64px;line-height:.8;padding:0;font-weight:400;flex:none}
-    .logo .p-glyph{transform:translate(-3px,-3px)}
-    .logo .brand-star{position:absolute;top:2px;right:2px;font:400 26px/1 Arial,sans-serif;font-style:normal}
+    .logo{position:relative;display:grid;place-items:center;width:58px;height:58px;background:#2445eb;color:#fff;font-family:Editorial;font-style:italic;font-size:64px;line-height:.8;padding:0;font-weight:400;flex:none}
+    .logo .p-glyph{transform:translate(-3px,-3px);-webkit-text-stroke:1.2px #171c19;paint-order:stroke fill}
+    .logo .brand-star{position:absolute;top:2px;right:2px;font:400 26px/1 Arial,sans-serif;font-style:normal;-webkit-text-stroke:1.2px #171c19;paint-order:stroke fill}
     .brand{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;line-height:1.1;letter-spacing:-.035em;font-size:38px;color:#171a1b}.college{margin-left:auto;font-size:16px;font-weight:400;letter-spacing:2px}
     h1{position:relative;z-index:2;font:100px/1.12 Editorial;margin:45px 0 23px;letter-spacing:-4px}
     h1 em{color:#2845ff;font-weight:400}p{position:relative;z-index:2;font-size:23px;margin:0;line-height:1.5}
