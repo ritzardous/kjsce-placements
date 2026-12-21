@@ -15,8 +15,10 @@ try {
     *{box-sizing:border-box}body{margin:0;background:#f7f7ef;color:#171a1b;font-family:Arial,sans-serif}
     main{position:relative;width:1200px;height:630px;overflow:hidden;padding:42px 54px;border:1px solid #171a1b}
     header{display:flex;align-items:center;gap:16px;font-size:34px;line-height:1;font-weight:700}
-    .logo{width:58px;height:58px;background:#2845ff;color:white;font-family:Editorial;font-style:italic;font-size:48px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0 3px 10px 0;font-weight:400;flex:none}
-    .brand{line-height:1;letter-spacing:-1.2px;font-size:36px}.brand .tld{color:#2845ff}.college{margin-left:auto;font-size:16px;font-weight:400;letter-spacing:2px}
+    .logo{position:relative;display:grid;place-items:center;width:58px;height:58px;background:#2445eb;color:#171c19;font-family:Editorial;font-style:italic;font-size:64px;line-height:.8;padding:0;font-weight:400;flex:none}
+    .logo .p-glyph{transform:translate(-3px,-3px)}
+    .logo .brand-star{position:absolute;top:2px;right:2px;font:400 26px/1 Arial,sans-serif;font-style:normal}
+    .brand{line-height:1;letter-spacing:-1.2px;font-size:36px;color:#171a1b}.college{margin-left:auto;font-size:16px;font-weight:400;letter-spacing:2px}
     h1{position:relative;z-index:2;font:100px/1.12 Editorial;margin:45px 0 23px;letter-spacing:-4px}
     h1 em{color:#2845ff;font-weight:400}p{position:relative;z-index:2;font-size:23px;margin:0;line-height:1.5}
     footer{position:absolute;bottom:34px;left:54px;right:54px;border-top:1px solid #171a1b;padding-top:20px;display:flex;justify-content:space-between;font-size:16px}
@@ -25,7 +27,7 @@ try {
     .node span{color:#2845ff;font-size:28px}.records{top:22px;left:80px;transform:rotate(-5deg)}
     .experiences{top:154px;left:133px;transform:rotate(4deg)}.people{top:281px;left:38px;transform:rotate(-3deg)}
   </style></head><body><main>
-    <header><span class="logo">p</span><span class="brand">placd<span class="tld">.xyz</span></span><span class="college">KJSCE</span></header>
+    <header><span class="logo"><span class="p-glyph">p</span><span class="brand-star">✳</span></span><span class="brand">placd.xyz</span><span class="college">KJSCE</span></header>
     <h1>Don’t prep<br><em>in the dark.</em></h1>
     <p>Clear stats. Campus rounds.<br>Alumni. One toolkit.</p>
     <div class="visual">
