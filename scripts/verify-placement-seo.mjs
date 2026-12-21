@@ -42,6 +42,10 @@ for(let i=0;i<urls.length;i+=8) {
     }
     if(path.startsWith('/placements/')) {
       assert.doesNotMatch(html,/<script\b/i,path);
+      assert(html.includes('itemtype="https://schema.org/BreadcrumbList"'),path);
+      assert(html.includes('rel="icon"'),path);
+      assert(html.includes('name="twitter:title"'),path);
+      assert(html.includes('property="og:image:width" content="1200"'),path);
       const year=path.split('/')[2];
       if(year) assert(html.includes('Class of '+year),path);
       if(path.split('/')[3]) assert(html.includes('class="company-link"'),path);
