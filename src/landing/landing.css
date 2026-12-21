@@ -813,15 +813,12 @@
   min-height: 63px;
   border-bottom: 1px solid var(--lp-rule);
   font-size: 12px;
-  transition:
-    padding 0.25s,
-    background 0.25s;
 }
-.lp-record-rows > a:is(:hover, :focus-visible) {
+.lp-record-rows > a:focus-visible {
   background: var(--lp-soft);
   box-shadow: inset 2px 0 var(--lp-blue);
 }
-.lp-record-rows > a:is(:hover, :focus-visible) > .lp-record-compensation {
+.lp-record-rows > a:focus-visible > .lp-record-compensation {
   color: var(--lp-blue);
 }
 .lp-record-rows > a > span:first-child {
