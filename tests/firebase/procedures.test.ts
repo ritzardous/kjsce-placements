@@ -5,6 +5,7 @@ import { initializeApp, deleteApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import { authorize, saveDraft, submit, review, vote, unpublish, deleteProcedure, manageSubmission, type Actor } from '../../functions/src/service.js';
 import { community } from '../../functions/src/community.js';
+import { replaceCompanyLogo } from '../../functions/src/admin-company-logo.js';
 import { initialProcedureDraft, type ProcedureDraft } from '../../shared/procedures.js';
 
 const app = initializeApp({ projectId: 'demo-placementstats' }, 'procedure-tests');
@@ -296,6 +297,15 @@ test('a missing company and its experience only appear after admin approval', as
   assert.equal((await post.get()).data()?.publishedAt, published.publishedAt);
   const logoEvents = await db.collection('procedureModeration').where('submissionId', '==', id).get();
   assert.equal(logoEvents.docs.filter(row => row.data().action === 'company_logo_updated').length, 1);
+
+  const second = db.doc('procedurePosts/' + randomUUID());
+  const hidden = db.doc('procedurePosts/' + randomUUID());
+  await second.set({...published, id:second.id});
+  await hidden.set({...published, id:hidden.id, published:false});
+  assert.deepEqual(await replaceCompanyLogo(db,admin,{company:key,logo,scope:'experiences'}),{experiences:2});
+  assert.equal((await second.get()).data()?.companyLogo,logo);
+  assert.equal((await second.get()).data()?.publishedAt,published.publishedAt);
+  assert.equal((await hidden.get()).data()?.companyLogo,undefined);
 });
 
 test('incomplete interview details save privately but cannot be submitted',async()=>{
