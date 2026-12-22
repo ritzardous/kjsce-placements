@@ -98,6 +98,15 @@
   .ps-landing .lp-header .lp-brand-mark,
   :is(#app,.portal-shell) .app-header .brand-mark.workspace-brand-mark { width:36px; height:36px; }
   :is(#app,.portal-shell) .workspace-brand-mark>span:first-child { font-size:43px; }
+  :is(#app,.portal-shell) .app-header .brand { min-width:0; }
+  :is(#app,.portal-shell) .app-header .brand-mark { flex:none; }
+  :is(#app,.portal-shell) .app-header .brand-name {
+    min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+}
+
+@media(max-width:390px) {
+  :is(#app,.portal-shell) .app-header-inner:has(> .home-control) .brand-name { display:none; }
 }
 
 /* Preserve the original mark; switch its ink with the page theme. */
