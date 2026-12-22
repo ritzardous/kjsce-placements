@@ -5,10 +5,10 @@ import { readFileSync } from 'node:fs';
 test('public search metadata describes the site and uses its canonical origin', () => {
   const html = readFileSync('index.html', 'utf8');
   const app = readFileSync('src/app/App.tsx', 'utf8');
-  assert.match(html, /<title>KJSCE Placement Stats &amp; Interview Experiences \| Placd<\/title>/);
-  assert.match(html, /<meta name="description" content="Explore KJSCE \/ KJSSE \(K\. J\. Somaiya College \/ School of Engineering, Mumbai\)/);
+  assert.match(html, /<title>Placd \| KJSCE &amp; KJSSE Placement Stats and Interviews<\/title>/);
+  assert.match(html, /<meta name="description" content="Placd \(placd\.xyz\).*KJ Somaiya School of Engineering \(KJSSE, formerly KJSCE\)/);
   assert.match(html, /<link rel="canonical" href="https:\/\/placd\.xyz\/" \/>/);
-  assert.match(app, /'KJSCE Placement Stats & Interview Experiences \| Placd'/);
+  assert.match(app, /'Placd \| KJSCE & KJSSE Placement Stats and Interviews'/);
 
   assert.match(html, /<head itemscope itemtype="https:\/\/schema\.org\/WebSite">/);
   assert.match(html, /itemprop="name" content="Placd"/);

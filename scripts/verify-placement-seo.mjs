@@ -31,7 +31,7 @@ for(let i=0;i<urls.length;i+=8) {
     assert.doesNotMatch(html,/<meta[^>]+name=["']robots["'][^>]+noindex/i,path);
     assert(html.includes('property="og:url" content="'+url+'"'),'Open Graph URL mismatch for '+path);
     assert(html.includes('property="og:site_name" content="'+siteName+'"'),'Site name mismatch for '+path);
-    assert.match(html, /<title>[^<]+ \| Placd<\/title>/, path);
+    assert.match(html, path === '/' ? /<title>Placd \| [^<]+<\/title>/ : /<title>[^<]+ \| Placd<\/title>/, path);
     if (path === '/') {
       const image = html.match(/property="og:image" content="([^"]+)"/)?.[1];
       assert(image?.startsWith(origin+'/social/'),'Homepage social image must use the canonical host');
@@ -45,6 +45,8 @@ for(let i=0;i<urls.length;i+=8) {
       assert(html.includes('itemtype="https://schema.org/BreadcrumbList"'),path);
       assert(html.includes('rel="icon"'),path);
       assert(html.includes('name="twitter:title"'),path);
+      assert(html.includes('KJ Somaiya School of Engineering (KJSSE)'),path);
+      assert(html.includes('KJ Somaiya College of Engineering (KJSCE)'),path);
       assert(html.includes('property="og:image:width" content="1200"'),path);
       const year=path.split('/')[2];
       if(year) assert(html.includes('Class of '+year),path);

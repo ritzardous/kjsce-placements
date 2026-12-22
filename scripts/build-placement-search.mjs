@@ -2,7 +2,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { z } from 'zod';
 
 import { origin, siteName, socialImage } from './placement-seo.mjs';
-const college = 'K. J. Somaiya College of Engineering / School of Engineering (KJSCE / KJSSE), Mumbai';
+const college = 'KJ Somaiya School of Engineering (KJSSE), formerly KJ Somaiya College of Engineering (KJSCE), Mumbai';
 const label = z.string().trim().min(1).max(160);
 const approvedPages = z.array(z.object({
   year: z.union([z.literal(2025), z.literal(2026), z.literal(2027)]),
@@ -66,7 +66,7 @@ export async function buildPlacementSearch(output, input = '[]', imagePath = soc
 </head><body><header><a href="/">Placd</a>${crumbHtml}</header><main>${body}</main><footer><a href="/">placd.xyz (Placement Stats KJSCE)</a><a href="/placements/">All placement batches</a></footer></body></html>`);
   }
   for(const entry of entries) {
-    const heading=entry.company+' placement results · Class of '+entry.year;
+    const heading=entry.company+' placement results at KJ Somaiya · Class of '+entry.year;
     const dashboard='/#'+entry.year+'/company/'+encodeURIComponent(entry.key);
     const uniqueCandidates=[...new Set(entry.candidates)];
     const count=uniqueCandidates.length;
@@ -75,8 +75,8 @@ export async function buildPlacementSearch(output, input = '[]', imagePath = soc
     const otherYears = related.length ? '<nav aria-label="Other batches"><h2>Other batches at '+escape(entry.company)+'</h2><ul>'+related.map(other=>'<li><a href="'+other.path+'">Class of '+other.year+'</a></li>').join('')+'</ul></nav>' : '';
     await page(
       entry.path,
-      entry.company+' KJSCE placement results '+entry.year,
-      countLabel+' at '+entry.company+' for KJSCE / KJSSE (Somaiya, Mumbai) Class of '+entry.year+'. View listed students and explore Placement Stats on placd.xyz.',
+      entry.company+' placement results at KJSCE ('+entry.year+')',
+      countLabel+' at '+entry.company+' for the KJ Somaiya (KJSCE / KJSSE) Class of '+entry.year+'. Browse the on-campus results on Placd.',
       '<h1>'+escape(heading)+'</h1><p>'+escape(college)+
       '</p><p><a class="company-link" href="'+dashboard+'">Open '+escape(entry.company)+' in Placd →</a></p>'+
       '<h2>On-campus selections approved for public listing ('+count+')</h2><ul>'+
@@ -97,7 +97,7 @@ export async function buildPlacementSearch(output, input = '[]', imagePath = soc
     if (!rows.length) continue;
     const totalSelections = rows.reduce((sum, entry) => sum + new Set(entry.candidates).size, 0);
     const path = '/placements/'+year+'/';
-    const title = 'Class of '+year+' placement results';
+    const title = 'Class of '+year+' placement results at KJ Somaiya';
     batches.push({path,title,companies:rows.length,selections:totalSelections});
     await page(
       path,
@@ -117,9 +117,9 @@ export async function buildPlacementSearch(output, input = '[]', imagePath = soc
   const list = batches.length ? '<ul>'+batches.map(batch=>'<li><a href="'+batch.path+'">'+batch.title+'</a> ('+batch.companies+' companies, '+batch.selections+' listings)</li>').join('')+'</ul>' : '';
   await page(
     indexPath,
-    'KJSCE placement results by batch',
-    'Public on-campus placement results by batch and company from '+college+' on Placd.',
-    '<h1>Placement results</h1><p>'+escape(college)+'</p>'+(list||'<p>No results have been approved for public listing yet.</p>'),
+    'KJ Somaiya placement results by company and batch',
+    'Browse public KJ Somaiya (KJSCE / KJSSE) on-campus placement results by company and graduating batch on Placd.',
+    '<h1>KJ Somaiya placement results by company and batch</h1><p>'+escape(college)+'</p>'+(list||'<p>No results have been approved for public listing yet.</p>'),
     entries.length>0,
     [
       { name: 'Home', path: '/' },

@@ -126,8 +126,9 @@ export default function LandingPage({ deepLink = false }: { deepLink?: boolean }
               <em>Not just the headlines.</em>
             </h2>
             <p>
-              Compare typical pay, hiring patterns and roles across batches.
-              Check the source records and see where information is missing.
+              Compare salary packages, hiring patterns and roles across batches at
+              KJ Somaiya School of Engineering (KJSSE), formerly KJ Somaiya College
+              of Engineering (KJSCE). Check the source records behind the numbers.
             </p>
             <a className="lp-text-link" href={`#${batch}/overview`}>
               Explore the placement data <AppIcon name="book"/>
