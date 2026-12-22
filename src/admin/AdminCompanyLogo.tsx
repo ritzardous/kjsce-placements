@@ -6,8 +6,10 @@ import {CompanyLogo,PublicationLogos,PublicationLogoOverrides} from '../dashboar
 import {canonicalCompanyKey} from '../../shared/company-identity';
 import {procedureError} from '../procedures/procedures-api';
 import {adminCall} from './admin-api';
+import {useCompanies} from '../procedures/useCompanyDirectory';
 
 export function AdminCompanyLogo() {
+  const directory=useCompanies();
   const [company,setCompany]=useState<CompanyMatch|null>(null);
   const [logo,setLogo]=useState('');
   const [busy,setBusy]=useState(false);
@@ -24,7 +26,7 @@ export function AdminCompanyLogo() {
     finally{setBusy(false);}
   }
   return <form className="announcement-import-form" onSubmit={event=>{event.preventDefault();void save();}}>
-    <AnnouncementCompanyMatch name="" searchOnly year={2027} selected={company} disabled={busy} onSelect={match=>{
+    <AnnouncementCompanyMatch name="" searchOnly directory={directory} year={2027} selected={company} disabled={busy} onSelect={match=>{
       setCompany(match);setLogo('');setSaved('');setStatus('');setError('');
     }}/>
     {company&&<>
