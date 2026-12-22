@@ -204,6 +204,18 @@
 @media(min-width:721px) and (max-width:1100px) { .topbar-meta { display:none; } }
 
 .mobile-nav-switch { display:none; }
+
+@media (max-width:720px) and (prefers-reduced-motion:no-preference) {
+  .mobile-app-nav:has(+ .mobile-statistics-sheet:not([open])) .mobile-statistics-hint {
+    animation:statistics-chevron-hop 9s ease-in-out 2s 3;
+  }
+}
+
+@keyframes statistics-chevron-hop {
+  0%, 5%, 100% { transform:translateY(0); }
+  2% { transform:translateY(-4px); }
+}
+
 @media (max-width:720px) {
   .mobile-app-nav[data-indicator] .mobile-nav-switch {
     display:block;
