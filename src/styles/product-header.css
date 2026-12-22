@@ -106,7 +106,36 @@
 }
 
 @media(max-width:390px) {
-  :is(#app,.portal-shell) .app-header-inner:has(> .home-control) .brand-name { display:none; }
+  :is(#app,.portal-shell) .app-header .app-header-inner {
+    padding:8px;
+    gap:5px;
+    flex-wrap:wrap;
+  }
+  :is(#app,.portal-shell) .app-header .brand {
+    flex:1 0 auto;
+    gap:5px;
+  }
+  :is(#app,.portal-shell) .app-header .brand-name {
+    font-size:14px;
+    overflow:visible;
+  }
+  :is(#app,.portal-shell) .app-header .brand-mark.workspace-brand-mark {
+    width:29px;
+    height:29px;
+  }
+  :is(#app,.portal-shell) .workspace-brand-mark>span:first-child { font-size:35px; }
+  :is(#app,.portal-shell) .workspace-brand-mark .brand-star { font-size:15px; }
+  :is(#app,.portal-shell) .app-header .auth-controls { gap:4px; }
+  :is(#app,.portal-shell) .app-header .account-menu { padding-left:0; border-left:0; }
+  :is(#app,.portal-shell) .app-header .app-header-inner :is(.theme-toggle.auth-button,.home-control,.notification-entry,.account-menu>summary) {
+    width:38px;
+    min-width:38px;
+    padding:4px;
+    justify-content:center;
+  }
+  :is(#app,.portal-shell) .app-header .app-header-inner .home-control { flex-basis:38px; }
+  :is(#app,.portal-shell) .app-header .account-menu>summary .action-disclosure-arrow { display:none; }
+  :is(#app,.portal-shell) .app-header .account-menu>summary .navigation-avatar { width:26px; height:26px; }
 }
 
 /* Preserve the original mark; switch its ink with the page theme. */
