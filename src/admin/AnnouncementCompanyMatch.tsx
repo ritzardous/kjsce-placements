@@ -5,7 +5,7 @@ import {canonicalCompanyKey} from '../../shared/company-identity';
 import {companyMatchScore} from '../../shared/search';
 import type {useCompanies} from '../procedures/useCompanyDirectory';
 
-export type CompanyMatch = {key:string;name:string;years:number[];logo?:string;override?:string};
+export type CompanyMatch = {key:string;name:string;years:number[];logo?:string;override?:string;scope?:'experiences'};
 
 export function AnnouncementCompanyMatch({name,year,selected,onSelect,disabled,searchOnly=false,directory}:{
   name:string;year:number;selected:CompanyMatch|null;onSelect:(match:CompanyMatch|null)=>void;disabled:boolean;searchOnly?:boolean;
@@ -50,24 +50,22 @@ export function AnnouncementCompanyMatch({name,year,selected,onSelect,disabled,s
   const publishedKeys=new Set(rows?.map(row=>canonicalCompanyKey(row.key)));
   const experienceMatches=(directory?.companies??[])
     .filter(row=>!row.years.length&&!publishedKeys.has(canonicalCompanyKey(row.key)))
-    .map(row=>({ row, source:'experience' as const }));
+    .map(row=>({ ...row, scope:'experiences' as const }));
   const matches=[
-    ...(rows??[]).map(row=>({ row, source:'placement' as const })),
+    ...(rows??[]),
     ...experienceMatches,
-  ].map(match=>({...match,score:companyMatchScore(match.row,search)}))
+  ].map(row=>({row,score:companyMatchScore(row,search)}))
     .filter(match=>match.score>0).sort((a,b)=>b.score-a.score).slice(0,5);
   return <fieldset className="announcement-logo">
     <legend>Match an existing company</legend>
     {selected ? <div className="announcement-logo-preview">
-      <strong>{selected.name}</strong><span>{selected.years.join(', ')}</span>
+      <strong>{selected.name}</strong><span>{selected.scope==='experiences'?'Company experiences':selected.years.join(', ')}</span>
       <button type="button" disabled={disabled} onClick={()=>onSelect(null)}>Clear match</button>
     </div> : <>
       <label>Search company name<input type="search" value={query} placeholder={name||"Company name"} disabled={disabled} onChange={event=>setQuery(event.target.value)}/></label>
       {!rows&&<p role="status">Checking published batches…</p>}
-      {!search ? <p>{directory?'Enter a company name to search placement batches and the experience directory.':'Enter a company name to search all batches.'}</p> : matches.length ? <ul className="admin-record-list">{matches.map(({row,source})=>
-        <li key={row.key}>{source==='experience'
-          ? <a href={`#admin/procedures?view=reviews&tab=published&company=${encodeURIComponent(row.key)}`}><strong>{row.name}</strong><span>Edit logo in published experiences</span></a>
-          : <button type="button" disabled={disabled} onClick={()=>onSelect(row)}><strong>{row.name}</strong><span>Use this company · {row.years.join(', ')}</span></button>}</li>
+      {!search ? <p>{directory?'Enter a company name to search placement batches and the experience directory.':'Enter a company name to search all batches.'}</p> : matches.length ? <ul className="admin-record-list">{matches.map(({row})=>
+        <li key={row.key}><button type="button" disabled={disabled} onClick={()=>onSelect(row)}><strong>{row.name}</strong><span>{row.scope==='experiences'?'Company experiences':`Use this company · ${row.years.join(', ')}`}</span></button></li>
       )}</ul> : rows&&!directory?.loading&&!directory?.error&&<p role="status">No matching companies found.</p>}
       {directory?.loading&&<p role="status">Checking the experience directory…</p>}
       {directory?.error&&<p role="status">The experience directory could not be checked. <button type="button" disabled={disabled} onClick={directory.retry}>Retry directory</button></p>}

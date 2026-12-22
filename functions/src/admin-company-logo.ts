@@ -7,12 +7,35 @@ import {manifestSchema} from '../../shared/publication.js';
 import {prepareUploadedPublication,stagePublication,verifyPublication} from '../../scripts/publication.js';
 import {audit,parse,requireValue,writeAudit} from './admin-common.js';
 import {validAnnouncementLogo} from './company-logo.js';
+import {invalidateCompanyDiscovery} from './company-discovery.js';
 
 export async function replaceCompanyLogo(db:Firestore,actor:Actor,input:unknown) {
-  const {company,logo}=parse(z.object({
+  const {company,logo,scope}=parse(z.object({
     company:z.string().regex(/^[a-z0-9][a-z0-9_-]{0,119}$/),
     logo:z.string().max(11000).refine(validAnnouncementLogo,'Choose a valid compressed WebP logo.'),
+    scope:z.enum(['placements','experiences']).default('placements'),
   }).strict(),input);
+  if(scope==='experiences'){
+    const companyRef=db.doc('procedureCompanies/'+company);
+    const posts=db.collection('procedurePosts').where('companyKey','==',company)
+      .where('published','==',true).orderBy('publishedAt','desc').limit(101);
+    const entry=audit(db,actor,'experience.company_logo',company,'Replace the logo on published company experiences');
+    const result=await db.runTransaction(async tx=>{
+      const catalog=(await tx.get(companyRef)).data();
+      requireValue(catalog&&!catalog.aliasOf,'Choose an existing company from the experience directory.');
+      const snapshot=await tx.get(posts);
+      requireValue(!snapshot.empty,'This company has no published experiences to update.');
+      requireValue(snapshot.size<=100,'This company has too many published experiences for a single logo update.');
+      const changed=snapshot.docs.filter(post=>post.data().companyLogo!==logo);
+      if(changed.length){
+        for(const post of changed)tx.update(post.ref,{companyLogo:logo});
+        writeAudit(tx,{...entry,data:{...entry.data,summary:{updated:changed.length}}});
+      }
+      return {experiences:snapshot.size};
+    });
+    invalidateCompanyDiscovery(db);
+    return result;
+  }
   const key=canonicalCompanyKey(company);
   const refs=[2025,2026,2027].map(year=>db.doc('batches/'+year));
   const manifests=await db.getAll(...refs);

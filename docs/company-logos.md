@@ -13,7 +13,7 @@
 
 ## Replace a logo in Admin Data
 
-Open **Replace a company logo**, search by name, and select the company. Upload a PNG, JPEG, or WebP and review the compressed preview before saving. The replacement takes precedence over bundled logos in placement statistics for the Classes of 2025, 2026, and 2027. Saving stages and verifies each changed publication before switching the active versions together. Placement records keep their existing values.
+Open **Replace a company logo**, search by name, and select the company. Upload a PNG, JPEG, or WebP and review the compressed preview before saving. For placement companies, saving stages and verifies each changed publication before switching the active versions together. Placement records keep their existing values. For experience-only companies, saving updates the published experiences together. The uploaded logo takes precedence over the bundled mark wherever those experiences supply the logo.
 
 ## Coverage after this round
 

@@ -21,8 +21,9 @@ export function CompanyLogo({ companyKey, name, profileLogoPath, communityLogo, 
   const override = overrides && typeof overrides==='object' && Object.hasOwn(overrides,key)
     ? (overrides as Record<string,unknown>)[key] : undefined;
   const replacement = typeof override==='string' && override.length<=11000 && /^data:image\/webp;base64,[A-Za-z0-9+/]+={0,2}$/.test(override) ? override : undefined;
-  const source = replacement ?? profileLogoPath ?? brand?.file ?? logos.get(key)?.file ??
-    (typeof value === 'string' && value.length <= 11000 && /^data:image\/webp;base64,[A-Za-z0-9+/]+={0,2}/.test(value) ? value : undefined) ?? communityLogo;
+  const reviewed = typeof communityLogo==='string' && communityLogo.length<=11000 && /^data:image\/webp;base64,[A-Za-z0-9+/]+={0,2}$/.test(communityLogo) ? communityLogo : undefined;
+  const source = replacement ?? reviewed ?? profileLogoPath ?? brand?.file ?? logos.get(key)?.file ??
+    (typeof value === 'string' && value.length <= 11000 && /^data:image\/webp;base64,[A-Za-z0-9+/]+={0,2}/.test(value) ? value : undefined);
   const [failedSource, setFailedSource] = useState<string>();
   const initials = name.replace(/[^\p{L}\p{N}\s]/gu, ' ').trim().split(/\s+/).slice(0, 2).map(word => word[0]).join('').toUpperCase();
   const showImage = source && failedSource !== source;
