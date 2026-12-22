@@ -154,6 +154,7 @@ type CompanyExperienceCard = {
   id: string;
   companyKey: string;
   companyName: string;
+  companyLogo?: string;
   count: number;
   publishedAt: number;
   score: number;
@@ -317,7 +318,12 @@ export function ProcedureBrowse({ companyKey }: { companyKey?: string }) {
           <div className="procedure-card procedure-company-hub">
             <h2 className="company-hub-title">
               {company && (
-                <CompanyLogo companyKey={company.key} name={company.name} profileLogoPath={readCompanyProfile(company.profile)?.logoPath} />
+                <CompanyLogo
+                  companyKey={company.key}
+                  name={company.name}
+                  profileLogoPath={readCompanyProfile(company.profile)?.logoPath}
+                  communityLogo={(state.rows as ProcedurePost[]).find(row => row.companyLogo)?.companyLogo}
+                />
               )}
               <span>{company?.name || "Company"} experiences</span>
             </h2>
@@ -467,6 +473,8 @@ export function ProcedureBrowse({ companyKey }: { companyKey?: string }) {
                 <CompanyIdentity
                   companyKey={company.companyKey}
                   name={company.companyName}
+                  profileLogoPath={readCompanyProfile(companies.find(entry => entry.key === company.companyKey)?.profile)?.logoPath}
+                  communityLogo={company.companyLogo}
                 />
                 <span className="company-experience-count">
                   <strong>{company.count}</strong>{" "}

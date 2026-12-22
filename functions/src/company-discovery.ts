@@ -8,7 +8,7 @@ export function publishedCompanyMetadata(db:Firestore) {
   const found=cache.get(db);
   if(found&&Date.now()-found.at<45000)return found.request;
   const request=db.collection('procedurePosts').where('published','==',true)
-    .select('companyKey','companyName','appearanceYear','title','role','summary','coverage','outcome','rounds','publishedAt','score')
+    .select('companyKey','companyName','companyLogo','appearanceYear','title','role','summary','coverage','outcome','rounds','publishedAt','score')
     .get().then(snapshot=>snapshot.docs.map(doc=>doc.data()));
   const entry={at:Date.now(),request};cache.set(db,entry);
   void request.catch(()=>{if(cache.get(db)===entry)cache.delete(db);});

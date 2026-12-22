@@ -146,7 +146,7 @@ export async function setExperienceCompanyLogo(db: Firestore, actorValue: Actor 
   const input = parse(z.object({
     id: idSchema, expectedRevision: versionSchema, expectedLogo: z.string().max(11000).nullable(), logo: reviewLogoSchema,
   }).strict(), value);
-  return db.runTransaction(async tx => {
+  const result = await db.runTransaction(async tx => {
     const ref = db.doc(`procedurePosts/${input.id}`);
     const post = (await tx.get(ref)).data();
     requireCondition(post?.published && post.revision === input.expectedRevision, 'The published experience changed. Reload the review before saving its logo.');
@@ -161,6 +161,8 @@ export async function setExperienceCompanyLogo(db: Firestore, actorValue: Actor 
     });
     return { logo: input.logo };
   });
+  invalidateCompanyDiscovery(db);
+  return result;
 }
 
 export async function unpublish(db: Firestore, actorValue: Actor | undefined, value: unknown):Promise<{unpublished:boolean;auditId?:string}> {

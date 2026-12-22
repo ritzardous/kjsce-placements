@@ -89,6 +89,14 @@
     "source": "https://s3.ap-south-1.amazonaws.com/assets.ynos.in/startup-logos/YNOS587673.jpg"
   },
   {
+    "id": "amal-it-solutions",
+    "aliases": [
+      "amal-it-solutions"
+    ],
+    "file": "/company-logos/amal-it-solutions.png",
+    "source": "Maintainer-supplied logo"
+  },
+  {
     "id": "amazon",
     "aliases": [
       "amazon-india"

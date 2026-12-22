@@ -39,6 +39,8 @@ test('all 2027 company keys resolve to bundled logo assets',()=>{
     const logo=logos.find(row=>row.aliases.includes(key));
     assert.ok(logo,`Missing reviewed logo mapping: ${key}`);assert.ok(existsSync('public'+logo.file));
   }
+  const amal=logos.find(row=>row.aliases.includes('amal-it-solutions'));
+  assert.ok(amal);assert.equal(amal.file,'/company-logos/amal-it-solutions.png');assert.ok(existsSync('public'+amal.file));
 });
 
 test('logo-only profiles survive directory publication without CTC',()=>{

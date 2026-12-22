@@ -102,14 +102,18 @@ export async function community(db: Firestore, actorValue: Actor | undefined, in
     case 'manageSubmission': return manageSubmission(db,actor,value);
     case 'companyBrowse': {
       const filters=parse(z.object({company:z.string().max(120).default(''),year:z.string().max(4).default(''),coverage:z.string().max(20).default(''),outcome:z.string().max(30).default(''),search:z.string().max(120).default(''),round:z.string().max(40).default(''),sort:z.enum(['newest','oldest','helpful','detailed','concise']).default('newest'),cursor:cursorSchema}).strict(),value);
-      const groups=new Map<string,{id:string;companyKey:string;companyName:string;count:number;publishedAt:number;score:number}>();
+      type Group={id:string;companyKey:string;companyName:string;companyLogo?:string;logoAt:number;count:number;publishedAt:number;score:number};
+      const groups=new Map<string,Group>();
       for(const row of await publishedCompanyMetadata(db)) {
         if(!matches(row,filters))continue;
         row.companyKey=canonicalCompanyKey(row.companyKey || '');row.companyName=canonicalCompanyName(row.companyKey,row.companyName);if(!row.companyKey||!row.companyName)continue;
-        const group=groups.get(row.companyKey)||{id:row.companyKey,companyKey:row.companyKey,companyName:row.companyName,count:0,publishedAt:0,score:0};
-        group.count++;group.publishedAt=Math.max(group.publishedAt,Number(row.publishedAt)||0);group.score+=Number(row.score)||0;groups.set(row.companyKey,group);
+        const publishedAt=Number(row.publishedAt)||0;
+        const group:Group=groups.get(row.companyKey)||{id:row.companyKey,companyKey:row.companyKey,companyName:row.companyName,logoAt:-1,count:0,publishedAt:0,score:0};
+        group.count++;group.publishedAt=Math.max(group.publishedAt,publishedAt);group.score+=Number(row.score)||0;
+        if(typeof row.companyLogo==='string'&&row.companyLogo&&publishedAt>=group.logoAt){group.companyLogo=row.companyLogo;group.logoAt=publishedAt;}
+        groups.set(row.companyKey,group);
       }
-      const rows=[...groups.values()].sort((a,b)=>(filters.sort==='helpful'?b.score-a.score:filters.sort==='oldest'?a.publishedAt-b.publishedAt:0)||b.publishedAt-a.publishedAt||a.companyName.localeCompare(b.companyName));
+      const rows=[...groups.values()].map(({logoAt:_logoAt,...group})=>group).sort((a,b)=>(filters.sort==='helpful'?b.score-a.score:filters.sort==='oldest'?a.publishedAt-b.publishedAt:0)||b.publishedAt-a.publishedAt||a.companyName.localeCompare(b.companyName));
       return {rows,cursor:null,more:false};
     }
     case 'browse': {
