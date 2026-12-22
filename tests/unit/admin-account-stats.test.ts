@@ -49,3 +49,35 @@ test('account insights flag a partial directory', async () => {
   assert.equal(stats.total,5000);
   assert.equal(stats.limited,true);
 });
+
+test('most recent sign-in and refresh sorting spans all Auth pages before paginating 50 per page', async () => {
+  const page1 = Array.from({ length: 50 }, (_, index) => ({
+    uid: `p1-${String(index).padStart(2, '0')}`,
+    providerData: [],
+    metadata: {
+      lastSignInTime: index === 0 ? ago(0.2) : ago(10 + index),
+      lastRefreshTime: ago(20 + index),
+    },
+  }));
+  const page2 = [
+    { uid: 'p2-newest', providerData: [], metadata: { lastSignInTime: ago(0.05), lastRefreshTime: ago(0.01) } },
+    { uid: 'p2-second', providerData: [], metadata: { lastSignInTime: ago(0.1), lastRefreshTime: ago(30) } },
+    { uid: 'p2-older', providerData: [], metadata: { lastSignInTime: ago(5), lastRefreshTime: ago(0.02) } },
+  ];
+  const auth = {
+    listUsers: async (size: number, cursor?: string) => {
+      assert.equal(size, 1000);
+      return cursor ? { users: page2 } : { users: page1, pageToken: 'next' };
+    },
+  } as unknown as Auth;
+  const first = await userList(auth, { sort: 'sign-in' });
+  assert.equal(first.rows.length, 50);
+  assert.deepEqual(first.rows.slice(0, 4).map(row => row.uid), ['p2-newest', 'p2-second', 'p1-00', 'p2-older']);
+  assert.equal(first.cursor, 'offset:50');
+  const second = await userList(auth, { sort: 'sign-in', cursor: first.cursor! });
+  assert.equal(second.rows.length, 3);
+  assert.equal(second.cursor, null);
+  assert.ok(Date.parse(first.rows.at(-1)!.lastSignIn!) >= Date.parse(second.rows[0].lastSignIn!));
+  const refreshed = await userList(auth, { sort: 'refresh' });
+  assert.deepEqual(refreshed.rows.slice(0, 2).map(row => row.uid), ['p2-newest', 'p2-older']);
+});

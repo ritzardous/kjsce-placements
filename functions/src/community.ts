@@ -20,7 +20,7 @@ function parse<T>(schema: z.ZodType<T>, input: unknown): T {
   return result.data;
 }
 function required(condition: unknown, message: string): asserts condition { if (!condition) throw new HttpsError('failed-precondition', message); }
-const pageInput = z.object({ cursor: cursorSchema, status: z.enum(['','attention','published','draft','pending','approved','changes_requested','rejected']).optional() }).strict();
+const pageInput = z.object({ cursor: cursorSchema, status: z.enum(['', 'attention', 'published', 'draft', 'pending', 'approved', 'changes_requested', 'rejected']).optional() }).strict();
 const normalize = (text: unknown) => String(text || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 function matches(row: DocumentData, filters: DocumentData) {
   const draft = row.draft || row;
@@ -30,7 +30,7 @@ function matches(row: DocumentData, filters: DocumentData) {
     && (!filters.coverage || draft.coverage === filters.coverage)
     && (!filters.outcome || draft.outcome === filters.outcome)
     && (!filters.round || (draft.rounds || []).includes(filters.round))
-    && matchesSearch(text,filters.search);
+    && matchesSearch(text, filters.search);
 }
 async function page(q: Query, fields: string[], direction: 'asc' | 'desc', rawCursor: unknown, accept: (row: DocumentData) => boolean = () => true, size = 20) {
   const cursor = parse(cursorSchema, rawCursor);
@@ -71,14 +71,14 @@ export async function community(db: Firestore, actorValue: Actor | undefined, in
   if (Buffer.byteLength(JSON.stringify(input) || '') > 100000) throw new HttpsError('invalid-argument', 'Request too large.');
   const request = parse(z.object({ action: z.string().max(40), payload: z.record(z.string(), z.unknown()).default({}) }).strict(), input);
   const actor = authorize(actorValue, adminCommunityActions.has(request.action)), value = request.payload;
-  if(['ask','answer'].includes(request.action))throw new HttpsError('failed-precondition','Questions and replies are no longer available.');
+  if (['ask', 'answer'].includes(request.action)) throw new HttpsError('failed-precondition', 'Questions and replies are no longer available.');
   if (notificationActions.has(request.action)) return notificationApi(db, actor.uid, request.action, value);
   switch (request.action) {
     case 'createCompany':
       throw new HttpsError('failed-precondition', 'Add the company in Share Experience and submit it for review.');
 
     case 'syncAccount': {
-      parse(z.object({}).strict(),value);
+      parse(z.object({}).strict(), value);
       required(auth, 'Account sync is unavailable.');
       const account = await auth.getUser(actor.uid);
       if (account.disabled || !account.emailVerified || !account.providerData.some(provider => provider.providerId === 'google.com')) throw new HttpsError('permission-denied', 'Verified Google sign-in is required.');
@@ -95,26 +95,26 @@ export async function community(db: Firestore, actorValue: Actor | undefined, in
       const ref = db.doc(`users/${actor.uid}`);
       await db.runTransaction(async tx => {
         const previous = (await tx.get(ref)).data()?.authProfile;
-        if (!previous || Object.entries(authProfile).some(([key,value]) => previous[key] !== value)) tx.set(ref, { authProfile, profileSyncedAt: Date.now() }, { merge: true });
+        if (!previous || Object.entries(authProfile).some(([key, value]) => previous[key] !== value)) tx.set(ref, { authProfile, profileSyncedAt: Date.now() }, { merge: true });
       });
       return { synced: true };
     }
-    case 'manageSubmission': return manageSubmission(db,actor,value);
+    case 'manageSubmission': return manageSubmission(db, actor, value);
     case 'companyBrowse': {
-      const filters=parse(z.object({company:z.string().max(120).default(''),year:z.string().max(4).default(''),coverage:z.string().max(20).default(''),outcome:z.string().max(30).default(''),search:z.string().max(120).default(''),round:z.string().max(40).default(''),sort:z.enum(['newest','oldest','helpful','detailed','concise']).default('newest'),cursor:cursorSchema}).strict(),value);
-      type Group={id:string;companyKey:string;companyName:string;companyLogo?:string;logoAt:number;count:number;publishedAt:number;score:number};
-      const groups=new Map<string,Group>();
-      for(const row of await publishedCompanyMetadata(db)) {
-        if(!matches(row,filters))continue;
-        row.companyKey=canonicalCompanyKey(row.companyKey || '');row.companyName=canonicalCompanyName(row.companyKey,row.companyName);if(!row.companyKey||!row.companyName)continue;
-        const publishedAt=Number(row.publishedAt)||0;
-        const group:Group=groups.get(row.companyKey)||{id:row.companyKey,companyKey:row.companyKey,companyName:row.companyName,logoAt:-1,count:0,publishedAt:0,score:0};
-        group.count++;group.publishedAt=Math.max(group.publishedAt,publishedAt);group.score+=Number(row.score)||0;
-        if(typeof row.companyLogo==='string'&&row.companyLogo&&publishedAt>=group.logoAt){group.companyLogo=row.companyLogo;group.logoAt=publishedAt;}
-        groups.set(row.companyKey,group);
+      const filters = parse(z.object({ company: z.string().max(120).default(''), year: z.string().max(4).default(''), coverage: z.string().max(20).default(''), outcome: z.string().max(30).default(''), search: z.string().max(120).default(''), round: z.string().max(40).default(''), sort: z.enum(['newest', 'oldest', 'helpful', 'detailed', 'concise']).default('newest'), cursor: cursorSchema }).strict(), value);
+      type Group = { id: string; companyKey: string; companyName: string; companyLogo?: string; logoAt: number; count: number; publishedAt: number; score: number };
+      const groups = new Map<string, Group>();
+      for (const row of await publishedCompanyMetadata(db)) {
+        if (!matches(row, filters)) continue;
+        row.companyKey = canonicalCompanyKey(row.companyKey || ''); row.companyName = canonicalCompanyName(row.companyKey, row.companyName); if (!row.companyKey || !row.companyName) continue;
+        const publishedAt = Number(row.publishedAt) || 0;
+        const group: Group = groups.get(row.companyKey) || { id: row.companyKey, companyKey: row.companyKey, companyName: row.companyName, logoAt: -1, count: 0, publishedAt: 0, score: 0 };
+        group.count++; group.publishedAt = Math.max(group.publishedAt, publishedAt); group.score += Number(row.score) || 0;
+        if (typeof row.companyLogo === 'string' && row.companyLogo && publishedAt >= group.logoAt) { group.companyLogo = row.companyLogo; group.logoAt = publishedAt; }
+        groups.set(row.companyKey, group);
       }
-      const rows=[...groups.values()].map(({logoAt:_logoAt,...group})=>group).sort((a,b)=>(filters.sort==='helpful'?b.score-a.score:filters.sort==='oldest'?a.publishedAt-b.publishedAt:0)||b.publishedAt-a.publishedAt||a.companyName.localeCompare(b.companyName));
-      return {rows,cursor:null,more:false};
+      const rows = [...groups.values()].map(({ logoAt: _logoAt, ...group }) => group).sort((a, b) => (filters.sort === 'helpful' ? b.score - a.score : filters.sort === 'oldest' ? a.publishedAt - b.publishedAt : 0) || b.publishedAt - a.publishedAt || a.companyName.localeCompare(b.companyName));
+      return { rows, cursor: null, more: false };
     }
     case 'browse': {
       const filters = parse(z.object({ company: z.string().max(120).default(''), year: z.string().max(4).default(''), coverage: z.string().max(20).default(''), outcome: z.string().max(30).default(''), search: z.string().max(120).default(''), round: z.string().max(40).default(''), sort: z.enum(['newest', 'oldest', 'helpful', 'detailed', 'concise']).default('newest'), cursor: cursorSchema }).strict(), value);
@@ -132,8 +132,8 @@ export async function community(db: Firestore, actorValue: Actor | undefined, in
       } else if (filters.sort === 'concise') {
         results.rows.sort((a, b) => meaningfulBody(a.draft?.body || a.body || '').length - meaningfulBody(b.draft?.body || b.body || '').length || (b.publishedAt || 0) - (a.publishedAt || 0));
       }
-      const bookmarks = results.rows.length ? await db.getAll(...results.rows.map(row=>db.doc(`procedureBookmarks/${actor.uid}/items/${row.id}`))) : [];
-      return {...results,rows:results.rows.map((row,index)=>({...row,companyKey:canonicalCompanyKey(row.companyKey),companyName:canonicalCompanyName(row.companyKey,row.companyName),saved:bookmarks[index].exists}))};
+      const bookmarks = results.rows.length ? await db.getAll(...results.rows.map(row => db.doc(`procedureBookmarks/${actor.uid}/items/${row.id}`))) : [];
+      return { ...results, rows: results.rows.map((row, index) => ({ ...row, companyKey: canonicalCompanyKey(row.companyKey), companyName: canonicalCompanyName(row.companyKey, row.companyName), saved: bookmarks[index].exists })) };
     }
     case 'bookmark': {
       const data = parse(z.object({ postId: id, saved: z.boolean() }).strict(), value);
@@ -158,20 +158,20 @@ export async function community(db: Firestore, actorValue: Actor | undefined, in
     }
     case 'contributions': {
       const data = parse(pageInput, value);
-      return page(db.collection('procedureSubmissions').where('ownerUid', '==', actor.uid), ['updatedAt'], 'desc', data.cursor, row => !row.deleted && (value.status === 'published' ? row.hasPublished === true : value.status === 'attention' ? ['changes_requested','rejected'].includes(row.status) : !value.status || row.status === value.status));
+      return page(db.collection('procedureSubmissions').where('ownerUid', '==', actor.uid), ['updatedAt'], 'desc', data.cursor, row => !row.deleted && (value.status === 'published' ? row.hasPublished === true : value.status === 'attention' ? ['changes_requested', 'rejected'].includes(row.status) : !value.status || row.status === value.status));
     }
     case 'impact': {
-      parse(z.object({}).strict(),value);
+      parse(z.object({}).strict(), value);
       const submissions = db.collection('procedureSubmissions').where('ownerUid', '==', actor.uid);
       const [total, drafts, pending, approved, votes, questions] = await Promise.all([
         submissions.count().get(), submissions.where('status', '==', 'draft').count().get(), submissions.where('status', '==', 'pending').count().get(), submissions.where('hasPublished', '==', true).count().get(),
         db.collection('procedurePosts').where('authorUid', '==', actor.uid).where('published', '==', true).aggregate({ helpful: (await import('firebase-admin/firestore')).AggregateField.sum('upvotes') }).get(),
         db.collection('procedureQuestions').where('postAuthorUid', '==', actor.uid).where('status', '==', 'visible').where('answered', '==', false).where('replyPending', '==', false).count().get(),
       ]);
-      const deleted=await submissions.where('deleted','==',true).count().get();
-      return { total: total.data().count-deleted.data().count, drafts: drafts.data().count, pending: pending.data().count, published: approved.data().count, helpful: votes.data().helpful || 0, unanswered: questions.data().count };
+      const deleted = await submissions.where('deleted', '==', true).count().get();
+      return { total: total.data().count - deleted.data().count, drafts: drafts.data().count, pending: pending.data().count, published: approved.data().count, helpful: votes.data().helpful || 0, unanswered: questions.data().count };
     }
-    case 'preferences': parse(z.object({}).strict(),value); return (await db.doc(`procedurePreferences/${actor.uid}`).get()).data() || {};
+    case 'preferences': parse(z.object({}).strict(), value); return (await db.doc(`procedurePreferences/${actor.uid}`).get()).data() || {};
     case 'timeline': {
       const data = parse(z.object({ submissionId: id }).strict(), value);
       const submission = await db.doc(`procedureSubmissions/${data.submissionId}`).get();
@@ -189,7 +189,7 @@ export async function community(db: Firestore, actorValue: Actor | undefined, in
     case 'ask': {
       const data = parse(z.object({ postId: id, body: z.string().trim().min(10).max(2000) }).strict(), value);
       const ref = db.collection('procedureQuestions').doc();
-      await db.runTransaction(async tx => { const snapshot=await tx.get(db.doc(`procedurePosts/${data.postId}`));required(snapshot.exists&&snapshot.data()!.published,'Experience is unavailable.');const post=snapshot.data()!;const stamp = await throttle(db, tx, actor.uid, 'question'); tx.create(ref, { ...data, postAuthorUid: post.authorUid, authorUid: actor.uid, authorName: 'Community reader', companyName: post.companyName, status: 'pending', answered: false, replyPending: false, createdAt: Date.now(), updatedAt: Date.now() }); stamp(); });
+      await db.runTransaction(async tx => { const snapshot = await tx.get(db.doc(`procedurePosts/${data.postId}`)); required(snapshot.exists && snapshot.data()!.published, 'Experience is unavailable.'); const post = snapshot.data()!; const stamp = await throttle(db, tx, actor.uid, 'question'); tx.create(ref, { ...data, postAuthorUid: post.authorUid, authorUid: actor.uid, authorName: 'Community reader', companyName: post.companyName, status: 'pending', answered: false, replyPending: false, createdAt: Date.now(), updatedAt: Date.now() }); stamp(); });
       return { id: ref.id, status: 'pending' };
     }
     case 'answer': {
@@ -206,7 +206,7 @@ export async function community(db: Firestore, actorValue: Actor | undefined, in
       return { status: 'pending' };
     }
     case 'report': {
-      const data = parse(z.object({ postId: id, questionId: id.optional(), target: z.enum(['post', 'question', 'answer']), reason: z.enum(['outdated', 'incorrect', 'privacy', 'abuse', 'duplicate']), details: z.string().trim().max(1000).refine(val=>!/<[a-zA-Z\/!]/i.test(val),'HTML tags are not allowed.').refine(value=>!hasHiddenText(value),hiddenTextMessage) }).strict(), value);
+      const data = parse(z.object({ postId: id, questionId: id.optional(), target: z.enum(['post', 'question', 'answer']), reason: z.enum(['outdated', 'incorrect', 'privacy', 'abuse', 'duplicate']), details: z.string().trim().max(1000).refine(val => !/<[a-zA-Z\/!]/i.test(val), 'HTML tags are not allowed.').refine(value => !hasHiddenText(value), hiddenTextMessage) }).strict(), value);
       if (data.target !== 'post') {
         required(data.questionId, 'Select a question.');
         const question = await db.doc(`procedureQuestions/${data.questionId}`).get();
@@ -215,8 +215,8 @@ export async function community(db: Firestore, actorValue: Actor | undefined, in
       }
       const ref = db.doc(`procedureReports/${actor.uid}-${data.target}-${data.questionId || data.postId}`);
       await db.runTransaction(async tx => {
-        const post=await tx.get(db.doc(`procedurePosts/${data.postId}`));
-        required(post.exists&&post.data()!.published,'Experience is unavailable.');
+        const post = await tx.get(db.doc(`procedurePosts/${data.postId}`));
+        required(post.exists && post.data()!.published, 'Experience is unavailable.');
         const previous = await tx.get(ref); if (previous.data()?.status === 'open') return;
         const stamp = await throttle(db, tx, actor.uid, 'report');
         const now = Date.now();
@@ -255,7 +255,7 @@ export async function community(db: Firestore, actorValue: Actor | undefined, in
       return result;
     }
     case 'moderateQuestion': {
-      const data = parse(z.object({ id, target: z.enum(['question', 'answer']), decision: z.enum(['visible', 'hidden']), reason: z.string().trim().min(1).max(1000).refine(value=>!hasHiddenText(value),hiddenTextMessage), updatedAt: z.number() }).strict(), value);
+      const data = parse(z.object({ id, target: z.enum(['question', 'answer']), decision: z.enum(['visible', 'hidden']), reason: z.string().trim().min(1).max(1000).refine(value => !hasHiddenText(value), hiddenTextMessage), updatedAt: z.number() }).strict(), value);
       await db.runTransaction(async tx => {
         const ref = db.doc(`procedureQuestions/${data.id}`), question = await tx.get(ref);
         required(question.exists && question.data()!.updatedAt === data.updatedAt, 'This discussion changed. Refresh before moderating.');
@@ -274,7 +274,7 @@ export async function community(db: Firestore, actorValue: Actor | undefined, in
       }); return { moderated: true };
     }
     case 'resolveReport': {
-      const data = parse(z.object({ id, action: z.enum(['dismiss', 'request_correction', 'hide']), reason: z.string().trim().min(1).max(1000).refine(value=>!hasHiddenText(value),hiddenTextMessage), updatedAt: z.number() }).strict(), value);
+      const data = parse(z.object({ id, action: z.enum(['dismiss', 'request_correction', 'hide']), reason: z.string().trim().min(1).max(1000).refine(value => !hasHiddenText(value), hiddenTextMessage), updatedAt: z.number() }).strict(), value);
       await db.runTransaction(async tx => {
         const ref = db.doc(`procedureReports/${data.id}`), report = await tx.get(ref);
         required(report.exists && report.data()!.status === 'open' && report.data()!.updatedAt === data.updatedAt, 'This report was already handled or changed. Refresh the inbox.');
@@ -294,7 +294,7 @@ export async function community(db: Firestore, actorValue: Actor | undefined, in
         const selfReport = post.exists && post.data()!.authorUid === row.reporterUid && data.action !== 'dismiss';
         writeNotification(db, tx, row.reporterUid, `report-outcome:${data.id}:${row.updatedAt}`, { type: selfReport ? data.action === 'hide' ? 'content_hidden' : 'correction_requested' : 'report_reviewed', title: selfReport ? data.action === 'hide' ? 'Reported content hidden' : 'Correction requested' : 'Report reviewed', message: selfReport ? data.reason : data.action === 'hide' ? 'The reported content was hidden following review.' : data.action === 'request_correction' ? 'The contributor has been asked to review and correct the content.' : 'Your report was reviewed. No content change was made.', submissionId: row.postId, reportId: data.id, entityType: selfReport ? 'submission' : 'report', entityId: selfReport ? row.postId : data.id, companyName: row.companyName || '', ...(selfReport ? { revision: post.data()!.revision } : {}) });
       });
-      if(data.action==='hide')invalidateCompanyDiscovery(db);
+      if (data.action === 'hide') invalidateCompanyDiscovery(db);
       return { resolved: true };
     }
     case 'overview': {

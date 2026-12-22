@@ -9,24 +9,22 @@ import {procedureError} from '../procedures/procedures-api';
 import {useSessionState} from '../app/use-session-state';
 type UserRow={uid:string;name:string;email:string;role:string;disabled:boolean;createdAt:string;lastSignIn:string|null;lastTokenRefresh?:string|null;verified:boolean};
 type UserDetail=UserRow&{canAssignRoles?:boolean;accessVersion:number;suspended:boolean;contributions:number;reports:number};
+type UserSort = 'directory' | 'sign-in' | 'refresh';
 export function AdminUsers(){
   const [revision,setRevision] = useState(0);
   const resultTrigger=useRef<HTMLButtonElement|null>(null);
   const {user}=useAuth();
-  const [paging,setPaging]=useSessionState<{query:string;cursor:string|null}>(`admin-users:${user?.uid||'anon'}`,{query:'',cursor:null});
+  const [paging,setPaging]=useSessionState<{query:string;cursor:string|null;sort?:UserSort}>(`admin-users:${user?.uid||'anon'}`,{query:'',cursor:null,sort:'directory'});
+  const sort: UserSort = paging.sort === 'sign-in' || paging.sort === 'refresh' ? paging.sort : 'directory';
   const [search,setSearch]=useState(paging.query),[selected,setSelected]=useState('');
   const [visibleMatches, setVisibleMatches] = useState(50);
-  const [sort, setSort] = useState('directory');
-  const state=useAdminQuery<{rows:UserRow[];cursor:string|null;scanned:number}>('users',{search:paging.query,...(paging.cursor?{cursor:paging.cursor}:{})});
+  const state=useAdminQuery<{rows:UserRow[];cursor:string|null;scanned:number;limited?:boolean}>('users',{search:paging.query,sort,...(paging.cursor?{cursor:paging.cursor}:{})});
   const results = state.data;
   const isSearch = Boolean(paging.query);
-  const sortField = sort === 'refresh' ? 'lastTokenRefresh' : sort === 'sign-in' ? 'lastSignIn' : null;
-  const orderedRows = sortField && results ? [...results.rows].sort((a,b) =>
-    (Date.parse(b[sortField] ?? '') || 0) - (Date.parse(a[sortField] ?? '') || 0)) : results?.rows;
-  function openPage(query: string, cursor: string | null = null) {
+  function openPage(query: string, cursor: string | null = null, nextSort: UserSort = sort) {
     setSelected('');
     setVisibleMatches(50);
-    setPaging({query,cursor});
+    setPaging({query,cursor,sort:nextSort});
   }
   return <section>
     <AccountInsights key={revision}/>
@@ -42,15 +40,15 @@ export function AdminUsers(){
         <QueryState state={state}>{results && <>
           <p className="procedure-note" role="status">{isSearch
             ? `${results.rows.length} ${results.rows.length === 1 ? 'match' : 'matches'} among ${results.scanned.toLocaleString()} checked`
-            : `${results.rows.length} accounts on this page`}</p>
-          {results.rows.length > 1 && <label className="workspace-toolbar">Sort these results
-            <select value={sort} onChange={event=>{setSort(event.target.value);setVisibleMatches(50);}}>
+            : `${results.rows.length} accounts on this page${results.limited ? ` (sorted from first ${results.scanned.toLocaleString()})` : ''}`}</p>
+          <label className="workspace-toolbar">Sort accounts
+            <select value={sort} onChange={event=>openPage(paging.query,null,event.target.value as UserSort)}>
               <option value="directory">Directory order</option>
               <option value="sign-in">Most recent sign-in</option>
               <option value="refresh">Most recent token refresh</option>
             </select>
-          </label>}
-          <ul className="admin-record-list admin-user-results">{orderedRows?.slice(0,visibleMatches).map(row=>
+          </label>
+          <ul className="admin-record-list admin-user-results">{results.rows.slice(0,visibleMatches).map(row=>
             <li key={row.uid}><button type="button" aria-pressed={selected===row.uid} onClick={event=>{resultTrigger.current=event.currentTarget;setSelected(row.uid);}}>
               <strong>{row.name||'Unnamed account'}</strong><span>{row.email||row.uid}</span>
               <small>Last sign-in · {adminDate(row.lastSignIn)}</small>

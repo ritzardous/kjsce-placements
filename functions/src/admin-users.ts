@@ -48,8 +48,19 @@ export async function accountStats(auth: Auth) {
 }
 
 const normalizeSearch = (value?: string) => (value ?? '').normalize('NFKC').toLowerCase();
+const userSortSchema = z.enum(['directory', 'sign-in', 'refresh']).default('directory');
+type UserSort = z.infer<typeof userSortSchema>;
+function sortUsers(users: UserRecord[], sort: UserSort) {
+  if (sort === 'directory') return users;
+  const field = sort === 'refresh' ? 'lastRefreshTime' : 'lastSignInTime';
+  const time = (user: UserRecord) => {
+    const value = Date.parse(user.metadata?.[field] ?? '');
+    return Number.isFinite(value) ? value : 0;
+  };
+  return [...users].sort((a, b) => time(b) - time(a) || a.uid.localeCompare(b.uid));
+}
 export async function userList(auth:Auth,input:unknown) {
-  const {search,cursor} = parse(z.object({search:z.string().trim().max(254).default(''),cursor:after}).strict(),input);
+  const {search,cursor,sort} = parse(z.object({search:z.string().trim().max(254).default(''),cursor:after,sort:userSortSchema}).strict(),input);
   const exactEmail = z.email().safeParse(search).success;
   if (search && !cursor && (exactEmail || search.length <= 128)) {
     try {
@@ -59,14 +70,36 @@ export async function userList(auth:Auth,input:unknown) {
       if ((error as {code?:string}).code !== 'auth/user-not-found') throw error;
     }
   }
+  if (!search && sort !== 'directory') {
+    let offset = 0;
+    if (cursor) {
+      const match = /^offset:(\d+)$/.exec(cursor);
+      requireValue(match, 'Invalid page cursor. Start from the first page.');
+      offset = Number(match[1]);
+    }
+    const all: UserRecord[] = [];
+    let pageToken: string | undefined;
+    do {
+      const page = await auth.listUsers(Math.min(1000, 5000 - all.length), pageToken);
+      all.push(...page.users);
+      pageToken = page.pageToken;
+    } while (pageToken && all.length < 5000);
+    const sorted = sortUsers(all, sort);
+    return {
+      rows: sorted.slice(offset, offset + 50).map(safeUser),
+      cursor: offset + 50 < sorted.length ? `offset:${offset + 50}` : null,
+      scanned: all.length,
+      ...(pageToken ? { limited: true } : {}),
+    };
+  }
   const result = await auth.listUsers(search ? 1000 : 50, cursor);
   const query = normalizeSearch(search);
-  const rows = result.users.filter(user => !query || [
+  const matched = result.users.filter(user => !query || [
     user.displayName, user.email, user.uid,
     ...user.providerData.filter(provider => provider.providerId === 'google.com')
       .flatMap(provider => [provider.displayName, provider.email]),
-  ].some(value => normalizeSearch(value).includes(query))).map(safeUser);
-  return {rows,cursor:result.pageToken ?? null,scanned:result.users.length};
+  ].some(value => normalizeSearch(value).includes(query)));
+  return {rows:sortUsers(matched, sort).map(safeUser),cursor:result.pageToken ?? null,scanned:result.users.length};
 }
 export async function userDetail(db:Firestore,auth:Auth,actor:Actor,input:unknown) {
   const {uid}=parse(z.object({uid:id}).strict(),input);const [user,access,contributions,reports]=await Promise.all([auth.getUser(uid),db.doc(`accountAccess/${uid}`).get(),db.collection('procedureSubmissions').where('ownerUid','==',uid).count().get(),db.collection('procedureReports').where('reporterUid','==',uid).count().get()]);
