@@ -2,7 +2,7 @@
 .mobile-app-nav, .dashboard-mobile-menu { display:none; }
 @media (max-width:720px) {
   :root { --ink-faint:#706d65; }
-  html { scroll-padding-top:16px; scroll-padding-bottom:100px; }
+  html { scroll-padding-top:16px; scroll-padding-bottom:100px; -webkit-tap-highlight-color:transparent; }
   body { font-size:15px; line-height:1.65; -webkit-text-size-adjust:100%; }
   .portal-shell, #app { padding-bottom:calc(76px + env(safe-area-inset-bottom)); min-height:100dvh; }
   .mobile-app-nav {
@@ -47,7 +47,6 @@
   .dashboard-mobile-menu nav { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; padding:4px 0 16px; }
   .dashboard-mobile-menu nav a { min-height:48px; display:flex; align-items:center; padding:10px 12px; font-size:13px; border:1px solid var(--line-soft); border-radius:4px; }
   .dashboard-mobile-menu nav a[aria-current=page] { color:var(--accent); background:var(--accent-soft); border-color:var(--accent); }
-  :is(button, input, select, textarea, summary, a) { -webkit-tap-highlight-color:#1b4cff18; }
   button, .action-button, .chip, .role-chip, .branch-chip, .footer-source-btn, .back-link { min-height:44px; }
   .back-link { display:inline-flex; align-items:center; }
   :is(input, select, textarea):not([type=checkbox]):not([type=radio]) { font-size:16px; }
