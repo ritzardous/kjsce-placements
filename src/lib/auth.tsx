@@ -4,6 +4,7 @@ import { firebaseMessage, getFirebase } from './firebase';
 import { withTimeout } from './request-timeout';
 import { trackProductEvent } from './analytics';
 import { syncGoogleProfile } from './account-profile';
+import { clearUserStoredCaches } from './persistent-cache';
 import { useBackgroundSync } from './background-sync';
 
 type AuthState = { user: User | null; ready: boolean; allowed: boolean; admin: boolean; busy: boolean; error: string; profileError: boolean; login: () => Promise<void>; logout: () => Promise<void>; betaLogin: (role: string) => Promise<void> };
@@ -45,7 +46,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const unsubscribe = onIdTokenChanged(auth, current => {
         const request = ++revision;
         clearTimeout(startupTimer);
-        if (identity !== current?.uid) { setReady(false); setAllowed(false); setAdmin(false); }
+        if (identity !== current?.uid) {
+          if (identity) clearUserStoredCaches(current?.uid);
+          else if (current?.uid) clearUserStoredCaches(current.uid);
+          setReady(false); setAllowed(false); setAdmin(false);
+        }
         identity = current?.uid; setUser(current);
         void (async () => {
           try {
@@ -102,6 +107,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   });
   const logout = () => act(async () => {
     await signOut(getFirebase().auth);
+    clearUserStoredCaches();
     trackProductEvent('logout');
     location.hash = '#landing';
   });

@@ -42,6 +42,9 @@ import {
 } from "./procedures-api";
 import {
   community,
+  readCachedPost,
+  rememberCachedPost,
+  removeCachedPost,
   usePaged,
   safeStored,
   storeSession,
@@ -696,48 +699,75 @@ function ReportForm({
 export function PostDetail({ id }: { id: string }) {
   const { user } = useAuth(),
     votePending = useRef(false);
-  const [post, setPost] = useState<ProcedurePost | null>(null),
-    [loading, setLoading] = useState(true),
+  const initialPost = readCachedPost(user?.uid, id);
+  const [post, setPost] = useState<ProcedurePost | null>(initialPost),
+    [loading, setLoading] = useState(!initialPost),
     [error, setError] = useState(""),
     [myVote, setMyVote] = useState(0),
     [busy, setBusy] = useState(false),
     [shareMessage, setShareMessage] = useState("");
   useAnalyticsContent('experience', post?.published ? id : undefined, post?.companyKey ?? '');
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setError(
-        "Connection is taking longer than expected. Reconnecting automatically…",
-      );
+    const cached = readCachedPost(user?.uid, id);
+    let hasCached = Boolean(cached);
+    if (cached) {
+      setPost(cached);
       setLoading(false);
+      setError("");
+    } else {
+      setPost(null);
+      setLoading(true);
+      setError("");
+    }
+    const timer = setTimeout(() => {
+      if (!hasCached) {
+        setError("Connection is taking longer than expected. Reconnecting automatically…");
+        setLoading(false);
+      }
     }, 15000);
     const stop = onSnapshot(
       doc(getFirebase().db, "procedurePosts", id),
       (snap) => {
         clearTimeout(timer);
         setError("");
-        setPost(
-          snap.exists()
-            ? ({
-                ...snap.data(),
-                companyKey: canonicalCompanyKey(snap.data()!.companyKey),
-                companyName: canonicalCompanyName(
-                  snap.data()!.companyKey,
-                  snap.data()!.companyName,
-                ),
-                id,
-              } as ProcedurePost)
-            : null,
-        );
+        if (!snap.exists()) {
+          hasCached = false;
+          removeCachedPost(user?.uid, id);
+          setPost(null);
+          setLoading(false);
+          return;
+        }
+        const normalized = {
+          ...snap.data(),
+          companyKey: canonicalCompanyKey(snap.data()!.companyKey),
+          companyName: canonicalCompanyName(
+            snap.data()!.companyKey,
+            snap.data()!.companyName,
+          ),
+          id,
+        } as ProcedurePost;
+        if (normalized.published) {
+          hasCached = true;
+          rememberCachedPost(user?.uid, normalized);
+        } else {
+          hasCached = false;
+          removeCachedPost(user?.uid, id);
+        }
+        setPost(normalized);
         setLoading(false);
       },
       (cause) => {
         clearTimeout(timer);
-        setPost(null);
-        setError(
-          (cause as { code?: string }).code?.includes("permission-denied")
-            ? "This experience is unavailable or has been unpublished."
-            : procedureError(cause),
-        );
+        const denied = (cause as { code?: string }).code?.includes("permission-denied");
+        if (denied || !hasCached) {
+          if (denied) removeCachedPost(user?.uid, id);
+          setPost(null);
+          setError(
+            denied
+              ? "This experience is unavailable or has been unpublished."
+              : procedureError(cause),
+          );
+        }
         setLoading(false);
       },
     );
@@ -745,7 +775,7 @@ export function PostDetail({ id }: { id: string }) {
       clearTimeout(timer);
       stop();
     };
-  }, [id]);
+  }, [id, user?.uid]);
   useEffect(() => {
     if (!post?.published || !user) return;
     return onSnapshot(
@@ -755,9 +785,10 @@ export function PostDetail({ id }: { id: string }) {
       },
       (cause) => {
         if ((cause as { code?: string }).code?.includes("permission-denied")) {
+          removeCachedPost(user.uid, id);
           setPost(null);
           setError("This experience is unavailable or has been unpublished.");
-        } else setError(procedureError(cause));
+        }
       },
     );
   }, [id, post?.published, user]);

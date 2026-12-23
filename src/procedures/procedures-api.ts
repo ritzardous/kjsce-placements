@@ -5,6 +5,7 @@ import { companyDirectoryPath, companyDirectorySchema } from '../../shared/compa
 import { httpsCallable } from 'firebase/functions';
 import { collection, doc, getDoc, getDocs, limit, onSnapshot, orderBy, query, startAfter, where, type DocumentData, type QueryConstraint, type QueryDocumentSnapshot } from 'firebase/firestore';
 import { getFirebase } from '../lib/firebase';
+import { readStoredJson, removeStoredKey, userCacheKey, writeStoredJson } from '../lib/persistent-cache';
 import { withTimeout } from '../lib/request-timeout';
 import { meaningfulBody, type ProcedureCompany, type ProcedureDraft, type ProcedurePost, type ProcedureSubmission } from '../../shared/procedures';
 
@@ -26,22 +27,49 @@ export async function callProcedure<T>(name: string, data: unknown, timeout = 20
   }
   return result.data;
 }
+const COMPANY_STORAGE_TTL = 15 * 60 * 1000;
+type StoredCompanies = { savedAt: number; companies: ProcedureCompany[] };
 const companyCache = new Map<string, {at:number;request:Promise<ProcedureCompany[]>}>();
+
+export function readCachedCompanies(uid: string): { companies: ProcedureCompany[]; fresh: boolean } | null {
+  if (!uid) return null;
+  const stored = readStoredJson<StoredCompanies>(userCacheKey(uid, 'companies'));
+  if (!stored || typeof stored.savedAt !== 'number' || !Array.isArray(stored.companies) || !stored.companies.length) return null;
+  return { companies: stored.companies, fresh: Date.now() - stored.savedAt < COMPANY_STORAGE_TTL };
+}
+
 export function procedureCompanies(live=false):Promise<ProcedureCompany[]> {
   if(readConservation&&!live)return Promise.resolve(bundledCompanies);
   const {db,auth}=getFirebase(), key=auth.currentUser?.uid || '', cached=companyCache.get(key);
-  if(cached && Date.now()-cached.at<300000) return cached.request;
+  if(!live && cached && Date.now()-cached.at<300000) return cached.request;
+  const disk = !live ? readCachedCompanies(key) : null;
+  if (disk?.fresh) {
+    const resolved = Promise.resolve(disk.companies);
+    companyCache.set(key, { at: Date.now(), request: resolved });
+    return resolved;
+  }
   const request=(async()=>{
     try {
-      const compact=await withTimeout(getDoc(doc(db,companyDirectoryPath)));
-      if(compact.exists())return companyDirectorySchema.parse(compact.data()).companies;
-    } catch(cause) {
-      if((cause as {code?:string})?.code!=='permission-denied')throw cause;
-      // Compatibility with deployments whose directory rules are not released yet.
+      try {
+        const compact=await withTimeout(getDoc(doc(db,companyDirectoryPath)));
+        if(compact.exists()) {
+          const companies = companyDirectorySchema.parse(compact.data()).companies;
+          rememberProcedureCompanies(companies);
+          return companies;
+        }
+      } catch(cause) {
+        if((cause as {code?:string})?.code!=='permission-denied')throw cause;
+        // Compatibility with deployments whose directory rules are not released yet.
+      }
+      const result=await withTimeout(getDocs(query(collection(db,'procedureCompanies'),orderBy('name'))));
+      const raw=result.docs.map(d=>({...d.data(),key:d.id}) as ProcedureCompany);
+      const merged = mergeCompanyDirectory(raw).map(row=>({...row,hiring:raw.find(value=>value.key===row.key)?.hiring}));
+      rememberProcedureCompanies(merged);
+      return merged;
+    } catch (cause) {
+      if (disk?.companies.length && !(cause as { code?: string })?.code?.includes('permission-denied')) return disk.companies;
+      throw cause;
     }
-    const result=await withTimeout(getDocs(query(collection(db,'procedureCompanies'),orderBy('name'))));
-    const raw=result.docs.map(d=>({...d.data(),key:d.id}) as ProcedureCompany);
-    return mergeCompanyDirectory(raw).map(row=>({...row,hiring:raw.find(value=>value.key===row.key)?.hiring}));
   })();
   const entry={at:Date.now(),request};companyCache.set(key,entry);
   while(companyCache.size>6)companyCache.delete(companyCache.keys().next().value!);
@@ -78,6 +106,13 @@ export async function loadProcedurePosts(filters: PostFilters, cursor?: QueryDoc
 
 export function rememberProcedureCompanies(rows: ProcedureCompany[]) {
   const uid = getFirebase().auth.currentUser?.uid;
-  if (uid) companyCache.set(uid, {at:Date.now(),request:Promise.resolve(rows)});
+  if (uid) {
+    companyCache.set(uid, { at: Date.now(), request: Promise.resolve(rows) });
+    writeStoredJson(userCacheKey(uid, 'companies'), { savedAt: Date.now(), companies: rows });
+  }
 }
-export function invalidateCompanyDirectory() { companyCache.clear(); }
+export function invalidateCompanyDirectory() {
+  companyCache.clear();
+  const uid = getFirebase().auth.currentUser?.uid;
+  if (uid) removeStoredKey(userCacheKey(uid, 'companies'));
+}
