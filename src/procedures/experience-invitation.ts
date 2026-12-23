@@ -17,10 +17,3 @@ export function experienceInviteUrl(base:string,company:{key:string;name:string}
 export function experienceInviteMessage(company:{name:string}) {
   return `Hi! Could you share your ${company.name} interview experience on placd.xyz? It would really help others preparing for their interviews.`;
 }
-export function experienceInviteShareData(base:string,company:{key:string;name:string},mobile=false):ShareData {
-  const title=`Share your ${company.name} experience`;
-  const text=experienceInviteMessage(company);
-  const url=experienceInviteUrl(base,company);
-  // Desktop OS share sheets (notably Windows) drop `text` whenever `url` is supplied separately.
-  return mobile ? {title,text,url} : {title,text:`${text}\n\n${url}`};
-}
