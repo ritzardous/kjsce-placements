@@ -5,10 +5,11 @@ import { SeasonStatus } from '../ui/SeasonStatus';
 import { SourceNotes } from './SourceNotes';
 import {AppUtilities} from '../ui/AppUtilities';
 import { FetchLoader } from '../ui/FetchLoader';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { DashboardResponse } from '../../shared/statistics';
 import { useBackgroundSync } from '../lib/background-sync';
 import { loadDashboard, watchDashboardVersion } from './repository';
+import { CANDIDATE_SEARCH_EVENT } from '../search/global-search';
 import { firebaseMessage } from '../lib/firebase';
 import type { Route } from '../app/routing';
 import { PageBack, AppHeader, PortalFooter } from '../app/Portal';
@@ -19,24 +20,56 @@ import { Branches, Companies, CompanyDetail, CareerExplorer, Overview, initialCo
 
 import {statisticsSections as nav} from '../app/statistics-navigation';
 const sectionIcons: Record<string,IconName> = {overview:'chart',companies:'building',branches:'branches',explore:'compass'};
+function readPendingCandidateFilters(page: string, year: number): CandidateFilters | null {
+  try {
+    if (page !== 'candidates' || sessionStorage.getItem('candidate-search-year') !== String(year)) return null;
+    const search = sessionStorage.getItem('candidate-search-text') ?? '';
+    const role = sessionStorage.getItem('candidate-search-role') || null;
+    return { search, role };
+  } catch {
+    return null;
+  }
+}
+
+function clearPendingCandidateFilters() {
+  try {
+    sessionStorage.removeItem('candidate-search-year');
+    sessionStorage.removeItem('candidate-search-text');
+    sessionStorage.removeItem('candidate-search-role');
+  } catch { /* Search can still be entered manually. */ }
+}
+
 export default function Dashboard({ route }: { route: Route }) {
   const [data, setData] = useState<DashboardResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [companyFilters, setCompanyFilters] = useState(initialCompanyFilters);
-  const [candidateFilters, setCandidateFilters] = useState<CandidateFilters>({ search: '', role: null });
+  const [candidateFilters, setCandidateFilters] = useState<CandidateFilters>(() => readPendingCandidateFilters(route.page, route.year) ?? { search: '', role: null });
+  const lastYearRef = useRef(route.year);
   useEffect(() => {
-    setCompanyFilters(initialCompanyFilters);
-    let search = '';
-    try {
-      if (route.page === 'candidates' && sessionStorage.getItem('candidate-search-year') === String(route.year)) {
-        search = sessionStorage.getItem('candidate-search-text') ?? '';
-        sessionStorage.removeItem('candidate-search-year');
-        sessionStorage.removeItem('candidate-search-text');
-      }
-    } catch { /* Search can still be entered manually. */ }
-    setCandidateFilters({ search, role: null });
+    const pending = readPendingCandidateFilters(route.page, route.year);
+    if (pending) {
+      setCandidateFilters(pending);
+      clearPendingCandidateFilters();
+    } else if (lastYearRef.current !== route.year) {
+      setCandidateFilters({ search: '', role: null });
+    }
+    if (lastYearRef.current !== route.year) {
+      setCompanyFilters(initialCompanyFilters);
+      lastYearRef.current = route.year;
+    }
     document.title = `Placement Statistics @ KJSCE '${String(route.year).slice(-2)}`;
+  }, [route.year, route.page]);
+  useEffect(() => {
+    const applySearch = (event: Event) => {
+      const detail = (event as CustomEvent<{ year?: number; search?: string; role?: string | null }>).detail;
+      if (detail?.year === route.year && (typeof detail.search === 'string' || typeof detail.role === 'string')) {
+        clearPendingCandidateFilters();
+        setCandidateFilters({ search: detail.search ?? '', role: detail.role ?? null });
+      }
+    };
+    window.addEventListener(CANDIDATE_SEARCH_EVENT, applySearch);
+    return () => window.removeEventListener(CANDIDATE_SEARCH_EVENT, applySearch);
   }, [route.year]);
   useEffect(() => {
     let active = true;

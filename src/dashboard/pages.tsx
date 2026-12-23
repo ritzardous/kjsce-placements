@@ -6,6 +6,7 @@ import { trackFilter, trackProductEvent } from '../lib/analytics';
 import { companyAnalytics } from '../lib/analytics-events';
 import { useAnalyticsContent, useAnalyticsSearch } from '../lib/analytics-hooks';
 import { useCompanyExperienceCount } from '../procedures/useCompanyExperiences';
+import { CANDIDATE_FOCUS_EVENT, CANDIDATE_FOCUS_STORAGE_KEY } from '../search/global-search';
 import { canonicalCompanyKey } from '../../shared/company-identity';
 import { highestCtcCompanies, recordedSelectionCtc } from '../../shared/statistics';
 import { companyMatchScore, matchesSearch } from '../../shared/search';
@@ -220,6 +221,46 @@ export function CompanyDetail({ company: c, year }: { company: Company | undefin
       try { sessionStorage.setItem('return-company-key', c.key); } catch { }
     }
   }, [c?.key]);
+  useEffect(() => {
+    if (!c?.key) return;
+    const companyCanonical = canonicalCompanyKey(c.key);
+    let highlightTimer: number | undefined;
+    const scrollToCandidate = (target: { year?: number; companyKey?: string; roll?: string; name?: string } | null) => {
+      if (!target || target.year !== year || canonicalCompanyKey(target.companyKey || '') !== companyCanonical) return;
+      const roll = String(target.roll || '').trim();
+      const nameLower = String(target.name || '').trim().toLowerCase();
+      requestAnimationFrame(() => {
+        const rows = Array.from(document.querySelectorAll<HTMLTableRowElement>('.announcement-block tbody tr'));
+        const matched = rows.find(row => {
+          const rowId = row.id || '';
+          if (roll && rowId.startsWith(`row-${roll}-`)) return true;
+          const cellName = row.querySelector('.candidate-row-name')?.textContent?.trim().toLowerCase();
+          return Boolean(nameLower && cellName === nameLower);
+        });
+        if (!matched) return;
+        try { sessionStorage.removeItem(CANDIDATE_FOCUS_STORAGE_KEY); } catch { }
+        for (const previous of document.querySelectorAll('.announcement-block tbody tr.is-search-highlight')) {
+          previous.classList.remove('is-search-highlight');
+        }
+        matched.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        matched.classList.add('is-search-highlight');
+        window.clearTimeout(highlightTimer);
+        highlightTimer = window.setTimeout(() => matched.classList.remove('is-search-highlight'), 2600);
+      });
+    };
+    try {
+      const stored = JSON.parse(sessionStorage.getItem(CANDIDATE_FOCUS_STORAGE_KEY) || 'null');
+      scrollToCandidate(stored);
+    } catch { }
+    const onFocusCandidate = (event: Event) => {
+      scrollToCandidate((event as CustomEvent<{ year?: number; companyKey?: string; roll?: string; name?: string }>).detail);
+    };
+    window.addEventListener(CANDIDATE_FOCUS_EVENT, onFocusCandidate);
+    return () => {
+      window.removeEventListener(CANDIDATE_FOCUS_EVENT, onFocusCandidate);
+      window.clearTimeout(highlightTimer);
+    };
+  }, [c?.key, year]);
   const backHref = pageHref(routeHref('companies', year), storedPage(`statistics-companies-page:${year}`));
   const { hasExperiences, loading: experiencesLoading } = useCompanyExperienceCount(c?.key);
   if (!c) return <Empty title="Company not found"><a href={backHref}>← Back to Companies</a></Empty>;
@@ -266,8 +307,12 @@ export function Candidates({ statistics: s, filters, setFilters }: { statistics:
     if (next.campus !== filters.campus) trackFilter('campus', Boolean(next.campus && next.campus !== 'ALL'));
     setPage(1); setFilters(next);
   };
+  const topRoles = s.roles.slice(0, 10);
+  const extraActiveRole = filters.role && !topRoles.some(r => r.label === filters.role)
+    ? { label: filters.role, value: filtered.length }
+    : null;
   return <Section title="Candidates and roles" note={`${s.summary.selections} candidate selections recorded (not unique students)`}>
-    <div className="role-summary">{s.roles.slice(0, 10).map(r => <button key={r.label} className={'role-chip ' + (filters.role === r.label ? 'active' : '')} aria-pressed={filters.role === r.label} onClick={() => update({ ...filters, role: filters.role === r.label ? null : r.label, search: '' })}><span>{r.label}</span><span className="rc-n">{r.value}</span></button>)}</div>
+    <div className="role-summary">{extraActiveRole && <button key={extraActiveRole.label} className="role-chip active" aria-pressed="true" onClick={() => update({ ...filters, role: null, search: '' })}><span>{extraActiveRole.label}</span><span className="rc-n">{extraActiveRole.value}</span></button>}{topRoles.map(r => <button key={r.label} className={'role-chip ' + (filters.role === r.label ? 'active' : '')} aria-pressed={filters.role === r.label} onClick={() => update({ ...filters, role: filters.role === r.label ? null : r.label, search: '' })}><span>{r.label}</span><span className="rc-n">{r.value}</span></button>)}</div>
     <div className="controls"><div className="search-box"><AppIcon name="search" /><input aria-label="Search candidates" placeholder="Search name, roll no., branch, role or company…" value={filters.search} onChange={e => update({ ...filters, search: e.target.value, role: null })} /></div><div className="result-count">{filtered.length} / {s.candidates.length}</div></div>
     {hasCampus && <label className="campus-filter">Campus status <select className="filter" aria-label="Campus status" value={filters.campus ?? 'ALL'} onChange={e => update({ ...filters, campus: e.target.value })}><option value="ALL">All selections</option><option>On campus</option><option>Off campus</option></select></label>}
     {!filtered.length && filters.search.trim() ? <OtherBatchMatches year={s.batch.year} query={filters.search.trim()} kind="candidates" /> : <Table rows={filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)} columns={hasCampus ? [...candidateColumns, { label: 'Campus', render: c => c.campus ?? 'Not provided' }] : candidateColumns} rowKey={(c, i) => `${c.placementId}-${c.roll}-${i}`} />}

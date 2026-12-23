@@ -14,6 +14,7 @@ import '../styles/notifications.css';
 import '../styles/data-quality.css';
 import '../styles/workspace-identity.css';
 import '../styles/product-header.css';
+import '../styles/global-search.css';
 import '../styles/product-footer.css';
 import '../styles/loading.css';
 import '../styles/internal-pages.css';
