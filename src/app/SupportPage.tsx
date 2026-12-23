@@ -6,7 +6,7 @@ import { ProjectReturn } from './ProjectReturn';
 import '../styles/developer-note.css';
 import '../styles/support.css';
 
-const sponsorshipEmail = 'mailto:riteshjha.exe@gmail.com,sakshamvarshney0701@gmail.com?subject=Let%27s%20talk%20about%20sponsoring%20placd.xyz';
+const sponsorshipEmail = 'mailto:hello@placd.xyz?subject=Let%27s%20talk%20about%20sponsoring%20placd.xyz';
 
 export default function SupportPage({ signedIn }: { signedIn: boolean }) {
   const home = signedIn ? '#home' : '#landing';

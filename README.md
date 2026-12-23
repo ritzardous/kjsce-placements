@@ -91,4 +91,6 @@ For vulnerabilities, follow [SECURITY.md](SECURITY.md). Keep credentials and per
 
 Original project code and documentation are available under the [MIT License](LICENSE). Third-party logos, placement source material, personal records and user contributions retain their separate rights; the code license does not grant permission to reuse them. Bundled Lora fonts use the [SIL Open Font License](public/fonts/lora/OFL.txt).
 
-Built by **Ritesh and Saksham**, with thanks to the students and alumni who shared their experiences, supported the [original dashboard](https://placementsatkjsce-26.vercel.app/), and helped this project grow. placd.xyz is an independent student project. Read [our story, sources and privacy notes](https://placd.xyz/#about).
+Project enquiries, support, and sponsorships go to [hello@placd.xyz](mailto:hello@placd.xyz).
+
+Built by [**Ritesh**](mailto:ritesh@placd.xyz) and [**Saksham**](mailto:saksham@placd.xyz), with thanks to the students and alumni who shared their experiences, supported the [original dashboard](https://placementsatkjsce-26.vercel.app/), and helped this project grow. placd.xyz is an independent student project. Read [our story, sources and privacy notes](https://placd.xyz/#about).

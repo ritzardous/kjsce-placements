@@ -29,8 +29,8 @@ test('footer opens the note and alumni card omits decorative clutter', async ({p
 
 test('personal sections come first and the return link stays available throughout the note',async ({page})=>{
   await page.goto('/#about');
-  await expect(page.getByRole('link',{name:'riteshjha.exe@gmail.com'})).toHaveAttribute('href','mailto:riteshjha.exe@gmail.com');
-  await expect(page.getByRole('link',{name:'sakshamvarshney0701@gmail.com'})).toHaveAttribute('href','mailto:sakshamvarshney0701@gmail.com');
+  await expect(page.getByRole('link',{name:'ritesh@placd.xyz'})).toHaveAttribute('href','mailto:ritesh@placd.xyz');
+  await expect(page.getByRole('link',{name:'saksham@placd.xyz'})).toHaveAttribute('href','mailto:saksham@placd.xyz');
   await expect(page.getByRole('link',{name:'Explore the code on GitHub'})).toHaveAttribute('href','https://github.com/ritzardous/kjsce-placements');
   expect(await page.locator('.developer-note>section').evaluateAll(sections=>sections.map(s=>s.id))).toEqual(['note-story','note-contact','note-sources','note-privacy','note-terms']);
   const back=page.getByRole('link',{name:'Back to placd.xyz',exact:true});
@@ -47,9 +47,9 @@ test('feedback invitation is public, readable on phones and links to email and G
   await page.goto('/#about/feedback');
   const section=page.locator('#note-contact');
   await expect(section.getByRole('heading',{name:'Hi, we’re Ritesh and Saksham.'})).toBeInViewport();
-  const email=new URL((await section.getByRole('link',{name:'write to us both'}).getAttribute('href'))!);
+  const email=new URL((await section.getByRole('link',{name:'hello@placd.xyz'}).getAttribute('href'))!);
   expect(email.protocol).toBe('mailto:');
-  expect(email.pathname).toBe('riteshjha.exe@gmail.com,sakshamvarshney0701@gmail.com');
+  expect(email.pathname).toBe('hello@placd.xyz');
   await expect(section.getByRole('link',{name:'GitHub',exact:true})).toHaveAttribute('href','https://github.com/ritzardous/kjsce-placements/issues/new/choose');
   await expect(section.locator('.note-feedback-card,.note-feedback-stamp')).toHaveCount(0);
   await expect(page.locator('#note-feedback')).toHaveCount(0);

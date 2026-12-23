@@ -68,7 +68,7 @@ The browser shares the existing reviewed identity merge, preferring the canonica
 
 ## Support page
 
-`#support` is public, separate from About, and linked quietly as **Support us** in the shared footer. About's personal/contact section links to it as a donation page, before the legal notes. The page explains the work behind the project and makes contributions explicitly optional. Both “Something bigger in mind?” and “Talk to us” open an email addressed to riteshjha.exe@gmail.com and sakshamvarshney0701@gmail.com with a prefilled sponsorship subject.
+`#support` is public, separate from About, and linked quietly as **Support us** in the shared footer. About's personal/contact section links to it as a donation page, before the legal notes. The page explains the work behind the project and makes contributions explicitly optional. Both “Something bigger in mind?” and “Talk to us” open an email addressed to hello@placd.xyz with a prefilled sponsorship subject.
 
 The maintainer-supplied UPI QR is stored unchanged at [public/support/upi-qr.jpg](../public/support/upi-qr.jpg), shown without cropping, and downloadable for use in a UPI app. It is an intentionally public payment image, not a generated replacement. Verify the recipient in the payment app before confirming a transaction.
 

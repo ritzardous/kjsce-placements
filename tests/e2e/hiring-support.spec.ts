@@ -18,12 +18,12 @@ test('support is public, optional, concise and reachable from Footer and About',
   await expect(page.getByText('You don’t owe us anything.', { exact: true })).toBeVisible();
   const image = page.getByRole('img', { name: 'UPI QR code supplied by Ritesh for voluntary contributions to placd.xyz' });
   await expect(image).toBeVisible();
-  expect(await image.evaluate((node: HTMLImageElement) => node.complete && node.naturalWidth > 0)).toBe(true);
+  await expect.poll(() => image.evaluate((node: HTMLImageElement) => node.complete && node.naturalWidth > 0)).toBe(true);
   const response = await page.request.get('/support/upi-qr.jpg');
   expect(response.ok()).toBe(true);
   expect(Buffer.compare(await response.body(), readFileSync('public/support/upi-qr.jpg'))).toBe(0);
-  await expect(page.getByRole('link', { name: 'Save QR for your UPI app' })).toHaveAttribute('download', 'placement-stats-upi.jpg');
-  await expect(page.getByRole('link', { name: 'Talk to us' })).toHaveAttribute('href', /^mailto:riteshjha.exe@gmail.com,sakshamvarshney0701@gmail.com/);
+  await expect(page.getByRole('link', { name: 'Save QR for your UPI app' })).toHaveAttribute('download', 'placd-upi.jpg');
+  await expect(page.getByRole('link', { name: 'Talk to us' })).toHaveAttribute('href', 'mailto:hello@placd.xyz?subject=Let%27s%20talk%20about%20sponsoring%20placd.xyz');
   const email = await page.getByRole('link', { name: 'Talk to us' }).getAttribute('href');
   expect(new URL(email!).searchParams.get('subject')).toBe("Let's talk about sponsoring placd.xyz");
   await expect(page.getByRole('link', { name: 'Something bigger in mind?' })).toHaveAttribute('href', email!);
