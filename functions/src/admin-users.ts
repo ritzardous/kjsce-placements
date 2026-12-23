@@ -26,7 +26,7 @@ export async function accountStats(auth: Auth) {
   const weeks = Array<number>(8).fill(0);
   const signIns = [0, 0, 0, 0];
   const tokenRefreshes = [0, 0, 0, 0];
-  let total = 0, disabled = 0, verified = 0, admins = 0, new30 = 0, previous30 = 0;
+  let total = 0, disabled = 0, verified = 0, admins = 0, new30 = 0, previous30 = 0, verifiedNew30 = 0;
   let cursor: string | undefined;
   do {
     const page = await auth.listUsers(Math.min(1000, 5000-total), cursor);
@@ -37,14 +37,17 @@ export async function accountStats(auth: Auth) {
       if (user.customClaims?.role === 'admin') admins++;
       const age = (checkedAt - Date.parse(user.metadata.creationTime)) / day;
       if (age >= 0 && age < 56) weeks[7-Math.floor(age/7)]++;
-      if (age >= 0 && age < 30) new30++;
+      if (age >= 0 && age < 30) {
+        new30++;
+        if (user.emailVerified) verifiedNew30++;
+      }
       if (age >= 30 && age < 60) previous30++;
       signIns[recencyBucket(checkedAt, user.metadata.lastSignInTime)]++;
       tokenRefreshes[recencyBucket(checkedAt, user.metadata.lastRefreshTime)]++;
     }
     cursor = page.pageToken;
   } while (cursor && total < 5000);
-  return { total, disabled, verified, admins, new30, previous30, weeks, signIns, tokenRefreshes, checkedAt, limited: Boolean(cursor) };
+  return { total, disabled, verified, admins, new30, previous30, verifiedNew30, weeks, signIns, tokenRefreshes, checkedAt, limited: Boolean(cursor) };
 }
 
 const normalizeSearch = (value?: string) => (value ?? '').normalize('NFKC').toLowerCase();

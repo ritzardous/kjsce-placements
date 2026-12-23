@@ -1,5 +1,6 @@
 import { SaveMotion } from '../ui/SaveMotion';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { companyMatchScore } from '../../shared/search';
 import { readCompanyHiring, type CompanyHiring } from '../../shared/company-hiring';
 import type { ProcedureCompany } from '../../shared/procedures';
 import { useCompanies } from '../procedures/useCompanyDirectory';
@@ -39,6 +40,9 @@ export function AdminHiring() {
   const [savingAction, setSavingAction] = useState<'status' | HiringGroup>();
   const [dragging, setDragging] = useState<{ status: HiringGroup; key: string } | null>(null);
   const [dragOverKey, setDragOverKey] = useState<string | null>(null);
+  const [query, setQuery] = useState('');
+  const companySelect = useRef<HTMLSelectElement>(null);
+  const matchingCompanies = companies.filter(company => company.key === form?.key || companyMatchScore(company, query) > 0);
 
   const featured = hiringCompanies(companies);
   const ongoingLive = featured.filter(company => company.hiring.status === 'ongoing');
@@ -66,7 +70,6 @@ export function AdminHiring() {
     try {
       const result = await adminCall<{hiring:CompanyHiring}>('setCompanyHiring', { companyKey: form.key, status: form.status, year: 2027, expectedVersion: form.expectedVersion });
       setForm({ ...form, expectedVersion: result.hiring.version });
-      setDraftOrder({ ongoing: null, upcoming: null });
       invalidateCompanyDirectory();
       setMessage('Hiring focus updated. The directory and Home update automatically.');
     } catch (cause) { setError(procedureError(cause)); }
@@ -168,7 +171,10 @@ export function AdminHiring() {
                   type="button"
                   className="admin-hiring-company"
                   disabled={busy}
-                  onClick={() => choose(company)}
+                  onClick={() => {
+                    choose(company);
+                    companySelect.current?.focus();
+                  }}
                 >
                   <CompanyIdentity companyKey={company.key} name={company.name}/>
                   <span>{status === 'ongoing' ? 'Ongoing' : 'Upcoming'}</span>
@@ -203,16 +209,18 @@ export function AdminHiring() {
     {loading && <FetchLoader label="Loading company directory…"/>}
     {directoryError && <p role="alert">{directoryError} <button onClick={retry}>Retry directory</button></p>}
     {!loading && !directoryError && <>
+      <form className="admin-hiring-form" onSubmit={event => { event.preventDefault(); void save(); }}>
+        <label>Find a company<input type="search" value={query} disabled={busy} onChange={event => setQuery(event.target.value)}/></label>
+        <label>Company<select ref={companySelect} aria-label="Company" value={form?.key ?? ''} disabled={busy} onChange={event => choose(companies.find(company => company.key === event.target.value))}><option value="">Choose a company</option>{matchingCompanies.map(company => <option key={company.key} value={company.key}>{company.name}</option>)}</select></label>
+        {query.trim() && !matchingCompanies.some(company => companyMatchScore(company, query) > 0) && <p role="status">No companies match your search.</p>}
+        {form && <><label>Hiring status<select aria-label="Hiring status" value={form.status} disabled={busy} onChange={event => setForm({ ...form, status: event.target.value as CompanyHiring['status'] })}><option value="ongoing">Ongoing</option><option value="upcoming">Upcoming</option><option value="none">Not featured</option></select></label><button className="action-button" type="submit" disabled={busy} aria-busy={busy}><SaveMotion phase={busy && savingAction === 'status' ? 'saving' : 'idle'} />{busy && savingAction === 'status' ? 'Saving…' : 'Save hiring status'}</button></>}
+      </form>
       <div className="admin-hiring-featured">
         {renderPriorityGroup('ongoing', 'Ongoing companies', 'Shown first with active highlight. Drag to prioritize by urgency or drive date.', ongoingLive, ongoing)}
         {renderPriorityGroup('upcoming', 'Upcoming companies', 'Shown after ongoing companies. Drag to arrange by upcoming dates.', upcomingLive, upcoming)}
         {!featured.length && <p>No companies are featured right now.</p>}
       </div>
-      <form className="admin-hiring-form" onSubmit={event => { event.preventDefault(); void save(); }}>
-        <label>Company<select aria-label="Company" value={form?.key ?? ''} disabled={busy} onChange={event => choose(companies.find(company => company.key === event.target.value))}><option value="">Choose a company</option>{companies.map(company => <option key={company.key} value={company.key}>{company.name}</option>)}</select></label>
-        {form && <><label>Hiring status<select aria-label="Hiring status" value={form.status} disabled={busy} onChange={event => setForm({ ...form, status: event.target.value as CompanyHiring['status'] })}><option value="ongoing">Ongoing</option><option value="upcoming">Upcoming</option><option value="none">Not featured</option></select></label><button className="action-button" type="submit" disabled={busy} aria-busy={busy}><SaveMotion phase={busy && savingAction === 'status' ? 'saving' : 'idle'} />{busy && savingAction === 'status' ? 'Saving…' : 'Save hiring status'}</button></>}
-      </form>
-      {error && <p role="alert"><SaveMotion phase="error" /> {error} <button disabled={busy} onClick={() => choose(companies.find(company => company.key === form?.key))}>Reload status</button></p>}
+      {error && <p role="alert"><SaveMotion phase="error" /> {error} {savingAction === 'status' && <button disabled={busy} onClick={() => choose(companies.find(company => company.key === form?.key))}>Reload status</button>}</p>}
       {message && <p role="status"><SaveMotion phase="saved" /> {message}</p>}
     </>}
   </section>;

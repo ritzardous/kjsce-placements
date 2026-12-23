@@ -428,7 +428,7 @@
     flex: 1
 }
 
-.admin-hiring-form select {
+.admin-hiring-form :is(select, input[type=search]) {
     font: inherit;
     padding: 12px;
     color: var(--identity-ink);

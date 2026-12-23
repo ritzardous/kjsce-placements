@@ -23,7 +23,7 @@ Defaults apply only to existing directory records without a `hiring` field. No n
 
 1. Open **Administration → Hiring** (`#admin/hiring`).
 2. Drag companies (or use **Up** / **Down**) within **Ongoing companies** or **Upcoming companies** to arrange their priority order, then click **Save priority order**.
-3. Choose a company below (or click one from the priority lists) to set **Ongoing**, **Upcoming**, or **Not featured**, then save.
+3. Use **Find a company** to narrow the company selector, or select a company from a priority list to jump to its status form. Set **Ongoing**, **Upcoming**, or **Not featured**, then save. Any priority edits still need their own save.
 
 Home and the directory listen to the verified-user company directory in Firestore and update without a page reload. Listeners are cleaned up on navigation/account changes. Errors offer retry; a stale admin form must reload the status before saving. Catalog seeding now merges directory fields so it preserves administrative hiring metadata and existing profile context.
 

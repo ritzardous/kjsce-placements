@@ -1,5 +1,7 @@
 # Admin workspace: operation and configuration
 
+The Users overview shows seven-day sign-ups and sign-ins, verification among accounts created in the last 30 days, and separate sign-in and token-refresh distributions. All use the same bounded Firebase Auth scan. **Find an account** moves focus to the directory search. When sorting by token refresh, rows show that timestamp.
+
 The application now exposes `#admin` with Overview, Moderation, Users, Data, Analytics and Operations. Existing `#admin/procedures` links remain valid. Only active, verified Google sessions with a current `admin` claim can use the admin API.
 
 ## Access and owner configuration
@@ -55,6 +57,8 @@ Validation completed on 9 November 2026: production build and typecheck passed; 
 ### Append a TPO announcement
 
 Open Data and copy the extraction prompt. Use an approved external tool and check the output against the TPO announcement. Paste one announcement JSON object, choose its graduation year and validate. The import uses the private source pinned to the active version when the job starts. Review the publication preview, stage it and explicitly publish. If another version goes live first, start a new import against that version. Logo uploads are separate.
+
+The announcement form stays open with your JSON and its error if validation fails. Its source reason is separate from the full-dataset import reason.
 
 ### LinkedIn profiles and operations
 

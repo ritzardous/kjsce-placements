@@ -13,6 +13,7 @@ type UserSort = 'directory' | 'sign-in' | 'refresh';
 export function AdminUsers(){
   const [revision,setRevision] = useState(0);
   const resultTrigger=useRef<HTMLButtonElement|null>(null);
+  const directorySearch=useRef<HTMLInputElement>(null);
   const {user}=useAuth();
   const [paging,setPaging]=useSessionState<{query:string;cursor:string|null;sort?:UserSort}>(`admin-users:${user?.uid||'anon'}`,{query:'',cursor:null,sort:'directory'});
   const sort: UserSort = paging.sort === 'sign-in' || paging.sort === 'refresh' ? paging.sort : 'directory';
@@ -27,10 +28,11 @@ export function AdminUsers(){
     setPaging({query,cursor,sort:nextSort});
   }
   return <section>
-    <AccountInsights key={revision}/>
+    <AccountInsights key={revision} onOpenDirectory={()=>directorySearch.current?.focus()}/>
+    <section className="admin-account-directory" aria-label="Account directory">
     <h2>Account directory</h2>
     <form className="workspace-toolbar" onSubmit={event=>{event.preventDefault();openPage(search.trim());}}>
-      <label>Find a user<input value={search} maxLength={254} type="search" placeholder="Name, email or UID" onChange={event=>setSearch(event.target.value)}/></label>
+      <label>Find a user<input ref={directorySearch} value={search} maxLength={254} type="search" placeholder="Name, email or UID" onChange={event=>setSearch(event.target.value)}/></label>
       <button type="submit" className="action-button">Search users</button>
       {(search || paging.query) && <button type="button" onClick={()=>{setSearch('');openPage('');}}>Clear search</button>}
     </form>
@@ -51,7 +53,7 @@ export function AdminUsers(){
           <ul className="admin-record-list admin-user-results">{results.rows.slice(0,visibleMatches).map(row=>
             <li key={row.uid}><button type="button" aria-pressed={selected===row.uid} onClick={event=>{resultTrigger.current=event.currentTarget;setSelected(row.uid);}}>
               <strong>{row.name||'Unnamed account'}</strong><span>{row.email||row.uid}</span>
-              <small>Last sign-in · {adminDate(row.lastSignIn)}</small>
+              <small>{sort==='refresh'?'Token refresh · '+adminDate(row.lastTokenRefresh):'Last sign-in · '+adminDate(row.lastSignIn)}</small>
               <small className="admin-status" data-warning={row.disabled}>{row.role} · {row.disabled?'Suspended':'Active'}</small>
             </button></li>)}</ul>
           {!results.rows.length && <p>{results.cursor ? 'No matches in this batch. Continue searching to check the remaining accounts.' : isSearch ? 'No matching users in this batch.' : 'No accounts on this page.'}</p>}
@@ -69,6 +71,7 @@ export function AdminUsers(){
         requestAnimationFrame(()=>target?.focus());
       }}/> : <p className="admin-empty">Select a user to review their account and access.</p>}
     </div>
+    </section>
   </section>;
 }
 function UserPanel({uid,onClose,onChanged}:{onChanged:()=>void;uid:string;onClose:()=>void}){

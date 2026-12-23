@@ -69,6 +69,8 @@ test('admins control hiring focus and readers see changes without reloading', as
     await admin.goto('/#admin/hiring');
     await expect(admin.getByRole('heading', { name: 'What’s next for the Class of 2027?' })).toBeVisible();
     await expect(admin.getByLabel('Company', { exact: true })).toBeVisible({ timeout: 10000 });
+    await admin.getByLabel('Find a company').fill('Magellan');
+    await expect(admin.getByLabel('Company', { exact: true }).locator('option')).toHaveCount(2);
     await expect(admin.locator('select[aria-label="Company"] option[value="magellan"]')).toHaveCount(1, { timeout: 10000 });
     await admin.getByLabel('Company', { exact: true }).selectOption('magellan', { timeout: 10000 });
     await admin.getByLabel('Hiring status', { exact: true }).selectOption('none', { timeout: 10000 });

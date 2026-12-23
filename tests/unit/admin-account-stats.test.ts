@@ -11,6 +11,7 @@ test('account insights combine pages and separate unknown sign-ins', async () =>
     : {users:[{emailVerified:true,customClaims:{role:'admin'},metadata:{creationTime:ago(2),lastSignInTime:ago(1),lastRefreshTime:ago(0.5)}}],pageToken:'next'}};
   const stats = await accountStats(auth as unknown as Auth);
   assert.deepEqual([stats.total,stats.new30,stats.previous30,stats.admins,stats.verified,stats.disabled],[2,1,1,1,1,1]);
+  assert.equal(stats.verifiedNew30,1);
   assert.deepEqual(stats.signIns,[1,0,0,1]);
   assert.deepEqual(stats.tokenRefreshes,[1,0,0,1]);
   assert.deepEqual(stats.weeks,[0,0,1,0,0,0,0,1]);

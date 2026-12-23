@@ -113,6 +113,13 @@
 .insight-metrics dt,.insight-panels p,.account-insights>p { font-size:13px; color:var(--ink-soft); }
 .insight-metrics dd { margin:6px 0 0; font-size:26px; font-weight:700; font-variant-numeric:tabular-nums; }
 .insight-metrics>div:first-child dd { color:var(--accent); }
+.account-activity-switch { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px; }
+:is(#app,.portal-shell) .account-activity-switch button { box-shadow:none; min-height:44px; }
+:is(#app,.portal-shell) .account-activity-switch button[aria-pressed=true] {
+  background:var(--accent-soft); color:var(--accent); border-color:var(--accent);
+}
+.admin-account-directory { border-top:1px solid var(--line-soft); padding-top:24px; margin-top:24px; }
+.admin-account-directory .workspace-toolbar>label:has(input) { flex:1; min-width:min(240px,100%); }
 .insight-bar { display:grid; grid-template-columns:1fr auto; gap:5px; margin-top:14px; font-size:13px; }
 .insight-bar span { text-transform:capitalize; overflow-wrap:anywhere; }
 .insight-bar>i { grid-column:1/-1; background:var(--accent-soft); border-radius:6px; }

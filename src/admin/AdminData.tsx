@@ -25,7 +25,9 @@ const announcementPrompt = `Transcribe one TPO placement announcement from the a
 
 export function AdminData({jobId}:{jobId?:string}) {
   const [logoEditorOpened,setLogoEditorOpened]=useState(false);
+  const [linkedInEditorOpened,setLinkedInEditorOpened]=useState(false);
   const [announcementYear,setAnnouncementYear]=useState(2027);
+  const [announcementReason,setAnnouncementReason]=useState('');
   const [companyMatch,setCompanyMatch]=useState<CompanyMatch|null>(null);
   const [announcement,setAnnouncement]=useState('');
   const [logo,setLogo]=useState('');
@@ -71,14 +73,17 @@ export function AdminData({jobId}:{jobId?:string}) {
     }
     const continuing=mode==='dataset'&&jobId&&resume.data?.state==='uploading',requestId=continuing?jobId:crypto.randomUUID();
     if(continuing&&resume.data?.sourceName!==source.name)throw Error('Choose the original source file to resume this upload.');
-    const result=await adminCall<{id:string}>('createJob',{type:'import',requestId,year:appendAnnouncement?announcementYear:year,reason,sourceName:source.name,...(appendAnnouncement?{appendAnnouncement:true}:{}),chunkCount:chunks.length});
+    const result=await adminCall<{id:string}>('createJob',{type:'import',requestId,year:appendAnnouncement?announcementYear:year,reason:appendAnnouncement?announcementReason:reason,sourceName:source.name,...(appendAnnouncement?{appendAnnouncement:true}:{}),chunkCount:chunks.length});
     // The URL is the recovery handle if the connection fails midway.
     location.hash=`#admin/data?job=${result.id}`;
     for(let index=0;index<chunks.length;index++){setUploadProgress(`Uploading source ${index+1} of ${chunks.length}…`);await adminCall('uploadChunk',{id:result.id,index,text:chunks[index]});}
-    setUploadProgress('Validating source and calculating changes…');await adminCall('validateImport',{id:result.id});setFile(null);if(appendAnnouncement){setAnnouncement('');setLogo('');setCompanyMatch(null);}if(fileInput.current)fileInput.current.value='';state.refresh();resume.refresh();
+    setUploadProgress('Validating source and calculating changes…');await adminCall('validateImport',{id:result.id});
+    if(appendAnnouncement){setAnnouncement('');setAnnouncementReason('');setLogo('');setCompanyMatch(null);}
+    else {setFile(null);if(fileInput.current)fileInput.current.value='';}
+    state.refresh();resume.refresh();
   }catch(cause){(appendAnnouncement?setAnnouncementError:setError)(procedureError(cause));resume.refresh();}finally{setBusy(false);setUploadProgress('');}}
   return <section>{jobId&&!busy&&<JobPanel key={`${jobId}-${resume.data?.state}`} id={jobId}/>}
-  <details id="announcement-import" className="procedure-card admin-data-task" open={!jobId}>
+  <details id="announcement-import" className="procedure-card admin-data-task" open={!jobId||Boolean(announcement.trim())||Boolean(announcementError)}>
     <summary>Add a TPO announcement</summary>
     <p>Copy the prompt into an approved AI tool with the announcement screenshot. Review every extracted field against the original before staging.</p>
     <div className="announcement-prompt-tools">
@@ -94,14 +99,14 @@ export function AdminData({jobId}:{jobId?:string}) {
       <label>Announcement JSON<textarea spellCheck={false} placeholder="Paste the JSON object from the AI reply" rows={7} value={announcement} disabled={busy} onChange={event=>{setAnnouncement(event.target.value);setLogo('');setCompanyMatch(null);}}/></label>
       <AnnouncementCompanyMatch key={announcementYear+':'+parsedCompany?.name} name={parsedCompany?.name??''} year={announcementYear} selected={companyMatch} onSelect={match=>{setCompanyMatch(match);setLogo('');}} disabled={busy}/>
       <AnnouncementLogo company={chosenCompany} logo={chosenLogo??''} inheritedLogo={!logo&&Boolean(companyMatch?.logo)} setLogo={setLogo} disabled={busy}/>
-      <label>Source and reason<textarea rows={2} value={reason} maxLength={500} disabled={busy} onChange={event=>setReason(event.target.value)}/></label>
-      <button className="action-button" disabled={busy||!announcement.trim()||reason.trim().length<8}>Validate and preview</button>
+      <label>Source and reason<textarea rows={2} value={announcementReason} maxLength={500} disabled={busy} onChange={event=>setAnnouncementReason(event.target.value)}/></label>
+      <button className="action-button" disabled={busy||!announcement.trim()||announcementReason.trim().length<8}>Validate and preview</button>
     </form>
     {announcementError && <p role="alert">{announcementError}</p>}
   </details>
-  <details className="procedure-card admin-data-task">
+  <details className="procedure-card admin-data-task" onToggle={event=>{if(event.currentTarget.open)setLinkedInEditorOpened(true);}}>
     <summary>Add or update a LinkedIn profile</summary>
-    <AdminLinkedIn onSaved={state.refresh} />
+    {linkedInEditorOpened&&<AdminLinkedIn onSaved={state.refresh} />}
   </details>
   <details className="procedure-card admin-data-task" onToggle={event=>{if(event.currentTarget.open)setLogoEditorOpened(true);}}>
     <summary>Replace a company logo</summary>{logoEditorOpened&&<AdminCompanyLogo/>}
