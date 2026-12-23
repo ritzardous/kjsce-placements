@@ -184,6 +184,40 @@ function experienceMatchScore(post: ProcedurePost, normalizedQuery: string): num
   return 500;
 }
 
+export function shouldSkipRemotePostSearch(
+  rawQuery: string,
+  batches: BatchSearchSource[],
+  experienceCompanies: ExperienceCompanySummary[] = [],
+): boolean {
+  const normalized = normalizeSearch(rawQuery);
+  if (normalized.length < 3) return true;
+  // Never hit Firestore experience search for roll numbers.
+  if (/\d{5,}/.test(normalized.replace(/\s+/g, ''))) return true;
+  // If the query already matches an experience company, we DO want its blog posts.
+  const matchesExpCompany = experienceCompanies.some(exp =>
+    companyMatchScore({ name: exp.companyName, key: exp.companyKey }, rawQuery) > 0,
+  );
+  if (matchesExpCompany) return false;
+  // Skip remote blog scans when the query matches a student name but no company or role.
+  let matchesStudentName = false;
+  let matchesCompanyOrRole = false;
+  for (const { statistics } of batches) {
+    for (const company of statistics.companies) {
+      if (companyMatchScore({ name: company.name, key: company.key, type: company.type, roles: company.roles }, rawQuery) > 0) {
+        matchesCompanyOrRole = true;
+        break;
+      }
+    }
+    if (matchesCompanyOrRole) break;
+    if (!matchesStudentName) {
+      matchesStudentName = statistics.candidates.some(candidate =>
+        normalizeSearch(candidate.name).includes(normalized),
+      );
+    }
+  }
+  return matchesStudentName && !matchesCompanyOrRole;
+}
+
 export function searchGlobalIndex(
   rawQuery: string,
   batches: BatchSearchSource[],

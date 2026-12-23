@@ -6,7 +6,7 @@ const cache = new WeakMap<Firestore, {at:number;request:Promise<DocumentData[]>}
 export function invalidateCompanyDiscovery(db:Firestore) { cache.delete(db); }
 export function publishedCompanyMetadata(db:Firestore) {
   const found=cache.get(db);
-  if(found&&Date.now()-found.at<45000)return found.request;
+  if(found&&Date.now()-found.at<300000)return found.request;
   const request=db.collection('procedurePosts').where('published','==',true)
     .select('companyKey','companyName','companyLogo','appearanceYear','title','role','summary','coverage','outcome','rounds','publishedAt','score')
     .get().then(snapshot=>snapshot.docs.map(doc=>doc.data()));

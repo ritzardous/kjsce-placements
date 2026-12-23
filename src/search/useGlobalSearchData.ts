@@ -1,25 +1,64 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { visibleYears } from '../app/routing';
-import { community } from '../community/community-api';
+import { community, onInvalidatePages } from '../community/community-api';
 import { loadDashboard } from '../dashboard/repository';
 import { useAuth } from '../lib/auth';
-import { readStoredJson, userCacheKey, writeStoredJson } from '../lib/persistent-cache';
-import { defaultPostFilters, loadProcedurePosts, readCachedCompanies } from '../procedures/procedures-api';
+import { readStoredJson, removeStoredKey, userCacheKey, writeStoredJson } from '../lib/persistent-cache';
+import { readCachedCompanies } from '../procedures/procedures-api';
 import type { ProcedureCompany, ProcedurePost } from '../../shared/procedures';
 import { normalizeSearch } from '../../shared/search';
-import type { BatchSearchSource, ExperienceCompanySummary } from './global-search';
+import { shouldSkipRemotePostSearch, type BatchSearchSource, type ExperienceCompanySummary } from './global-search';
 
-const EXP_COMPANIES_TTL = 10 * 60 * 1000;
-const postQueryCache = new Map<string, ProcedurePost[]>();
-const fallbackPostsCache = new Map<string, ProcedurePost[]>();
+const EXP_COMPANIES_TTL = 6 * 60 * 60 * 1000; // 6 hours (invalidated on publish/edit)
+const POST_QUERY_TTL = 6 * 60 * 60 * 1000;    // 6 hours (including empty misses)
+const MAX_CACHED_QUERIES = 60;
+const MAX_CATALOG_POSTS = 100;
+const BROWSE_DEBOUNCE_MS = 650;
 
 type StoredExpCompanies = { savedAt: number; rows: ExperienceCompanySummary[] };
+type StoredQueryMap = Record<string, { savedAt: number; postIds: string[] }>;
+type StoredPostCatalog = { savedAt: number; posts: ProcedurePost[] };
 
 function readStoredExpCompanies(uid: string | undefined): StoredExpCompanies | null {
   if (!uid) return null;
   const raw = readStoredJson<StoredExpCompanies>(userCacheKey(uid, 'global-search-exp-companies'));
   if (!raw || typeof raw.savedAt !== 'number' || !Array.isArray(raw.rows) || !raw.rows.length) return null;
   return raw;
+}
+
+function readStoredQueryMap(uid: string): StoredQueryMap {
+  const raw = readStoredJson<StoredQueryMap>(userCacheKey(uid, 'global-search-queries'));
+  if (!raw || typeof raw !== 'object') return {};
+  return raw;
+}
+
+function writeStoredQueryEntry(uid: string, normalized: string, postIds: string[]): void {
+  const now = Date.now();
+  const map = readStoredQueryMap(uid);
+  map[normalized] = { savedAt: now, postIds };
+  const entries = Object.entries(map)
+    .filter(([, entry]) => entry && typeof entry.savedAt === 'number' && now - entry.savedAt < POST_QUERY_TTL)
+    .sort((a, b) => b[1].savedAt - a[1].savedAt)
+    .slice(0, MAX_CACHED_QUERIES);
+  writeStoredJson(userCacheKey(uid, 'global-search-queries'), Object.fromEntries(entries));
+}
+
+function readStoredCatalog(uid: string | undefined): ProcedurePost[] {
+  if (!uid) return [];
+  const raw = readStoredJson<StoredPostCatalog>(userCacheKey(uid, 'global-search-post-catalog'));
+  if (!raw || !Array.isArray(raw.posts)) return [];
+  return raw.posts.filter((post): post is ProcedurePost => Boolean(post?.id && post.published));
+}
+
+function mergeIntoCatalog(uid: string, incoming: ProcedurePost[]): ProcedurePost[] {
+  if (!incoming.length) return readStoredCatalog(uid);
+  const map = new Map<string, ProcedurePost>();
+  for (const post of [...incoming, ...readStoredCatalog(uid)]) {
+    if (post?.id && post.published && !map.has(post.id)) map.set(post.id, post);
+  }
+  const merged = [...map.values()].slice(0, MAX_CATALOG_POSTS);
+  writeStoredJson(userCacheKey(uid, 'global-search-post-catalog'), { savedAt: Date.now(), posts: merged });
+  return merged;
 }
 
 function readCachedPagesBucket(uid: string | undefined): { companies: ExperienceCompanySummary[]; posts: ProcedurePost[] } {
@@ -51,17 +90,36 @@ function readCachedLocalPosts(uid: string | undefined): ProcedurePost[] {
   return raw.map(entry => entry?.value).filter((post): post is ProcedurePost => Boolean(post?.id && post.published));
 }
 
+function invalidateUserSearchCaches(uid: string): void {
+  removeStoredKey(userCacheKey(uid, 'global-search-exp-companies'));
+  removeStoredKey(userCacheKey(uid, 'global-search-queries'));
+  removeStoredKey(userCacheKey(uid, 'global-search-post-catalog'));
+}
+
 export function useGlobalSearchData(activated: boolean, query: string) {
   const { user, allowed } = useAuth();
   const [batches, setBatches] = useState<BatchSearchSource[]>([]);
   const [batchesLoading, setBatchesLoading] = useState(false);
   const [experienceCompanies, setExperienceCompanies] = useState<ExperienceCompanySummary[]>([]);
   const [directoryCompanies, setDirectoryCompanies] = useState<ProcedureCompany[]>([]);
-  const [remotePosts, setRemotePosts] = useState<ProcedurePost[]>([]);
+  const [catalogPosts, setCatalogPosts] = useState<ProcedurePost[]>([]);
   const [postsLoading, setPostsLoading] = useState(false);
   const [partialError, setPartialError] = useState(false);
   const loadedForUid = useRef<string | null>(null);
   const expLoadedForUid = useRef<string | null>(null);
+
+  // Clear local search caches immediately when a post/company is published or modified.
+  useEffect(() => {
+    if (!user?.uid) return;
+    const uid = user.uid;
+    const stop = onInvalidatePages(action => {
+      if (action === 'browse' || action === 'companyBrowse') {
+        invalidateUserSearchCaches(uid);
+        expLoadedForUid.current = null;
+      }
+    });
+    return () => { stop(); };
+  }, [user?.uid]);
 
   useEffect(() => {
     if (!allowed || !user?.uid) {
@@ -70,7 +128,7 @@ export function useGlobalSearchData(activated: boolean, query: string) {
       setBatches([]);
       setExperienceCompanies([]);
       setDirectoryCompanies([]);
-      setRemotePosts([]);
+      setCatalogPosts([]);
       setPartialError(false);
       return;
     }
@@ -81,6 +139,9 @@ export function useGlobalSearchData(activated: boolean, query: string) {
       loadedForUid.current = user.uid;
       const cachedDir = readCachedCompanies(user.uid)?.companies ?? [];
       if (cachedDir.length) setDirectoryCompanies(cachedDir);
+
+      const storedCatalog = readStoredCatalog(user.uid);
+      if (storedCatalog.length) setCatalogPosts(storedCatalog);
 
       setBatchesLoading(true);
       setPartialError(false);
@@ -123,20 +184,19 @@ export function useGlobalSearchData(activated: boolean, query: string) {
 
   useEffect(() => {
     if (!activated || !allowed || !user?.uid) {
-      setRemotePosts([]);
       setPostsLoading(false);
       return;
     }
     const normalized = normalizeSearch(query);
-    if (normalized.length < 2) {
-      setRemotePosts([]);
+    if (shouldSkipRemotePostSearch(query, batches, experienceCompanies)) {
       setPostsLoading(false);
       return;
     }
-    const cacheKey = `${user.uid}:${normalized}`;
-    const cached = postQueryCache.get(cacheKey);
-    if (cached) {
-      setRemotePosts(cached);
+
+    const uid = user.uid;
+    const queryMap = readStoredQueryMap(uid);
+    const cachedQuery = queryMap[normalized];
+    if (cachedQuery && Date.now() - cachedQuery.savedAt < POST_QUERY_TTL) {
       setPostsLoading(false);
       return;
     }
@@ -147,55 +207,36 @@ export function useGlobalSearchData(activated: boolean, query: string) {
       void community<{ rows: ProcedurePost[] }>('browse', { search: query.trim() }).then(result => {
         if (!active) return;
         const rows = Array.isArray(result?.rows) ? result.rows.filter(row => row?.published) : [];
-        if (rows.length) {
-          postQueryCache.delete(cacheKey);
-          postQueryCache.set(cacheKey, rows);
-          while (postQueryCache.size > 25) postQueryCache.delete(postQueryCache.keys().next().value!);
-        }
-        setRemotePosts(rows);
+        // Persist BOTH matches AND empty results for 6 hours so repeat searches cost 0 reads.
+        writeStoredQueryEntry(uid, normalized, rows.map(row => row.id));
+        if (rows.length) setCatalogPosts(mergeIntoCatalog(uid, rows));
         setPostsLoading(false);
-      }).catch(async () => {
-        if (!active) return;
-        // Fallback to direct Firestore read once per session if the browse API is unavailable.
-        const existingFallback = fallbackPostsCache.get(user.uid);
-        if (existingFallback) {
-          setRemotePosts(existingFallback);
-          setPostsLoading(false);
-          return;
-        }
-        try {
-          const direct = await loadProcedurePosts(defaultPostFilters);
-          const rows = direct.rows.filter(row => row?.published);
-          fallbackPostsCache.set(user.uid, rows);
-          if (active) setRemotePosts(rows);
-        } catch {
-          if (active) setRemotePosts([]);
-        } finally {
-          if (active) setPostsLoading(false);
-        }
+      }).catch(() => {
+        // Never fall back to uncached Firestore scans when API/quota fails; rely on cached catalog.
+        if (active) setPostsLoading(false);
       });
-    }, 300);
+    }, BROWSE_DEBOUNCE_MS);
 
     return () => {
       active = false;
       window.clearTimeout(timer);
     };
-  }, [activated, allowed, query, user?.uid]);
+  }, [activated, allowed, query, user?.uid, batches, experienceCompanies]);
 
   const localPosts = useMemo(() => {
     if (!activated || !allowed) return [];
     const fromPosts = readCachedLocalPosts(user?.uid);
     const fromPages = readCachedPagesBucket(user?.uid).posts;
     return [...fromPosts, ...fromPages];
-  }, [activated, allowed, user?.uid, query]);
+  }, [activated, allowed, user?.uid]);
 
   const experiencePosts = useMemo(() => {
     const map = new Map<string, ProcedurePost>();
-    for (const post of [...remotePosts, ...localPosts]) {
+    for (const post of [...catalogPosts, ...localPosts]) {
       if (post?.id && !map.has(post.id)) map.set(post.id, post);
     }
     return [...map.values()];
-  }, [remotePosts, localPosts]);
+  }, [catalogPosts, localPosts]);
 
   return {
     batches,

@@ -197,14 +197,14 @@ test('batch repository reuses IndexedDB across reloads, validates versions in 1 
 
     // After TTL expires and version is unchanged, only 1 manifest read occurs (0 version/chunk reads).
     clearDashboardMemoryCacheForTests();
-    clock += 11 * 60_000;
+    clock += 31 * 60_000;
     const third = await fetchDashboard(2027, false, deps);
     assert.equal(third.statistics.batch.year, 2027);
     assert.deepEqual(reads, { manifest: 2, version: 1, chunk: 1 });
 
     // Quota exhaustion after TTL still serves cached IndexedDB copy cleanly.
     clearDashboardMemoryCacheForTests();
-    clock += 11 * 60_000;
+    clock += 31 * 60_000;
     failReads = true;
     const offlineFallback = await fetchDashboard(2027, false, deps);
     assert.equal(offlineFallback.statistics.batch.year, 2027);

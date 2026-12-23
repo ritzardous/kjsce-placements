@@ -15,7 +15,7 @@ function batchCacheKey(year: number): string {
 }
 
 function manifestCheckTtl(year: number): number {
-  return year === 2027 ? 10 * 60 * 1000 : 24 * 60 * 60 * 1000;
+  return year === 2027 ? 30 * 60 * 1000 : 24 * 60 * 60 * 1000;
 }
 
 function isValidCachedDashboard(entry: unknown, year: number): entry is CachedDashboard {

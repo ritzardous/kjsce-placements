@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { initialProcedureDraft, type ProcedurePost } from '../../shared/procedures';
 import type { Statistics } from '../../shared/statistics';
-import { searchGlobalIndex } from '../../src/search/global-search';
+import { searchGlobalIndex, shouldSkipRemotePostSearch } from '../../src/search/global-search';
 
 function makeStats(
   year: number,
@@ -145,6 +145,15 @@ test('global search prioritizes students for roll numbers and names across all 3
   assert.equal(byName.sectionOrder[0], 'candidates');
   assert.equal(byName.candidates[0]?.roll, '16010122044');
   assert.equal(byName.candidates[0]?.href, '#company/barclays');
+});
+
+test('global search skips remote Firestore blog scans for roll numbers, short text and student-only queries', () => {
+  assert.equal(shouldSkipRemotePostSearch('de', batches, expCompanies), true);
+  assert.equal(shouldSkipRemotePostSearch('16010423080', batches, expCompanies), true);
+  assert.equal(shouldSkipRemotePostSearch('Aarav Patel', batches, expCompanies), true);
+  assert.equal(shouldSkipRemotePostSearch('Amal IT', batches, expCompanies), false);
+  assert.equal(shouldSkipRemotePostSearch('Deloitte', batches, expCompanies), false);
+  assert.equal(shouldSkipRemotePostSearch('Backend Intern', batches, expCompanies), false);
 });
 
 test('global search matches roles across placement data with company logos and experience posts', () => {
