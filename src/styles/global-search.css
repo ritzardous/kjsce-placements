@@ -22,7 +22,7 @@
     box-shadow 220ms ease;
 }
 
-:is(#app, .portal-shell) .global-search-bar:hover {
+:is(#app, .portal-shell) .global-search:not(.is-expanded) .global-search-bar:hover {
   background: var(--identity-soft);
 }
 
@@ -33,7 +33,8 @@
   box-shadow: 0 4px 16px #0000000d;
 }
 
-:is(#app, .portal-shell) .app-header .app-header-inner .global-search-trigger {
+:is(#app, .portal-shell) .app-header .app-header-inner .global-search .global-search-bar button.global-search-trigger,
+:is(#app, .portal-shell) .app-header .app-header-inner .global-search .global-search-bar button.global-search-trigger:hover {
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -45,10 +46,12 @@
   padding: 0;
   flex: none;
   border: 0;
+  border-width: 0;
   border-radius: 50%;
   background: transparent;
   color: var(--identity-ink);
   box-shadow: none;
+  transform: none;
   cursor: pointer;
 }
 
@@ -244,6 +247,66 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
+}
+
+.global-search-company-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 10px;
+  padding-right: 8px;
+  transition: background-color 140ms ease;
+}
+
+.global-search-company-row .global-search-item {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.global-search-company-row .global-search-item:hover,
+.global-search-list li.is-active .global-search-company-row .global-search-item {
+  background: transparent;
+}
+
+.global-search-list li.is-active .global-search-company-row,
+.global-search-company-row:hover {
+  background: var(--accent-soft);
+}
+
+.global-search-company-year {
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+
+.global-search-exp-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  padding: 5px 10px;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  color: var(--accent);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease, transform 120ms ease;
+}
+
+.global-search-exp-btn:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+.global-search-exp-btn:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
 }
 
 .global-search-item {
@@ -489,7 +552,7 @@ dialog.global-search-modal::backdrop {
     width: 38px;
     height: 38px;
   }
-  :is(#app, .portal-shell) .app-header .app-header-inner .global-search-trigger {
+  :is(#app, .portal-shell) .app-header .app-header-inner .global-search .global-search-bar button.global-search-trigger {
     width: 36px;
     height: 36px;
     min-width: 36px;

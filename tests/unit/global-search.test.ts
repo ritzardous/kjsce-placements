@@ -107,14 +107,22 @@ const expPosts: ProcedurePost[] = [
   },
 ];
 
-test('global search merges companies across 2025-2027 and links to latest placement year with experience counts', () => {
+test('global search separates companies per year and attaches clickable experience links on the latest row', () => {
   const results = searchGlobalIndex('Deloitte', batches, expCompanies, expPosts);
-  assert.equal(results.companies[0]?.key, 'deloitte-india');
-  assert.deepEqual(results.companies[0]?.years, [2027, 2026]);
-  assert.equal(results.companies[0]?.totalHired, 13);
-  assert.equal(results.companies[0]?.highestCtc, 10);
-  assert.equal(results.companies[0]?.experienceCount, 2);
-  assert.equal(results.companies[0]?.href, '#2027/company/deloitte-india');
+  const deloitteRows = results.companies.filter(row => row.key === 'deloitte-india');
+  assert.equal(deloitteRows.length, 2);
+  assert.equal(deloitteRows[0]?.year, 2027);
+  assert.equal(deloitteRows[0]?.totalHired, 5);
+  assert.equal(deloitteRows[0]?.highestCtc, 9);
+  assert.equal(deloitteRows[0]?.experienceCount, 2);
+  assert.equal(deloitteRows[0]?.showExperienceLink, true);
+  assert.equal(deloitteRows[0]?.href, '#2027/company/deloitte-india');
+  assert.equal(deloitteRows[0]?.experienceHref, '#procedures/company?company=deloitte-india');
+  assert.equal(deloitteRows[1]?.year, 2026);
+  assert.equal(deloitteRows[1]?.totalHired, 8);
+  assert.equal(deloitteRows[1]?.highestCtc, 10);
+  assert.equal(deloitteRows[1]?.showExperienceLink, false);
+  assert.equal(deloitteRows[1]?.href, '#company/deloitte-india');
 });
 
 test('global search finds experience-only companies and writing blogs absent from placement datasets', () => {

@@ -23,11 +23,13 @@ export type SearchCompanyResult = {
   key: string;
   name: string;
   companyLogo?: string;
+  year: number | null;
   years: number[];
   totalHired: number;
   highestCtc: number | null;
   experienceCount: number;
   experienceOnly: boolean;
+  showExperienceLink: boolean;
   href: string;
   experienceHref?: string;
   score: number;
@@ -115,18 +117,23 @@ export function triggerCandidateFocusNavigation(year: number, companyKey: string
   if (location.hash.split('?')[0] !== target) location.hash = target;
 }
 
+type CompanyYearRow = {
+  year: number;
+  name: string;
+  totalHired: number;
+  highestCtc: number | null;
+  roles: Set<string>;
+};
+
 type CompanyAccumulator = {
   key: string;
   name: string;
   companyLogo?: string;
   type: string;
   roles: Set<string>;
-  years: Set<number>;
-  totalHired: number;
-  highestCtc: number | null;
+  yearRows: Map<number, CompanyYearRow>;
   experienceCount: number;
   hasPlacement: boolean;
-  latestPlacementYear: number;
 };
 
 function candidateMatchScore(
@@ -202,12 +209,9 @@ export function searchGlobalIndex(
         name: canonicalCompanyName(key, rawName),
         type: '',
         roles: new Set(),
-        years: new Set(),
-        totalHired: 0,
-        highestCtc: null,
+        yearRows: new Map(),
         experienceCount: 0,
         hasPlacement: false,
-        latestPlacementYear: 0,
       };
       companyMap.set(key, existing);
     }
@@ -218,17 +222,28 @@ export function searchGlobalIndex(
     for (const company of statistics.companies) {
       const acc = ensureCompany(company.key, company.name);
       acc.hasPlacement = true;
-      acc.years.add(year);
-      if (year > acc.latestPlacementYear) {
-        acc.latestPlacementYear = year;
+      const existingYear = acc.yearRows.get(year) ?? {
+        year,
+        name: canonicalCompanyName(acc.key, company.name),
+        totalHired: 0,
+        highestCtc: null,
+        roles: new Set<string>(),
+      };
+      existingYear.totalHired += Number(company.totalHired) || 0;
+      if (typeof company.highestCtc === 'number' && (existingYear.highestCtc === null || company.highestCtc > existingYear.highestCtc)) {
+        existingYear.highestCtc = company.highestCtc;
+      }
+      for (const role of company.roles || []) {
+        if (role) {
+          existingYear.roles.add(role);
+          acc.roles.add(role);
+        }
+      }
+      acc.yearRows.set(year, existingYear);
+      if (!acc.type && company.type) acc.type = company.type;
+      if (year >= Math.max(...acc.yearRows.keys())) {
         acc.name = canonicalCompanyName(acc.key, company.name);
       }
-      if (!acc.type && company.type) acc.type = company.type;
-      acc.totalHired += Number(company.totalHired) || 0;
-      if (typeof company.highestCtc === 'number' && (acc.highestCtc === null || company.highestCtc > acc.highestCtc)) {
-        acc.highestCtc = company.highestCtc;
-      }
-      for (const role of company.roles || []) if (role) acc.roles.add(role);
     }
   }
 
@@ -262,28 +277,55 @@ export function searchGlobalIndex(
     const experienceOnly = !acc.hasPlacement;
     // Skip directory-only entries that have neither placement records nor published experiences.
     if (experienceOnly && acc.experienceCount === 0) continue;
-    const years = [...acc.years].sort((a, b) => b - a);
     const experienceHref = acc.experienceCount > 0 ? `#procedures/company?company=${encodeURIComponent(acc.key)}` : undefined;
-    const href = acc.hasPlacement
-      ? batchRouteHref(`company/${encodeURIComponent(acc.key)}`, acc.latestPlacementYear)
-      : (experienceHref || `#procedures/company?company=${encodeURIComponent(acc.key)}`);
     const boost = acc.experienceCount > 0 ? 10 : 0;
-    companies.push({
-      kind: 'company',
-      key: acc.key,
-      name: acc.name,
-      companyLogo: acc.companyLogo,
-      years,
-      totalHired: acc.totalHired,
-      highestCtc: acc.highestCtc,
-      experienceCount: acc.experienceCount,
-      experienceOnly,
-      href,
-      experienceHref,
-      score: score + boost,
+
+    if (experienceOnly) {
+      companies.push({
+        kind: 'company',
+        key: acc.key,
+        name: acc.name,
+        companyLogo: acc.companyLogo,
+        year: null,
+        years: [],
+        totalHired: 0,
+        highestCtc: null,
+        experienceCount: acc.experienceCount,
+        experienceOnly: true,
+        showExperienceLink: true,
+        href: experienceHref || `#procedures/company?company=${encodeURIComponent(acc.key)}`,
+        experienceHref,
+        score: score + boost,
+      });
+      continue;
+    }
+
+    const sortedYears = [...acc.yearRows.values()].sort((a, b) => b.year - a.year);
+    const allYears = sortedYears.map(row => row.year);
+    sortedYears.forEach((row, idx) => {
+      companies.push({
+        kind: 'company',
+        key: acc.key,
+        name: row.name,
+        companyLogo: acc.companyLogo,
+        year: row.year,
+        years: allYears,
+        totalHired: row.totalHired,
+        highestCtc: row.highestCtc,
+        experienceCount: acc.experienceCount,
+        experienceOnly: false,
+        showExperienceLink: idx === 0 && acc.experienceCount > 0,
+        href: batchRouteHref(`company/${encodeURIComponent(acc.key)}`, row.year),
+        experienceHref,
+        score: score + boost,
+      });
     });
   }
-  companies.sort((a, b) => b.score - a.score || Number(b.experienceCount > 0) - Number(a.experienceCount > 0) || b.totalHired - a.totalHired || a.name.localeCompare(b.name));
+  companies.sort((a, b) =>
+    b.score - a.score
+    || a.name.localeCompare(b.name)
+    || (b.year ?? 0) - (a.year ?? 0)
+    || b.totalHired - a.totalHired);
 
   // Candidates across all loaded batches.
   const seenCandidates = new Set<string>();
@@ -392,7 +434,7 @@ export function searchGlobalIndex(
   }
   experiences.sort((a, b) => b.score - a.score || (b.year ?? 0) - (a.year ?? 0) || a.title.localeCompare(b.title));
 
-  const trimmedCompanies = companies.slice(0, 8);
+  const trimmedCompanies = companies.slice(0, 12);
   const trimmedCandidates = candidates.slice(0, 8);
   const trimmedRoles = roles.slice(0, 6);
   const trimmedExperiences = experiences.slice(0, 6);

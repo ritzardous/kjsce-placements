@@ -22,6 +22,15 @@ type FlatItem =
   | { id: string; kind: 'role'; item: SearchRoleResult };
 
 const quickTerms = ['Deloitte', 'JPMC', 'Barclays', 'Software', 'Intern'];
+const SEARCH_PREFIX = 'Search ';
+const placeholderSuffixes = [
+  'companies…',
+  'roles…',
+  'candidates…',
+  'roll numbers…',
+  'experience blogs…',
+  'anything…',
+];
 const sectionTitles: Record<SearchSectionKey, string> = {
   companies: 'Companies',
   experiences: 'Experience posts',
@@ -36,6 +45,62 @@ function isMobileViewport(): boolean {
 function isEditableTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
   return Boolean(target.closest('input, textarea, select, [contenteditable="true"]'));
+}
+
+function useTypingPlaceholder(active: boolean): string {
+  const [text, setText] = useState(`${SEARCH_PREFIX}${placeholderSuffixes[0]}`);
+
+  useEffect(() => {
+    if (!active) return;
+    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setText('Search company, role, name, roll…');
+      return;
+    }
+
+    let prefixIndex = 0;
+    let suffixIndex = 0;
+    let charIndex = 0;
+    let deleting = false;
+    let timer: number | undefined;
+
+    const tick = () => {
+      // Animate "Search " only once, then keep cycling just the suffix after it.
+      if (prefixIndex < SEARCH_PREFIX.length) {
+        prefixIndex++;
+        setText(SEARCH_PREFIX.slice(0, prefixIndex));
+        timer = window.setTimeout(tick, 55);
+        return;
+      }
+
+      const suffix = placeholderSuffixes[suffixIndex];
+      if (!deleting) {
+        charIndex++;
+        setText(SEARCH_PREFIX + suffix.slice(0, charIndex));
+        if (charIndex >= suffix.length) {
+          deleting = true;
+          timer = window.setTimeout(tick, 1300);
+        } else {
+          timer = window.setTimeout(tick, 55);
+        }
+      } else {
+        charIndex--;
+        setText(SEARCH_PREFIX + suffix.slice(0, charIndex));
+        if (charIndex <= 0) {
+          deleting = false;
+          suffixIndex = (suffixIndex + 1) % placeholderSuffixes.length;
+          timer = window.setTimeout(tick, 200);
+        } else {
+          timer = window.setTimeout(tick, 30);
+        }
+      }
+    };
+
+    setText('');
+    timer = window.setTimeout(tick, 140);
+    return () => window.clearTimeout(timer);
+  }, [active]);
+
+  return text;
 }
 
 export function GlobalSearch() {
@@ -53,6 +118,7 @@ export function GlobalSearch() {
   const selfPopupRef = useRef(false);
 
   const data = useGlobalSearchData(activated, query);
+  const animatedPlaceholder = useTypingPlaceholder((open || modalOpen) && !query);
   const results = useMemo(
     () => searchGlobalIndex(query, data.batches, data.experienceCompanies, data.experiencePosts, data.directoryCompanies),
     [query, data.batches, data.experienceCompanies, data.experiencePosts, data.directoryCompanies],
@@ -69,7 +135,7 @@ export function GlobalSearch() {
     const items: FlatItem[] = [];
     for (const section of results.sectionOrder) {
       if (section === 'companies') {
-        for (const item of results.companies) items.push({ id: `company:${item.key}`, kind: 'company', item });
+        for (const item of results.companies) items.push({ id: `company:${item.key}:${item.year ?? 'exp'}`, kind: 'company', item });
       } else if (section === 'experiences') {
         for (const item of results.experiences) items.push({ id: `experience:${item.id}`, kind: 'experience', item });
       } else if (section === 'candidates') {
@@ -126,13 +192,14 @@ export function GlobalSearch() {
   }, [closeAll]);
 
   // Close desktop dropdown when clicking outside.
+  // Use `click` (not `pointerdown`) so collapsing the navbar pill never shifts Home/logo out from under the pointer mid-click.
   useEffect(() => {
     if (!open) return;
-    const onPointerDown = (event: PointerEvent) => {
+    const onClickOutside = (event: MouseEvent) => {
       if (!rootRef.current?.contains(event.target as Node)) closeAll(false);
     };
-    document.addEventListener('pointerdown', onPointerDown);
-    return () => document.removeEventListener('pointerdown', onPointerDown);
+    document.addEventListener('click', onClickOutside);
+    return () => document.removeEventListener('click', onClickOutside);
   }, [open, closeAll]);
 
   // Keyboard shortcuts: Ctrl/Cmd+K or / opens global search cleanly.
@@ -249,37 +316,48 @@ export function GlobalSearch() {
           <ul role="listbox" className="global-search-list">
             {sectionKey === 'companies' && results.companies.map(item => {
               const index = ++runningIndex;
+              const rowId = `company:${item.key}:${item.year ?? 'exp'}`;
               return (
-                <li key={`company:${item.key}`} className={index === activeIndex ? 'is-active' : undefined}>
-                  <a
-                    href={item.href}
-                    className="global-search-item"
-                    onMouseEnter={() => setActiveIndex(index)}
-                    onClick={event => {
-                      event.preventDefault();
-                      navigateItem({ id: `company:${item.key}`, kind: 'company', item });
-                    }}
-                  >
-                    <CompanyLogo companyKey={item.key} name={item.name} communityLogo={item.companyLogo} size="small" />
-                    <span className="global-search-item-main">
-                      <strong>{item.name}</strong>
-                      <span className="global-search-item-meta">
-                        {item.experienceOnly
-                          ? 'Experience blog only'
-                          : `${item.years.join(', ')} · ${item.totalHired} ${item.totalHired === 1 ? 'selection' : 'selections'}${item.highestCtc !== null ? ` · ${money(item.highestCtc)}` : ''}`}
-                      </span>
-                    </span>
-                    <span className="global-search-item-badges">
-                      {item.experienceCount > 0 && (
-                        <span className={`global-search-badge${item.experienceOnly ? ' is-accent' : ''}`}>
-                          {item.experienceCount} {item.experienceCount === 1 ? 'exp' : 'exps'}
+                <li key={rowId} className={index === activeIndex ? 'is-active' : undefined}>
+                  <div className="global-search-company-row" onMouseEnter={() => setActiveIndex(index)}>
+                    <a
+                      href={item.href}
+                      className="global-search-item"
+                      onClick={event => {
+                        event.preventDefault();
+                        navigateItem({ id: rowId, kind: 'company', item });
+                      }}
+                    >
+                      <CompanyLogo companyKey={item.key} name={item.name} communityLogo={item.companyLogo} size="small" />
+                      <span className="global-search-item-main">
+                        <strong>
+                          {item.name}
+                          {item.year !== null && <span className="global-search-company-year"> · {item.year}</span>}
+                        </strong>
+                        <span className="global-search-item-meta">
+                          {item.experienceOnly
+                            ? 'Experience blog only'
+                            : `${item.totalHired} ${item.totalHired === 1 ? 'selection' : 'selections'}${item.highestCtc !== null ? ` · ${money(item.highestCtc)}` : ''}`}
                         </span>
-                      )}
-                      {!item.experienceOnly && item.years[0] && (
-                        <span className="global-search-badge">{item.years[0]}</span>
-                      )}
-                    </span>
-                  </a>
+                      </span>
+                    </a>
+                    {item.showExperienceLink && item.experienceHref && (
+                      <a
+                        href={item.experienceHref}
+                        className="global-search-exp-btn"
+                        aria-label={`View ${item.experienceCount} ${item.experienceCount === 1 ? 'experience' : 'experiences'} for ${item.name}`}
+                        onClick={event => {
+                          event.preventDefault();
+                          event.stopPropagation();
+                          closeAll(false);
+                          location.hash = item.experienceHref!.replace(/^#/, '');
+                        }}
+                      >
+                        {item.experienceCount} {item.experienceCount === 1 ? 'exp' : 'exps'}
+                        <span aria-hidden="true">↗</span>
+                      </a>
+                    )}
+                  </div>
                 </li>
               );
             })}
@@ -422,7 +500,7 @@ export function GlobalSearch() {
             ref={desktopInputRef}
             type="search"
             className="global-search-input"
-            placeholder="Search company, role, name, roll…"
+            placeholder={animatedPlaceholder || 'Search…'}
             aria-label="Search companies, roles, students, roll numbers and experiences"
             tabIndex={open ? 0 : -1}
             value={query}
@@ -488,7 +566,7 @@ export function GlobalSearch() {
                   ref={modalInputRef}
                   type="search"
                   className="global-search-modal-input"
-                  placeholder="Company, role, name, roll, blog…"
+                  placeholder={animatedPlaceholder || 'Search…'}
                   aria-label="Search companies, roles, students, roll numbers and experiences"
                   value={query}
                   onChange={event => setQuery(event.target.value)}
