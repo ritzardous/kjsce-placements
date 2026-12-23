@@ -161,21 +161,24 @@ export function GlobalSearch() {
   const openSearch = useCallback(() => {
     setActivated(true);
     selfPopupRef.current = true;
-    window.dispatchEvent(new CustomEvent(popupEvent));
-    selfPopupRef.current = false;
-    if (isMobileViewport()) {
-      setOpen(false);
-      setModalOpen(true);
-      if (modalRef.current && !modalRef.current.open && triggerRef.current) {
-        openTaskDialog(modalRef.current, triggerRef.current);
-      }
-      requestAnimationFrame(() => modalInputRef.current?.focus({ preventScroll: true }));
-    } else {
-      setModalOpen(false);
-      setOpen(true);
-      requestAnimationFrame(() => desktopInputRef.current?.focus({ preventScroll: true }));
-    }
-  }, []);
+        try {
+          if (isMobileViewport()) {
+            setOpen(false);
+            setModalOpen(true);
+            if (modalRef.current && !modalRef.current.open && triggerRef.current) {
+              openTaskDialog(modalRef.current, triggerRef.current);
+            }
+            requestAnimationFrame(() => modalInputRef.current?.focus({ preventScroll: true }));
+          } else {
+            window.dispatchEvent(new CustomEvent(popupEvent));
+            setModalOpen(false);
+            setOpen(true);
+            requestAnimationFrame(() => desktopInputRef.current?.focus({ preventScroll: true }));
+          }
+        } finally {
+          selfPopupRef.current = false;
+        }
+      }, []);
 
   // Close on hash navigation or when another header popup opens.
   useEffect(() => {

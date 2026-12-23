@@ -484,7 +484,7 @@ dialog.global-search-modal::backdrop {
   background: var(--surface);
 }
 
-:is(#app, .portal-shell) .global-search-modal-back {
+:is(#app, .portal-shell) .global-search-modal .global-search-modal-head button.global-search-modal-back {
   display: inline-flex;
   align-items: center;
   justify-content: center;
