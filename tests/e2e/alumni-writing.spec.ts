@@ -113,7 +113,8 @@ test('company invitation controls allow inviting alumni with a manual-copy fallb
  await page.evaluate(()=>{Object.defineProperty(navigator,'share',{value:async(data:ShareData)=>{sessionStorage.setItem('test-native-invitation',JSON.stringify(data));},configurable:true});});
  await page.getByRole('button',{name:'Invite an alum',exact:true}).click();
  const shared=JSON.parse((await page.evaluate(()=>sessionStorage.getItem('test-native-invitation')))!);
- expect(shared.text).toBe(value.split('\n\n')[0]);expect(shared.url).toBe(url);
+ if(test.info().project.name==='mobile'){expect(shared.text).toBe(value.split('\n\n')[0]);expect(shared.url).toBe(url);}
+ else{expect(shared.text).toBe(value);expect(shared.url).toBeUndefined();}
 });
 
 test('different company invitations do not reuse another company’s writing',async({page})=>{

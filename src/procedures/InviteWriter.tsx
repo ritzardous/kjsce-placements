@@ -3,7 +3,14 @@ import { trackProductEvent } from '../lib/analytics';
 import { useAuth } from "../lib/auth";
 import { useState } from "react";
 import { AppIcon } from "../ui/AppIcon";
-import { experienceInviteMessage, experienceInviteUrl } from "./experience-invitation";
+import { experienceInviteMessage, experienceInviteShareData, experienceInviteUrl } from "./experience-invitation";
+
+function isMobileSharePlatform(): boolean {
+  const nav = navigator as Navigator & { userAgentData?: { mobile?: boolean } };
+  if (typeof nav.userAgentData?.mobile === "boolean") return nav.userAgentData.mobile;
+  return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+}
+
 export function InviteWriter({
   company,
   className,
@@ -24,11 +31,9 @@ export function InviteWriter({
     const method = typeof navigator.share === 'function' ? 'native' : 'clipboard';
     try {
       if (navigator.share) {
-        await navigator.share({
-          title: "Share your " + company.name + " experience",
-          text,
-          url,
-        });
+        await navigator.share(
+          experienceInviteShareData(location.href, company, isMobileSharePlatform()),
+        );
         setMessage("");
       } else {
         await navigator.clipboard.writeText(invitation);
