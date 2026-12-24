@@ -1,6 +1,6 @@
 # Loading experience
 
-Content fetches now use the shared `FetchLoader` skeleton instead of the large hourglass. Card, statistics, article and session layouts reserve useful content shapes, with a compact version for previews, history and preferences. Notification and draft loads use the same treatment. Placeholders contain no invented numbers or progress percentages, and are hidden from assistive technology; a status announcement identifies the actual request.
+Content fetches use the shared `FetchLoader` skeleton. Card, statistics, article and session layouts reserve useful content shapes, with a compact version for previews, history and preferences. The Companies loader previews a filter row and company list, with fewer placeholder columns on phones. Notification and draft loads use the same treatment. Placeholders are hidden from assistive technology and a status announcement identifies the actual request.
 
 `loading.css` uses the existing light/dark identity palette. Shimmer is subtle and stops with reduced motion. The remaining hourglass is 14–18px at 22% opacity, positioned as a secondary accent. Saving/uploading retains the existing operation status and indeterminate progress treatment, with a quieter spinner and wording that also fits scans and imports.
 
