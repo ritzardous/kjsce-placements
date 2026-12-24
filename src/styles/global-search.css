@@ -133,9 +133,11 @@
   cursor: pointer;
 }
 
-:is(#app, .portal-shell) :is(.global-search .global-search-bar, .global-search-modal .global-search-modal-field) button.global-search-clear:hover {
-  background: var(--identity-soft);
+:is(#app, .portal-shell) :is(.global-search .global-search-bar, .global-search-modal .global-search-modal-field) button.global-search-clear:not(:disabled):not([aria-disabled=true]):hover {
+  background: color-mix(in srgb, var(--identity-ink) 12%, transparent);
   color: var(--identity-ink);
+  box-shadow: none;
+  transform: none;
 }
 
 :is(#app, .portal-shell) .global-search-clear .app-icon {
