@@ -101,7 +101,7 @@ export function Overview({ statistics: s }: { statistics: Statistics }) {
 }
 
 export interface CompanyFilters { search: string; type: string; ctc: string; sort: { key: string; direction: 'asc' | 'desc' }; }
-export const initialCompanyFilters: CompanyFilters = { search: '', type: 'ALL', ctc: 'ALL', sort: { key: 'hired', direction: 'desc' } };
+export const initialCompanyFilters: CompanyFilters = { search: '', type: 'ALL', ctc: 'ALL', sort: { key: 'date', direction: 'desc' } };
 const companySortTipKey = 'statistics-company-sort-tip-seen';
 let companySortTipSeen = false;
 

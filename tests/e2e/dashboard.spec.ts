@@ -30,6 +30,7 @@ test('desktop Companies explains header sorting once and puts Back at the left',
   await chooseSection(page, 'Companies');
   const tip = page.getByText('Sort by any column', { exact: false });
   await expect(tip).toBeVisible();
+  await expect(page.getByRole('columnheader', { name: 'Latest Result' })).toHaveAttribute('aria-sort', 'descending');
   const type = page.getByRole('columnheader', { name: 'Type' });
   await type.getByRole('button').click();
   await expect(type).toHaveAttribute('aria-sort', 'ascending');
