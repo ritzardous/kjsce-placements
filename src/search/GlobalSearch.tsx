@@ -21,7 +21,6 @@ type FlatItem =
   | { id: string; kind: 'candidate'; item: SearchCandidateResult }
   | { id: string; kind: 'role'; item: SearchRoleResult };
 
-const quickTerms = ['Deloitte', 'JPMC', 'Barclays', 'Software', 'Intern'];
 const SEARCH_PREFIX = 'Search ';
 const placeholderSuffixes = [
   'companies…',
@@ -118,7 +117,8 @@ export function GlobalSearch() {
   const selfPopupRef = useRef(false);
 
   const data = useGlobalSearchData(activated, query);
-  const animatedPlaceholder = useTypingPlaceholder((open || modalOpen) && !query);
+  const hasQuery = query.trim().length > 0;
+  const animatedPlaceholder = useTypingPlaceholder((open || modalOpen) && !hasQuery);
   const results = useMemo(
     () => searchGlobalIndex(query, data.batches, data.experienceCompanies, data.experiencePosts, data.directoryCompanies),
     [query, data.batches, data.experienceCompanies, data.experiencePosts, data.directoryCompanies],
@@ -259,34 +259,7 @@ export function GlobalSearch() {
   };
 
   function renderResultsBody(): ReactNode {
-    const hasQuery = query.trim().length > 0;
     const isInitialLoading = data.batchesLoading && !data.batches.length && !data.experienceCompanies.length;
-
-    if (!hasQuery) {
-      return (
-        <div className="global-search-empty">
-          <p className="global-search-hint">
-            Search companies, roles, students, roll numbers, or experience blogs across 2025–2027.
-          </p>
-          <div className="global-search-quick">
-            {quickTerms.map(term => (
-              <button
-                key={term}
-                type="button"
-                className="global-search-chip"
-                onClick={() => {
-                  setQuery(term);
-                  (modalOpen ? modalInputRef.current : desktopInputRef.current)?.focus({ preventScroll: true });
-                }}
-              >
-                {term}
-              </button>
-            ))}
-          </div>
-          {isInitialLoading && <p className="global-search-status" role="status">Loading batch data…</p>}
-        </div>
-      );
-    }
 
     if (isInitialLoading) {
       return <p className="global-search-status" role="status">Searching across 2025, 2026 &amp; 2027…</p>;
@@ -537,7 +510,7 @@ export function GlobalSearch() {
         </div>
       </div>
 
-      {open && (
+      {open && hasQuery && (
         <div className="global-search-dropdown" role="region" aria-label="Search results">
           {renderResultsBody()}
         </div>
@@ -590,9 +563,7 @@ export function GlobalSearch() {
                 )}
               </div>
             </div>
-            <div className="global-search-modal-body">
-              {renderResultsBody()}
-            </div>
+            {hasQuery && <div className="global-search-modal-body">{renderResultsBody()}</div>}
           </div>
         </dialog>
       </DialogPortal>

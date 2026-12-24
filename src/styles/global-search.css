@@ -193,31 +193,6 @@
   color: var(--ink-soft);
 }
 
-.global-search-quick {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 12px;
-}
-
-:is(#app, .portal-shell) :is(.global-search, .global-search-modal) .global-search-quick button.global-search-chip {
-  min-height: 30px;
-  padding: 4px 11px;
-  border: 1px solid var(--line-soft);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--ink);
-  font: 500 12px/1.2 var(--font-body);
-  box-shadow: none;
-  cursor: pointer;
-}
-
-:is(#app, .portal-shell) :is(.global-search, .global-search-modal) .global-search-quick button.global-search-chip:hover {
-  border-color: var(--accent);
-  color: var(--accent);
-  background: var(--accent-soft);
-}
-
 .global-search-group + .global-search-group {
   margin-top: 8px;
   padding-top: 8px;
