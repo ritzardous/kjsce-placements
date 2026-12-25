@@ -47,10 +47,10 @@ export async function buildPlacementSearch(output, input = '[]', imagePath = soc
     const crumbHtml = breadcrumbs.length ? renderBreadcrumbs(breadcrumbs) : '';
     await writeFile(new URL('index.html',directory),`<!doctype html>
 <html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href="/favicon.ico">
-<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
-<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
-<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href="/favicon.ico?v=2">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=2">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=2">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2">
 <title>${escape(fullTitle)}</title><meta name="description" content="${escape(description)}">
 <link rel="canonical" href="${origin+path}">${indexable?'':'<meta name="robots" content="noindex">'}
 <meta property="og:type" content="website"><meta property="og:locale" content="en_IN">

@@ -174,3 +174,42 @@
   .linkedin-search-controls { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .linkedin-search-controls > label:last-child { grid-column: 1 / -1; }
 }
+
+@media (max-width:760px) {
+  .admin-users .procedure-heading { display:grid; gap:12px; }
+  .admin-users .procedure-heading .procedure-actions,
+  .admin-users form.workspace-toolbar {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:8px;
+    margin:12px 0;
+  }
+  .admin-users form.workspace-toolbar>label,
+  .admin-users form.workspace-toolbar>button:only-of-type { grid-column:1/-1; }
+  :is(#app,.portal-shell) .admin-users :is(.procedure-heading,form.workspace-toolbar,.account-activity-switch) button {
+    min-width:0; padding-inline:6px; white-space:normal; font-size:14px; min-height:44px;
+  }
+  .admin-users .insight-metrics,.admin-users .insight-panels { gap:8px; margin-block:12px; }
+  .admin-users .insight-metrics>div { display:flex; flex-direction:column; justify-content:space-between; padding:12px; }
+  .admin-users .insight-metrics>div:first-child { flex-direction:row; align-items:center; background:var(--accent-soft); }
+  .admin-users .insight-metrics dd { font-size:22px; margin:0; }
+  .admin-users .insight-panels>section { padding:14px; }
+  .admin-users .account-activity-switch button { flex:1 1 auto; }
+  .admin-users label.workspace-toolbar { display:grid; grid-template-columns:minmax(0,1fr); gap:6px; margin:12px 0; }
+  .admin-users :is(input,select,textarea) { font-size:16px; min-width:0; width:100%; }
+  .admin-users .admin-user-results { display:grid; gap:10px; border:0; }
+  .admin-users .admin-user-results>li { border:1px solid var(--line-soft); border-radius:12px; background:var(--surface); }
+  :is(#app,.portal-shell) .admin-workspace .admin-user-results>li>button {
+    display:grid; grid-template-columns:minmax(0,1fr) auto; gap:5px 10px;
+    align-items:center; padding:14px; border-radius:inherit; white-space:normal;
+  }
+  .admin-user-results .admin-status { grid-area:1/2; font-size:12px; }
+  .admin-user-results :is(span,small:not(.admin-status)) { grid-column:1/-1; }
+  .admin-user-results small:not(.admin-status) { color:var(--ink-soft); font-size:12px; margin-top:4px; }
+  .admin-users:has(.admin-detail) .account-insights,
+  .admin-users:has(.admin-detail) .admin-account-directory>:is(form,h2,.procedure-note) { display:none; }
+  .admin-users:has(.admin-detail) .admin-account-directory { margin:0; padding:0; border:0; }
+  .admin-users .admin-detail { scroll-margin-top:100px; overflow-wrap:anywhere; }
+  .admin-users .admin-facts { grid-template-columns:34% minmax(0,1fr); gap:10px; }
+  .admin-users .admin-facts dd { font-weight:600; }
+}
