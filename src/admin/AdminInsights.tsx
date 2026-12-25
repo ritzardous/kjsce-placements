@@ -3,6 +3,7 @@ import { useState, type ReactNode } from 'react';
 
 type Accounts = {
   total:number; disabled:number; verified:number; admins:number; new30:number; previous30:number;
+  daily?:{date:string; joined:number; latestLogin:number; latestRefresh:number}[];
   weeks:number[]; signIns:number[]; tokenRefreshes?:number[]; verifiedNew30?:number; limited:boolean; checkedAt:number;
 };
 type Counts = [string, number][];
@@ -43,6 +44,19 @@ export function AccountInsights({onOpenDirectory}:{onOpenDirectory:()=>void}) {
     <QueryState state={state}>{a && <>
       <p>{a.limited ? 'Partial results · first 5,000 accounts' : 'All Firebase accounts'} · Checked {adminDate(a.checkedAt)}</p>
       <Metrics values={{Accounts:a.total,'New in 7 days':a.weeks.at(-1)??0,'Signed in within 7 days':a.signIns[0],'Verified emails':a.verified,Disabled:a.disabled}}/>
+      {a.daily && <section className="account-days">
+        <h3>Daily account activity · IST</h3>
+        <table aria-label="Last seven calendar days in India">
+          <thead><tr><th>Day</th><th>New</th><th>Latest login</th><th>Latest refresh</th></tr></thead>
+          <tbody>{a.daily.map((row,index)=><tr key={row.date}>
+            <th scope="row">{index===0?'Today':new Date(row.date).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'})}</th>
+            <td>{row.joined}</td><td>{row.latestLogin}</td><td>{row.latestRefresh}</td>
+          </tr>)}</tbody>
+        </table>
+        <p>Each account counts only on its latest login and latest token refresh dates. Earlier counts can drop as people return. Refreshes can happen in the background.</p>
+        <a href="https://analytics.google.com/analytics/web/#/p558053528/reports/dashboard" target="_blank" rel="noopener noreferrer">Open Google Analytics ↗</a>
+        <p>In Reports → Engagement → Events, search for “login” to see recorded sign-ins, including repeat visits with a new login.</p>
+      </section>}
       <div className="insight-panels">
         <section><h3>New accounts by week</h3>
           <p><strong>{a.new30.toLocaleString()}</strong> in the last 30 days · {a.previous30.toLocaleString()} in the previous 30</p>

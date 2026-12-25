@@ -1,6 +1,6 @@
 # Admin workspace: operation and configuration
 
-The Users overview shows seven-day sign-ups and sign-ins, verification among accounts created in the last 30 days, and separate sign-in and token-refresh distributions. All use the same bounded Firebase Auth scan. **Find an account** moves focus to the directory search. When sorting by token refresh, rows show that timestamp.
+The Users overview shows seven-day sign-ups and sign-ins, verification among accounts created in the last 30 days, and separate sign-in and token-refresh distributions. The daily table uses IST and counts creations and each account’s latest login and token refresh. Historical login and refresh counts can decrease when timestamps advance. GA4’s login event includes tracked repeat sign-ins. The account metrics use the same bounded Firebase Auth scan. **Find an account** moves focus to the directory search. When sorting by token refresh, rows show that timestamp.
 
 The application now exposes `#admin` with Overview, Moderation, Users, Data, Analytics and Operations. Existing `#admin/procedures` links remain valid. Only active, verified Google sessions with a current `admin` claim can use the admin API.
 

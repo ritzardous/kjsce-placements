@@ -23,6 +23,18 @@ function recencyBucket(checkedAt: number, timestamp?: string | null) {
 
 export async function accountStats(auth: Auth) {
   const checkedAt = Date.now();
+  // India has a fixed UTC+05:30 offset. Bucket by calendar day, not rolling 24 hours.
+  const indiaDay = (time:number) => Math.floor((time + 330 * 60000) / day);
+  const today = indiaDay(checkedAt);
+  const daily = Array.from({length:7}, (_,i) => ({
+    date: new Date((today-i)*day).toISOString().slice(0,10),
+    joined:0, latestLogin:0, latestRefresh:0,
+  }));
+  function countDay(timestamp:string | null | undefined, metric:'joined'|'latestLogin'|'latestRefresh') {
+    const time = Date.parse(timestamp ?? '');
+    const row = daily[today-indiaDay(time)];
+    if (row && time <= checkedAt) row[metric]++;
+  }
   const weeks = Array<number>(8).fill(0);
   const signIns = [0, 0, 0, 0];
   const tokenRefreshes = [0, 0, 0, 0];
@@ -35,6 +47,9 @@ export async function accountStats(auth: Auth) {
       if (user.disabled) disabled++;
       if (user.emailVerified) verified++;
       if (user.customClaims?.role === 'admin') admins++;
+      countDay(user.metadata.creationTime, 'joined');
+      countDay(user.metadata.lastSignInTime, 'latestLogin');
+      countDay(user.metadata.lastRefreshTime, 'latestRefresh');
       const age = (checkedAt - Date.parse(user.metadata.creationTime)) / day;
       if (age >= 0 && age < 56) weeks[7-Math.floor(age/7)]++;
       if (age >= 0 && age < 30) {
@@ -47,7 +62,7 @@ export async function accountStats(auth: Auth) {
     }
     cursor = page.pageToken;
   } while (cursor && total < 5000);
-  return { total, disabled, verified, admins, new30, previous30, verifiedNew30, weeks, signIns, tokenRefreshes, checkedAt, limited: Boolean(cursor) };
+  return { total, disabled, verified, admins, new30, previous30, verifiedNew30, weeks, daily, signIns, tokenRefreshes, checkedAt, limited: Boolean(cursor) };
 }
 
 const normalizeSearch = (value?: string) => (value ?? '').normalize('NFKC').toLowerCase();

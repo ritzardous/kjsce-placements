@@ -18,6 +18,19 @@ test('account insights combine pages and separate unknown sign-ins', async () =>
   assert.equal(stats.limited,false);
 });
 
+test('daily activity splits midnight IST and ignores missing or future activity', async t => {
+  t.mock.method(Date,'now',()=>Date.parse('2026-12-25T19:00:00Z'));
+  const auth = {listUsers:async()=>({users:[
+    {metadata:{creationTime:'2026-12-25T18:29:59Z',lastSignInTime:'2026-12-25T18:30:00Z',lastRefreshTime:'2026-12-25T19:01:00Z'}},
+    {metadata:{creationTime:'2026-12-19T18:29:59Z',lastRefreshTime:'2026-12-19T18:30:00Z'}},
+  ]})};
+  const {daily} = await accountStats(auth as unknown as Auth);
+  assert.equal(daily.length,7);
+  assert.deepEqual(daily[0],{date:'2026-12-26',joined:0,latestLogin:1,latestRefresh:0});
+  assert.equal(daily[1].joined,1);
+  assert.deepEqual(daily[6],{date:'2026-12-20',joined:0,latestLogin:0,latestRefresh:1});
+});
+
 test('partial account search checks beyond the first 50 and resumes from the next Auth page', async () => {
   const notFound = () => { throw Object.assign(new Error('Not found'), {code:'auth/user-not-found'}); };
   const placeholder = {uid:'unrelated', providerData:[], metadata:{}};
