@@ -119,9 +119,10 @@
   background:var(--accent-soft); color:var(--accent); border-color:var(--accent);
 }
 .account-days { padding:14px; border:1px solid var(--line-faint); border-radius:12px; background:var(--surface); }
-.account-days table { width:100%; table-layout:fixed; font-size:14px; font-variant-numeric:tabular-nums; }
+.account-days table { width:100%; min-width:0; table-layout:fixed; font-size:14px; font-variant-numeric:tabular-nums; }
 .account-days :is(th,td) { padding:8px 2px; text-align:right; white-space:normal; border-bottom:1px solid var(--line-soft); }
 .account-days th:first-child { text-align:left; }
+.account-days thead th { overflow-wrap:anywhere; }
 .account-days tbody tr:first-child { color:var(--accent); background:var(--accent-soft); }
 .account-days p { font-size:13px; color:var(--ink-soft); }
 @media(max-width:420px) {
