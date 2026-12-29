@@ -26,10 +26,24 @@ function cardDetails(params) {
   };
   const year = params.get('year') ?? '';
   const key = params.get('key') ?? '';
-  if (view !== 'company' || !years.includes(year) || !/^[a-z0-9][a-z0-9_-]{0,119}$/.test(key)) return null;
+  if (!/^[a-z0-9][a-z0-9_-]{0,119}$/.test(key)) return null;
+  if (view !== 'invite' && (view !== 'company' || !years.includes(year))) return null;
   const normalized = normalize(key);
-  const heading = companies.get(year + '/' + normalized) ??
-    normalized.split('-').filter(Boolean).map(word => word[0].toUpperCase() + word.slice(1)).join(' ');
+  const logo = logos.get(normalized);
+  const fallbackName = normalized.split('-').filter(Boolean).map(word => word[0].toUpperCase() + word.slice(1)).join(' ');
+  if (view === 'invite') {
+    const aliases = [normalized, ...(logo?.aliases ?? []).map(normalize)];
+    const company = [...years].reverse().flatMap(batch => aliases.map(alias => companies.get(batch + '/' + alias))).find(Boolean) ?? fallbackName;
+    return {
+      view, heading: company, title: 'Share your ' + company + ' interview experience',
+      kicker: 'AN INVITATION FOR ALUMNI',
+      description: 'Tell KJSCE students about the hiring rounds, the questions you faced, and what helped you prepare.',
+      destination: '/#procedures/contribute?' + new URLSearchParams({ company: normalized, name: company }),
+      query: new URLSearchParams({ view, key: normalized }),
+      logo,
+    };
+  }
+  const heading = companies.get(year + '/' + normalized) ?? fallbackName;
   return {
     view, heading, kicker: 'PLACEMENT RESULTS',
     description: 'See the selected candidates and placement results for ' + heading + ' · Class of ' + year + '.',
@@ -75,6 +89,7 @@ const conversation = 'data:image/svg+xml;base64,' + Buffer.from(`
 
 async function renderCard(card, src) {
   const procedures = card.view === 'procedures';
+  const invitation = card.view === 'invite';
   const accent = '#2445eb';
   const logoBackground = src ? card.logo?.background ?? '#fff' : '#fff';
   const tile = procedures
@@ -83,7 +98,7 @@ async function renderCard(card, src) {
       ? h('img', { src, width: 232, height: 164, style: { objectFit: 'contain' } })
       : box({ fontSize: 80, color: accent }, card.heading.split(/\s+/).slice(0, 2).map(word => word[0]).join('').toUpperCase());
   const element = box({
-    width: 1200, height: 630, position: 'relative', background: '#f5f4eb', borderTop: '12px solid ' + accent, color: '#151b18',
+    width: 1200, height: 630, position: 'relative', background: invitation ? '#edf0ff' : '#f5f4eb', borderTop: '12px solid ' + accent, color: '#151b18',
   },
     box({ position: 'absolute', left: 64, top: 48, width: 1072, justifyContent: 'space-between', alignItems: 'center' },
       box({ gap: 14, alignItems: 'center', fontWeight: 700, fontSize: 31 },
@@ -92,19 +107,23 @@ async function renderCard(card, src) {
     box({ position: 'absolute', left: 64, top: 150, width: 1072, height: 350, alignItems: 'center', gap: 38 },
       box({ width: 700, flexDirection: 'column', gap: 16 },
         box({ fontSize: 21, color: accent, fontWeight: 700, letterSpacing: 3 }, card.kicker),
-        box({ fontSize: card.heading.length > 80 ? 35 : card.heading.length > 45 ? 50 : 70, fontWeight: 700, lineHeight: 1.05, overflowWrap: 'break-word' }, card.heading),
+        invitation && box({ fontSize: 66, fontWeight: 700, lineHeight: 1.05 }, 'How did it go?'),
+        box({ fontSize: invitation ? 33 : card.heading.length > 80 ? 35 : card.heading.length > 45 ? 50 : 70, fontWeight: 700, lineHeight: 1.05, overflowWrap: 'break-word' }, card.heading),
         box({ fontSize: 27, color: '#45534a' }, procedures
           ? 'Assessments, interview rounds and what helped'
-          : 'Selected candidates · Class of ' + card.year)),
+          : invitation ? 'Share your interview experience' : 'Selected candidates · Class of ' + card.year)),
       box({ width: 326, height: 252, flexShrink: 0, alignItems: 'center', justifyContent: 'center',
-        background: procedures ? 'transparent' : logoBackground, border: procedures ? 'none' : '1px solid #b1b9b1' }, tile)),
+        background: procedures ? 'transparent' : logoBackground,
+        border: procedures ? 'none' : '1px solid #b1b9b1',
+        borderRadius: invitation ? 26 : 0, boxShadow: invitation ? '10px 10px 0 #2445eb' : 'none',
+      }, tile)),
     box({ position: 'absolute', left: 64, bottom: 48, width: 1072, borderTop: '1px solid #b1b9b1', paddingTop: 20, fontSize: 20 },
-      procedures ? 'Firsthand accounts from KJSCE alumni' : 'Explore the placement results on Placd'));
+      procedures ? 'Firsthand accounts from KJSCE alumni' : invitation ? 'Help the next batch prepare' : 'Explore the placement results on Placd'));
   return new ImageResponse(element, { width: 1200, height: 630 });
 }
 
 function shareHtml(card) {
-  const title = escape(card.heading + ' | Placd');
+  const title = escape((card.title ?? card.heading) + ' | Placd');
   const description = escape(card.description);
   const url = escape(origin + '/share/card?' + card.query);
   const image = escape(origin + '/api/share-card?' + card.query + '&image=1');

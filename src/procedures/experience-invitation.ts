@@ -12,7 +12,9 @@ export function experienceInviteHref(company:{key:string;name:string}) {
   return '#procedures/contribute?'+new URLSearchParams({company:canonicalCompanyKey(company.key),name:company.name}).toString();
 }
 export function experienceInviteUrl(base:string,company:{key:string;name:string}) {
-  const url=new URL(base);url.search='';url.hash=experienceInviteHref(company);return url.href;
+  const url = new URL('/share/card', base);
+  url.search = new URLSearchParams({view:'invite',key:canonicalCompanyKey(company.key)}).toString();
+  return url.href;
 }
 export function experienceInviteMessage(company:{name:string}) {
   return `Hi! Could you share your ${company.name} interview experience on placd.xyz? It would really help others preparing for their interviews.`;

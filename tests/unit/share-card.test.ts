@@ -50,3 +50,19 @@ test('company and procedures artwork render distinct 1200 by 630 PNGs', async ()
   assert.notDeepEqual(images[0].body, images[2].body);
   assert.notDeepEqual(images[0].body, images[3].body);
 });
+
+test('alumni invitations use a dedicated preview and prefill the contribution editor', async () => {
+  const url = '/share/card?view=invite&key=saint-gobain-india';
+  const html = String((await request(url)).body);
+  assert.match(html, /Share your Saint Gobain India interview experience/);
+  assert.match(html, /href="\/#procedures\/contribute\?company=saint-gobain-india&amp;name=Saint\+Gobain\+India"/);
+  assert.match(html, /view=invite&amp;key=saint-gobain-india&amp;image=1/);
+  const invite = await request(url + '&image=1');
+  const results = await request('/share/card?view=company&year=2027&key=saint-gobain-india&image=1');
+  assert.equal(invite.headers.get('Content-Type'), 'image/png');
+  assert.match(invite.headers.get('Cache-Control') ?? '', /s-maxage=86400/);
+  assert.ok(Buffer.isBuffer(invite.body));
+  assert.equal(invite.body.readUInt32BE(16), 1200);
+  assert.equal(invite.body.readUInt32BE(20), 630);
+  assert.notDeepEqual(invite.body, results.body);
+});

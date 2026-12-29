@@ -104,7 +104,7 @@ test('company invitation controls allow inviting alumni with a manual-copy fallb
   const value = await page.getByRole('textbox', { name: 'Experience invitation message' }).inputValue();
   expect(value).toContain('Could you share your Barclays interview experience on placd.xyz?');
   const url = value.split('\n\n').at(-1)!;
-  expect(new URL(url).hash).toMatch(/^#procedures\/contribute\?company=barclays&name=Barclays$/);
+  expect(new URL(url).pathname + new URL(url).search).toBe('/share/card?view=invite&key=barclays');
   await page.evaluate(() => { Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (text: string) => { sessionStorage.setItem('test-invitation', text); } }, configurable: true }); });
   await page.getByRole('button', { name: 'Invite an alum', exact: true }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Message and link copied' })).toBeVisible();
