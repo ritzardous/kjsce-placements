@@ -1,3 +1,4 @@
+import { AppIcon } from '../ui/AppIcon';
 import { SaveMotion } from '../ui/SaveMotion';
 import { candidateLinkedInUrl } from '../dashboard/CandidateLinkedIn';
 import {useEffect,useMemo,useState} from 'react';
@@ -26,6 +27,7 @@ export function AdminLinkedIn({onSaved}:{onSaved:()=>void}) {
   const [error,setError]=useState('');
   const [published,setPublished]=useState(false);
   const [jobId,setJobId]=useState('');
+  const [copyResult,setCopyResult]=useState<{roll:string;copied:boolean}>();
   const searching=query.trim().length>=2;
 
   useEffect(()=>{
@@ -60,7 +62,19 @@ export function AdminLinkedIn({onSaved}:{onSaved:()=>void}) {
   const changed=candidates.filter(({roll})=>edits[roll]?.trim() && edits[roll].trim()!==currentUrl(roll));
 
   function resetSelection() {
-    setCompany(undefined);setSelection(undefined);setEdits({});setMessage('');setError('');setJobId('');setPublished(false);
+    setCopyResult(undefined);setCompany(undefined);setSelection(undefined);setEdits({});setMessage('');setError('');setJobId('');setPublished(false);
+  }
+
+  async function copyCandidateName(candidate: Candidate) {
+    const [first,...rest] = candidate.name.trim().split(/\s+/);
+    const name = [first,rest.at(-1)].filter(Boolean).join(' ');
+    if (!name) return;
+    try {
+      await navigator.clipboard.writeText(name);
+      setCopyResult({roll:candidate.roll,copied:true});
+    } catch {
+      setCopyResult({roll:candidate.roll,copied:false});
+    }
   }
 
   async function save() {
@@ -130,15 +144,30 @@ export function AdminLinkedIn({onSaved}:{onSaved:()=>void}) {
         <button type="button" onClick={()=>setSelection(candidate)}><strong>{candidate.name}</strong><span>{candidate.branch} · {candidate.roll}</span></button>
       </li>)}</ul> : <p role="status">No matching candidates in the Class of {year}.</p>)}
     {(selection||company)&&<>
-      <div><strong>{company?.name??selection?.name}</strong> · Class of {year}
+      <div><strong>{company?.name??'Selected candidate'}</strong> · Class of {year}
         {company&&<p>{candidates.length} candidates. Fill in missing links or edit existing ones. Only changed links are saved.</p>}
       </div>
-      <div className="linkedin-profile-fields">{candidates.map(candidate=><label key={candidate.roll}>
-        <span>{company?candidate.name+' · '+candidate.branch+' · '+candidate.roll:'LinkedIn profile URL'}</span>
-        <input aria-label={company?'LinkedIn profile for '+candidate.name+' ('+candidate.roll+')':undefined} type="url" value={edits[candidate.roll]??currentUrl(candidate.roll)}
+      <div className="linkedin-profile-fields">{candidates.map(candidate=><div className="linkedin-profile-row" key={candidate.roll}>
+        <div className="linkedin-profile-name">
+          <div>
+            <strong>{candidate.name}</strong>
+            {company&&<span>{' · '+candidate.branch+' · '+candidate.roll}</span>}
+          </div>
+          <button type="button" className="linkedin-copy-name" title="Copy name for LinkedIn search"
+            aria-label={'Copy name for '+candidate.name} onClick={()=>void copyCandidateName(candidate)}>
+            {copyResult?.roll===candidate.roll&&copyResult.copied
+              ? <AppIcon name="check"/>
+              : <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="8" y="8" width="12" height="12" rx="2"/>
+                <path d="M16 4H6a2 2 0 0 0-2 2v10"/>
+              </svg>}
+          </button>
+        </div>
+        <input aria-label={company?'LinkedIn profile for '+candidate.name+' ('+candidate.roll+')':'LinkedIn profile URL'} type="url" value={edits[candidate.roll]??currentUrl(candidate.roll)}
           disabled={busy} onChange={event=>{const value=event.target.value;setEdits(previous=>({...previous,[candidate.roll]:value}));setMessage('');setError('');}}
           placeholder="https://www.linkedin.com/in/…"/>
-      </label>)}</div>
+      </div>)}</div>
+      <div role="status" className="procedure-note">{copyResult&&(copyResult.copied?'Name copied for LinkedIn search.':'Clipboard unavailable. Select the name to copy it manually.')}</div>
       <button className="action-button" disabled={busy||!changed.length}><SaveMotion phase={busy ? 'saving' : 'idle'} /> {busy?'Saving…':company?'Save LinkedIn changes':'Save LinkedIn profile'}</button>
     </>}
     {message&&<p role="status">{published && <><SaveMotion phase="saved" /> </>}{message} {published&&company&&<a href={'#'+year+'/company/'+encodeURIComponent(company.key)}>View company page →</a>}</p>}
