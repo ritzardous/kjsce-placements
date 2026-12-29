@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { trackProductEvent } from '../lib/analytics';
 import { AppIcon } from './AppIcon';
 import '../styles/page-share.css';
@@ -16,6 +16,12 @@ export function PageShareButton({ target }: { target: ShareTarget }) {
   const currentResult = result?.url === url ? result : undefined;
   const label = target.view === 'company' ? 'Share' : 'Copy procedures link';
 
+  useEffect(() => {
+    if (!currentResult?.copied) return;
+    const timeout = window.setTimeout(() => setResult(undefined), 3000);
+    return () => window.clearTimeout(timeout);
+  }, [currentResult]);
+
   async function copy() {
     try {
       await navigator.clipboard.writeText(url);
@@ -28,9 +34,9 @@ export function PageShareButton({ target }: { target: ShareTarget }) {
 
   return <div className="page-share">
     <button className="action-button" type="button" onClick={() => void copy()}>
-      <AppIcon name={currentResult?.copied ? 'check' : 'share'} />{label}
+      <AppIcon name={currentResult?.copied ? 'check' : 'shareNodes'} />{label}
     </button>
-    <span role="status">{currentResult && (currentResult.copied ? 'Link copied' : 'Copy the link below')}</span>
+    <span role="status" className={currentResult?.copied ? 'page-share-announcement' : undefined}>{currentResult && (currentResult.copied ? 'Link copied' : 'Copy the link below')}</span>
     {currentResult && !currentResult.copied && <input aria-label="Share link" readOnly value={url} onFocus={event => event.target.select()} />}
   </div>;
 }

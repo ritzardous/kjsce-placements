@@ -3,5 +3,6 @@
 .page-share button svg { width:16px; height:16px; flex:none; }
 .page-share [role="status"] { color:var(--ink-soft); font-size:13px; }
 .page-share [role="status"]:empty { display:none; }
+.page-share-announcement { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 .page-share input { width:100%; min-width:0; }
 .procedures-page-actions { display:flex; align-items:center; flex-wrap:wrap; gap:10px; }
