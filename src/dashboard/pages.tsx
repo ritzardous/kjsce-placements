@@ -24,10 +24,19 @@ import { ColumnChart, Donut, Empty, LineChart, RankedBars, Section, Stat, Table,
 
 const campusLabel = (records: Announcement[]) => [...new Set(records.flatMap(p => p.campus ? [p.campus] : p.company.normalized_name === 'google' ? ['Off campus'] : []))].join(' / ');
 const PAGE_SIZE = 25;
-function Pagination({ page, total, onChange: applyPage }: { page: number; total: number; onChange: (page: number) => void }) {
+function Pagination({ page, total, onChange: applyPage, iconControls = false }: { page: number; total: number; onChange: (page: number) => void; iconControls?: boolean }) {
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const onChange = (next: number) => { trackProductEvent('pagination', { action_type: next > page ? 'next' : 'previous' }); applyPage(next); };
-  return total > PAGE_SIZE ? <nav className="pagination" aria-label="Table pages"><span role="status">{(page - 1) * PAGE_SIZE + 1}–{Math.min(page * PAGE_SIZE, total)} of {total}</span><button type="button" disabled={page === 1} onClick={() => onChange(page - 1)}>Previous</button><span>Page {page} of {pages}</span><button type="button" disabled={page === pages} onClick={() => onChange(page + 1)}>Next</button></nav> : null;
+  return total > PAGE_SIZE ? <nav className={iconControls ? 'pagination pagination-icons' : 'pagination'} aria-label="Table pages">
+    <span role="status">{(page - 1) * PAGE_SIZE + 1}–{Math.min(page * PAGE_SIZE, total)} of {total}</span>
+    <button type="button" aria-label="Previous" title="Previous page" disabled={page === 1} onClick={() => onChange(page - 1)}>
+      {iconControls ? <AppIcon name="chevronLeft" /> : 'Previous'}
+    </button>
+    <span>Page {page} of {pages}</span>
+    <button type="button" aria-label="Next" title="Next page" disabled={page === pages} onClick={() => onChange(page + 1)}>
+      {iconControls ? <AppIcon name="chevronRight" /> : 'Next'}
+    </button>
+  </nav> : null;
 }
 const ctcLabel = (p: Announcement) => p.compensation.ctc_value_lpa !== null ? money(p.compensation.ctc_value_lpa) : p.compensation.ctc_text || 'Not available';
 const candidateColumns: Column<Candidate>[] = [
@@ -212,7 +221,7 @@ export function Companies({ statistics: s, filters, setFilters }: { statistics: 
         direction: key === filters.sort.key ? (filters.sort.direction === 'asc' ? 'desc' : 'asc') : ['name', 'type', 'roles'].includes(key) ? 'asc' : 'desc',
       } });
     }} />}
-    <Pagination page={currentPage} total={rows.length} onChange={setPage} />
+    <Pagination page={currentPage} total={rows.length} onChange={setPage} iconControls />
   </Section>;
 }
 export function CompanyDetail({ company: c, year }: { company: Company | undefined; year: number }) {

@@ -194,6 +194,11 @@
 .recent-results[open]>summary { margin-bottom:16px; }
 #app .pagination { display:flex; align-items:center; justify-content:flex-end; gap:12px; flex-wrap:wrap; margin:20px 0; font-size:12px; }
 #app .pagination>button { min-height:44px; padding:8px 14px; border:1px solid var(--line-soft); border-radius:4px; box-shadow:none; background:var(--surface); color:var(--ink); }
+#app .pagination.pagination-icons>button {
+  display:grid; place-items:center; width:44px; padding:0; border-radius:50%;
+}
+#app .pagination-icons>button .app-icon { width:18px; height:18px; }
+#app .pagination.pagination-icons>button:not(:disabled):hover { background:var(--accent-soft); color:var(--accent); }
 #app .pagination>span:first-child { margin-right:auto; color:var(--ink-soft); }
 .portal-welcome { margin-bottom:28px; }
 .year-card.home-card { min-height:0; }

@@ -1,6 +1,6 @@
 import type { SVGProps } from 'react';
 const paths = {
- chevronUp:'m6 15 6-6 6 6', monitor:'M3 4h18v13H3zM8 21h8m-4-4v4',
+ chevronLeft:'m15 5-7 7 7 7', chevronRight:'m9 5 7 7-7 7', chevronUp:'m6 15 6-6 6 6', monitor:'M3 4h18v13H3zM8 21h8m-4-4v4',
  chip:'M7 7h10v10H7zM10 10h4v4h-4zM9 3v4m6-4v4m-6 10v4m6-4v4M3 9h4m-4 6h4m10-6h4m-4 6h4',
  circuit:'M7 6h5v6h5M7 18h5v-6M7 6a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm0 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm14-6a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z',
  signal:'M12 20v-7m-4 7h8M8 11a6 6 0 0 1 8 0M5 8a10 10 0 0 1 14 0M2 5a14 14 0 0 1 20 0',

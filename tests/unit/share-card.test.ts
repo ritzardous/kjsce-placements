@@ -21,6 +21,7 @@ test('share metadata points to distinct artwork and opens the matching app route
   assert.equal(company.statusCode, 200);
   assert.match(String(procedures.body), /Company Procedures \| Placd/);
   assert.match(String(procedures.body), /href="\/#procedures"/);
+  assert.match(String(company.body), /key=mathco&amp;v=2&amp;image=1/);
   assert.match(String(company.body), /href="\/#2027\/company\/mathco"/);
   for (const result of [procedures, company]) {
     assert.match(String(result.body), /noindex, follow/);
@@ -35,6 +36,7 @@ test('company and procedures artwork render distinct 1200 by 630 PNGs', async ()
   const images = await Promise.all([
     'view=company&year=2027&key=mathco',
     'view=company&year=2027&key=unlisted-company',
+    'view=company&year=2027&key=saint-gobain-india',
     'view=procedures',
   ].map(query => request('/api/share-card?image=1&' + query)));
   for (const result of images) {
@@ -46,4 +48,5 @@ test('company and procedures artwork render distinct 1200 by 630 PNGs', async ()
   }
   assert.notDeepEqual(images[0].body, images[1].body);
   assert.notDeepEqual(images[0].body, images[2].body);
+  assert.notDeepEqual(images[0].body, images[3].body);
 });

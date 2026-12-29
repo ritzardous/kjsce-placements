@@ -100,6 +100,6 @@ These decisions follow the implementation. Broader product rationale and product
 
 ## Social share previews
 
-The homepage and placement overview links use the main Placd artwork. Share on company pages and Copy procedures link on Company Procedures produce URLs under `/share/card` because social crawlers fetch the path and query without the app's hash route. The share response delivers Open Graph and Twitter metadata in HTML, then opens the corresponding hash route in a browser. The normal app sign-in flow still applies.
+The homepage and placement overview links use the main Placd artwork. The Share button on company pages and Company Procedures produce URLs under `/share/card` because social crawlers fetch the path and query without the app's hash route. The share response delivers Open Graph and Twitter metadata in HTML, then opens the corresponding hash route in a browser. The normal app sign-in flow still applies.
 
-The image function renders a 1200 × 630 PNG on demand. Company cards use the batch, company name and bundled logo, with initials when a bundled logo is unavailable. Company Procedures uses its own alumni-experiences design. Neither the share page nor the image includes candidate records. Share URLs are excluded from indexing.
+The image function renders a 1200 × 630 PNG on demand. Company cards use the batch, company name and bundled logo on its configured background, with initials when a bundled logo is unavailable. Company Procedures uses its own alumni-experiences design. Neither the share page nor the image includes candidate records. Share URLs are excluded from indexing.

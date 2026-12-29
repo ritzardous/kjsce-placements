@@ -13,7 +13,7 @@ const [brands, ...batches] = await Promise.all([
 ]);
 const companies = new Map(batches.flatMap((batch, index) => batch.placements.map(({ company }) =>
   [years[index] + '/' + normalize(company.normalized_name), company.name])));
-const logos = new Map(brands.flatMap(brand => brand.aliases.map(alias => [normalize(alias), brand.file])));
+const logos = new Map(brands.flatMap(brand => brand.aliases.map(alias => [normalize(alias), brand])));
 const escape = value => value.replace(/[&<>"']/g, char =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 
@@ -34,7 +34,7 @@ function cardDetails(params) {
     view, heading, kicker: 'PLACEMENT RESULTS',
     description: 'See the selected candidates and placement results for ' + heading + ' · Class of ' + year + '.',
     destination: '/#' + year + '/company/' + encodeURIComponent(key),
-    query: new URLSearchParams({ view, year, key }),
+    query: new URLSearchParams({ view, year, key, v: '2' }),
     logo: logos.get(normalized), year,
   };
 }
@@ -76,6 +76,7 @@ const conversation = 'data:image/svg+xml;base64,' + Buffer.from(`
 async function renderCard(card, src) {
   const procedures = card.view === 'procedures';
   const accent = '#2445eb';
+  const logoBackground = src ? card.logo?.background ?? '#fff' : '#fff';
   const tile = procedures
     ? h('img', { src: conversation, width: 326, height: 296 })
     : src
@@ -96,7 +97,7 @@ async function renderCard(card, src) {
           ? 'Assessments, interview rounds and what helped'
           : 'Selected candidates · Class of ' + card.year)),
       box({ width: 326, height: 252, flexShrink: 0, alignItems: 'center', justifyContent: 'center',
-        background: procedures ? 'transparent' : '#fff', border: procedures ? 'none' : '1px solid #b1b9b1' }, tile)),
+        background: procedures ? 'transparent' : logoBackground, border: procedures ? 'none' : '1px solid #b1b9b1' }, tile)),
     box({ position: 'absolute', left: 64, bottom: 48, width: 1072, borderTop: '1px solid #b1b9b1', paddingTop: 20, fontSize: 20 },
       procedures ? 'Firsthand accounts from KJSCE alumni' : 'Explore the placement results on Placd'));
   return new ImageResponse(element, { width: 1200, height: 630 });
@@ -144,7 +145,7 @@ export default async function handler(req, res) {
   if (image) {
     let png;
     try {
-      const logo = await imageSource(card.logo);
+      const logo = await imageSource(card.logo?.file);
       try {
         png = Buffer.from(await (await renderCard(card, logo)).arrayBuffer());
       } catch (error) {
