@@ -5,7 +5,7 @@
   "outputDirectory": "dist",
   "functions": {
     "api/share-card.mjs": {
-      "includeFiles": "{data/placements-*.json,src/data/company-logos.json,public/company-logos/**,public/apple-touch-icon.png,public/social/placd-preview.png}"
+      "includeFiles": "{data/placements-*.json,src/data/company-logos.json,public/company-logos/**,public/apple-touch-icon.png,public/social/placd-preview.png,public/social/placd-wordmark.png}"
     },
     "api/procedures.mjs": {
       "includeFiles": "functions/lib/**"

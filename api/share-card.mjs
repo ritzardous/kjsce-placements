@@ -39,7 +39,7 @@ function cardDetails(params) {
       kicker: 'AN INVITATION FOR ALUMNI',
       description: 'Tell KJSCE students about the hiring rounds, the questions you faced, and what helped you prepare.',
       destination: '/#procedures/contribute?' + new URLSearchParams({ company: normalized, name: company }),
-      query: new URLSearchParams({ view, key: normalized, v: '2' }),
+      query: new URLSearchParams({ view, key: normalized, v: '3' }),
       logo,
     };
   }
@@ -54,7 +54,7 @@ function cardDetails(params) {
 }
 
 async function imageSource(path) {
-  if (!path || !/^\/(?:apple-touch-icon\.png|company-logos\/[\w.-]+\.(?:png|jpe?g|svg))$/i.test(path)) return;
+  if (!path || !/^\/(?:apple-touch-icon\.png|social\/placd-wordmark\.png|company-logos\/[\w.-]+\.(?:png|jpe?g|svg))$/i.test(path)) return;
   const mime = path.endsWith('.svg') ? 'svg+xml' : /\.jpe?g$/i.test(path) ? 'jpeg' : 'png';
   try {
     return 'data:image/' + mime + ';base64,' + (await read('public' + path)).toString('base64');
@@ -64,7 +64,10 @@ async function imageSource(path) {
 }
 
 const box = (style, ...children) => h('div', { style: { display: 'flex', ...style } }, ...children);
-const mark = await imageSource('/apple-touch-icon.png');
+const [mark, wordmark] = await Promise.all([
+  imageSource('/apple-touch-icon.png'),
+  imageSource('/social/placd-wordmark.png'),
+]);
 
 // Two alumni in conversation, drawn in the same ink and blue as the card.
 const conversation = 'data:image/svg+xml;base64,' + Buffer.from(`
@@ -102,7 +105,8 @@ async function renderCard(card, src) {
   },
     box({ position: 'absolute', left: 64, top: 48, width: 1072, justifyContent: 'space-between', alignItems: 'center' },
       box({ gap: 14, alignItems: 'center', fontWeight: 700, fontSize: 31 },
-        mark ? h('img', { src: mark, width: 52, height: 52 }) : null, 'placd.xyz'),
+        mark ? h('img', { src: mark, width: 52, height: 52 }) : null,
+        wordmark ? h('img', { src: wordmark, width: 149, height: 33, style: { objectFit: 'contain' } }) : 'placd.xyz'),
       box({ fontSize: 22, color: accent, fontWeight: 700 }, 'KJSCE')),
     box({ position: 'absolute', left: 64, top: 150, width: 1072, height: 350, alignItems: 'center', gap: 38 },
       box({ width: 700, flexDirection: 'column', gap: 16 },

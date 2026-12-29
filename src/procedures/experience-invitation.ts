@@ -13,7 +13,7 @@ export function experienceInviteHref(company:{key:string;name:string}) {
 }
 export function experienceInviteUrl(base:string,company:{key:string;name:string}) {
   const url = new URL('/share/card', base);
-  url.search = new URLSearchParams({view:'invite',key:canonicalCompanyKey(company.key),v:'2'}).toString();
+  url.search = new URLSearchParams({view:'invite',key:canonicalCompanyKey(company.key),v:'3'}).toString();
   return url.href;
 }
 export function experienceInviteMessage(company:{name:string}) {

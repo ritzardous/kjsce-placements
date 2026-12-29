@@ -7,7 +7,7 @@ test('company invitations preserve a canonical company through URLs and ignore d
  assert.deepEqual(experienceInvitation(href),{key:'jpmc',name:'JPMorgan Chase & Co.'});
  const url=experienceInviteUrl('https://example.test/#procedures/contribute?draft=private-id',{key:'barclays',name:'Barclays'});
  assert.equal(new URL(url).origin,'https://example.test');assert.ok(!url.includes('private-id'));
- assert.equal(new URL(url).pathname + new URL(url).search, '/share/card?view=invite&key=barclays&v=2');
+ assert.equal(new URL(url).pathname + new URL(url).search, '/share/card?view=invite&key=barclays&v=3');
  assert.equal(new URL(url).hash, '');
  assert.equal(experienceInvitation('#procedures/contribute?draft=private-id&company=barclays'),null);
  assert.equal(experienceInvitation('#procedures/contribute?company=../../users'),null);
