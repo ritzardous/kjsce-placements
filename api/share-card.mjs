@@ -39,7 +39,7 @@ function cardDetails(params) {
       kicker: 'AN INVITATION FOR ALUMNI',
       description: 'Tell KJSCE students about the hiring rounds, the questions you faced, and what helped you prepare.',
       destination: '/#procedures/contribute?' + new URLSearchParams({ company: normalized, name: company }),
-      query: new URLSearchParams({ view, key: normalized }),
+      query: new URLSearchParams({ view, key: normalized, v: '2' }),
       logo,
     };
   }

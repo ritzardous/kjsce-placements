@@ -56,7 +56,7 @@ test('alumni invitations use a dedicated preview and prefill the contribution ed
   const html = String((await request(url)).body);
   assert.match(html, /Share your Saint Gobain India interview experience/);
   assert.match(html, /href="\/#procedures\/contribute\?company=saint-gobain-india&amp;name=Saint\+Gobain\+India"/);
-  assert.match(html, /view=invite&amp;key=saint-gobain-india&amp;image=1/);
+  assert.match(html, /view=invite&amp;key=saint-gobain-india&amp;v=2&amp;image=1/);
   const invite = await request(url + '&image=1');
   const results = await request('/share/card?view=company&year=2027&key=saint-gobain-india&image=1');
   assert.equal(invite.headers.get('Content-Type'), 'image/png');
