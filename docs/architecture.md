@@ -97,3 +97,9 @@ Admin jobs are client-driven bounded steps with checkpoints and leases, not auto
 Session/load timeouts, retry feedback and a React recovery boundary handle browser failures. The HTTP adapter maps domain errors to JSON statuses and suppresses unknown exception details. Sampled private failure telemetry does not provide infrastructure monitoring.
 
 These decisions follow the implementation. Broader product rationale and production status need maintainer confirmation. The legacy HTML and dated design reports are historical evidence, not additional running services. See [metric policies](data-dictionary.md).
+
+## Social share previews
+
+The homepage and placement overview links use the main Placd artwork. Share on company pages and Copy procedures link on Company Procedures produce URLs under `/share/card` because social crawlers fetch the path and query without the app's hash route. The share response delivers Open Graph and Twitter metadata in HTML, then opens the corresponding hash route in a browser. The normal app sign-in flow still applies.
+
+The image function renders a 1200 × 630 PNG on demand. Company cards use the batch, company name and bundled logo, with initials when a bundled logo is unavailable. Company Procedures uses its own alumni-experiences design. Neither the share page nor the image includes candidate records. Share URLs are excluded from indexing.

@@ -1,0 +1,7 @@
+.page-share { display:flex; align-items:center; flex-wrap:wrap; gap:8px; min-width:0; }
+.page-share button { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; }
+.page-share button svg { width:16px; height:16px; flex:none; }
+.page-share [role="status"] { color:var(--ink-soft); font-size:13px; }
+.page-share [role="status"]:empty { display:none; }
+.page-share input { width:100%; min-width:0; }
+.procedures-page-actions { display:flex; align-items:center; flex-wrap:wrap; gap:10px; }

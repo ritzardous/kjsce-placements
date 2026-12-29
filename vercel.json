@@ -4,6 +4,9 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "functions": {
+    "api/share-card.mjs": {
+      "includeFiles": "{data/placements-*.json,src/data/company-logos.json,public/company-logos/**,public/apple-touch-icon.png,public/social/placd-preview.png}"
+    },
     "api/procedures.mjs": {
       "includeFiles": "functions/lib/**"
     }
@@ -19,7 +22,7 @@
       ]
     },
     {
-      "source": "/share/:path*",
+      "source": "/share",
       "headers": [
         {
           "key": "Cache-Control",
@@ -32,6 +35,10 @@
     {
       "source": "/__/auth/:path*",
       "destination": "https://placement-stats-kjsce.firebaseapp.com/__/auth/:path*"
+    },
+    {
+      "source": "/share/card",
+      "destination": "/api/share-card"
     },
     {
       "source": "/share",
