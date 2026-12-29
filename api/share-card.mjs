@@ -34,7 +34,7 @@ function cardDetails(params) {
     view, heading, kicker: 'PLACEMENT RESULTS',
     description: 'See the selected candidates and placement results for ' + heading + ' · Class of ' + year + '.',
     destination: '/#' + year + '/company/' + encodeURIComponent(key),
-    query: new URLSearchParams({ view, year, key, v: '2' }),
+    query: new URLSearchParams({ view, year, key, v: '3' }),
     logo: logos.get(normalized), year,
   };
 }

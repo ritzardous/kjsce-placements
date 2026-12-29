@@ -11,7 +11,7 @@ export function PageShareButton({ target }: { target: ShareTarget }) {
   if (target.view === 'company') {
     params.set('year', String(target.year));
     params.set('key', target.key);
-    params.set('v', '2');
+    params.set('v', '3');
   }
   const url = 'https://placd.xyz/share/card?' + params;
   const currentResult = result?.url === url ? result : undefined;

@@ -6,7 +6,7 @@
     ],
     "file": "/company-logos/360-one.png",
     "website": "https://360.one",
-    "source": "https://www.google.com/s2/favicons?domain_url=https%3A%2F%2F360.one&sz=128"
+    "source": "https://www.360.one/assets/icons/360-one-brand-logo-black.svg"
   },
   {
     "id": "accelya",
@@ -285,7 +285,7 @@
     ],
     "file": "/company-logos/cisco.png",
     "website": "https://cisco.com",
-    "source": "https://www.google.com/s2/favicons?domain_url=https%3A%2F%2Fcisco.com&sz=128"
+    "source": "https://newsroom.cisco.com/etc/designs/r/newsroom/clientlibs/clientlib-header/resources/img/cisco-logo.svg"
   },
   {
     "id": "citiustech",
@@ -431,7 +431,7 @@
     ],
     "file": "/company-logos/edelweiss.png",
     "website": "https://edelweissfin.com",
-    "source": "https://www.google.com/s2/favicons?domain_url=https%3A%2F%2Fedelweissfin.com&sz=128"
+    "source": "https://bsmedia.business-standard.com/_media/bs/data/announcements/bse/10022026/11b565ac-dd65-4132-b2b6-9123e1d24008.pdf#page=1"
   },
   {
     "id": "edelweiss-insurance",
@@ -1262,7 +1262,7 @@
     ],
     "file": "/company-logos/piramal-pharma.png",
     "website": "https://piramalpharma.com",
-    "source": "https://www.google.com/s2/favicons?domain_url=https%3A%2F%2Fpiramalpharma.com&sz=128"
+    "source": "https://www.piramalpharma.com/assets/images/logo.svg"
   },
   {
     "id": "polycab",
@@ -1705,6 +1705,6 @@
     ],
     "file": "/company-logos/zs.png",
     "website": "https://zs.com",
-    "source": "https://www.google.com/s2/favicons?domain_url=https%3A%2F%2Fzs.com&sz=128"
+    "source": "https://www.zs.com/content/dam/global/master/pdfs/factsheet-june-2026.pdf#page=1"
   }
 ]

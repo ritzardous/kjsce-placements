@@ -21,7 +21,7 @@ test('share metadata points to distinct artwork and opens the matching app route
   assert.equal(company.statusCode, 200);
   assert.match(String(procedures.body), /Company Procedures \| Placd/);
   assert.match(String(procedures.body), /href="\/#procedures"/);
-  assert.match(String(company.body), /key=mathco&amp;v=2&amp;image=1/);
+  assert.match(String(company.body), /key=mathco&amp;v=3&amp;image=1/);
   assert.match(String(company.body), /href="\/#2027\/company\/mathco"/);
   for (const result of [procedures, company]) {
     assert.match(String(result.body), /noindex, follow/);
