@@ -6,3 +6,39 @@
 .page-share-announcement { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 .page-share input { width:100%; min-width:0; }
 .procedures-page-actions { display:flex; align-items:center; flex-wrap:wrap; gap:10px; }
+
+:is(#app,.portal-shell) .workspace-page-header .procedures-page-actions .page-share button.action-button {
+  background:color-mix(in srgb,var(--accent) 12%,var(--surface));
+  color:var(--ink);
+  border-color:var(--line-soft);
+  box-shadow:none;
+}
+
+@media (hover:hover) and (pointer:fine) {
+  :is(#app,.portal-shell) .workspace-page-header .procedures-page-actions .page-share button.action-button:hover {
+    background:var(--accent-soft);
+    color:var(--ink);
+  }
+}
+
+@media (prefers-reduced-motion:no-preference) {
+  .procedures-page-actions > a.action-button:has(+ .page-share) {
+    position:relative;
+    overflow:hidden;
+  }
+
+  .procedures-page-actions > a.action-button:has(+ .page-share)::after {
+    content:"";
+    position:absolute;
+    inset:0;
+    pointer-events:none;
+    background:linear-gradient(110deg,transparent 22%,rgb(255 255 255 / 60%) 50%,transparent 78%);
+    animation:experience-button-shine 6s linear .4s infinite;
+    transform:translateX(-100%);
+  }
+}
+
+@keyframes experience-button-shine {
+  0% { transform:translateX(-100%); }
+  20%, 100% { transform:translateX(100%); }
+}

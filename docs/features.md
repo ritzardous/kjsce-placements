@@ -14,6 +14,8 @@ Visible choices are 2025, 2026 and the ongoing 2027 season. Dashboards provide o
 
 Counts describe source coverage, not current college-wide outcomes. 2027's LIVE label means an ongoing source season, not automatic ingestion. Unknown/mixed CTC is excluded from numeric aggregates; unknown dates are excluded from timelines. See the [dictionary](data-dictionary.md).
 
+**Top recruiter** shows the company with the most recorded selections in the batch.
+
 Companies are sorted by latest result first by default, with undated results last. On desktop, the Companies table shows a sorting tip on the first visit in a browser. Company maxima include reviewed mixed-package bands, including KPMG in 2026 and TCS, KPMG and Deloitte India in 2027. The editor labels company-wide maxima when a band cannot be assigned to a role. Each column heading sorts in both directions. At tablet and split-screen widths, the headings wrap above rows with full-width company names and labeled details. In-page return links name their destination. Company details lead to the company list, statistics sections lead to their batch overview, and All batches opens Home. The mobile statistics menu also links directly to All batches. The Statistics chevron gives up to three brief hops while the menu is closed and stays still with reduced motion enabled. On phones, the selection highlight stretches between Statistics, Experiences and Account. With reduced motion enabled, it switches immediately. The 2025 and 2027 overview grids omit registration and placement rate because the sources lack registration totals.
 
 ## Community and administration
@@ -82,6 +84,8 @@ The public `#about` page contains the project story, source limitations, privacy
 All graduation years accepted by the schema, including 2027, can contribute. In the editor, search for a company and use **Add “[name]”** if it is missing. Company creation is authenticated, rate-limited and idempotent for normalized identities. New companies carry no official placement years. The normal private-draft, submission and administrator-review process still applies.
 
 ### Writing and alumni invitations
+
+On Company Procedures, **Share an experience** opens the editor and uses a recurring shine when reduced motion is off. The secondary **Share** button copies the page link.
 
 Users can use **Invite an alum** on a company’s experience page or placement-detail page (when no experiences are yet listed) to share a link to `#procedures/contribute?company=KEY&name=DISPLAY_NAME`. The public invitation explains the request before Google sign-in; the same destination is retained after authentication. The editor verifies the company against its signed-in directory. Invitation links do not include draft IDs. Native sharing includes a short request naming the selected company and its invitation link. Clipboard copying includes the message and link together, ready to paste. If sharing or clipboard access is unavailable, the complete invitation appears in a selectable text area.
 

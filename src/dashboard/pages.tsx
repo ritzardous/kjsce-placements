@@ -93,7 +93,7 @@ export function Overview({ statistics: s }: { statistics: Statistics }) {
       <Stat value={money(m.highestCtc)} label="Highest CTC" extra={topCtc[0]?.name} />
       <Stat value={money(m.avgCtc)} label="Average CTC" extra={`across ${m.ctcCoverage} valued ${s.batch.ctcWeighting === "selection" ? "selection rows" : "announcements"}`} />
       <Stat value={money(m.medianCtc)} label="Median CTC" extra={`across ${m.ctcCoverage} valued ${s.batch.ctcWeighting === "selection" ? "selection rows" : "announcements"}`} />
-      <Stat value={topHiring[0]?.name ?? 'Not available'} label="Most hiring company" extra={`${topHiring[0]?.totalHired ?? 0} selections`} />
+      <Stat value={topHiring[0]?.name ?? 'Not available'} label="Top recruiter" extra={`${topHiring[0]?.totalHired ?? 0} selections`} />
       <Stat value={date(m.latestDate)} label="Most recent result" extra={recent[0]?.company.name} />
     </div>
     <p className="overview-ctc-summary"><span>Total recorded annual CTC</span><strong>{totalCtc}</strong>
@@ -346,7 +346,7 @@ export function Insights({ statistics: s }: { statistics: Statistics }) {
     { label: 'Highest CTC', value: money(m.highestCtc), detail: s.batch.year === 2025 ? 'Final report compensation · includes off-campus' : 'Confirmed announcement compensation' },
     { label: 'Average CTC', value: money(m.avgCtc), detail: `${s.batch.ctcWeighting === "selection" ? "Selection" : "Announcement"}-weighted · ${m.ctcCoverage} known values` },
     { label: 'Median CTC', value: money(m.medianCtc), detail: `${s.batch.ctcWeighting === "selection" ? "Selection" : "Announcement"}-weighted · unknown/mixed bands excluded` },
-    { label: 'Most hiring company', value: top?.name ?? 'Not available', detail: `${top?.totalHired ?? 0} selections across ${top?.announcements.length ?? 0} announcements` },
+    { label: 'Top recruiter', value: top?.name ?? 'Not available', detail: `${top?.totalHired ?? 0} selections across ${top?.announcements.length ?? 0} announcements` },
     { label: 'Most common role', value: s.roles[0]?.label ?? 'Not available', detail: `${s.roles[0]?.value ?? 0} selections` },
     { label: 'Most common company type', value: s.types[0]?.label ?? 'Not available', detail: `${s.types[0]?.value ?? 0} unique companies` },
     { label: 'Largest branch by selections', value: s.branchRanking[0]?.label ?? 'Not available', detail: `${s.branchRanking[0]?.value ?? 0} selections` },
