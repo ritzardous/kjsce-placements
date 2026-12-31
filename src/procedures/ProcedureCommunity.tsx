@@ -10,6 +10,8 @@ import { ActionMenu } from "../ui/ActionMenu";
 import {
   canonicalCompanyKey,
   canonicalCompanyName,
+  companyBrowseKey,
+  companyBrowseName,
 } from "../../shared/company-identity";
 import { FollowButton } from "../notifications/NotificationSettings";
 import { notify } from "../ui/AppUtilities";
@@ -94,7 +96,7 @@ export function PostCard({
   const publishedText = publishedDate || (post.appearanceYear ? `Season ${post.appearanceYear}` : null);
   return (
     <article className="procedure-card has-bookmark">
-      <div className="procedure-heading">
+      <div className="procedure-heading experience-card-heading">
         <div className="procedure-heading-identity">
           <CompanyIdentity companyKey={post.companyKey} name={post.companyName} communityLogo={post.companyLogo} />
           {publishedText && (
@@ -102,18 +104,21 @@ export function PostCard({
               className="procedure-published-date"
               dateTime={post.publishedAt ? new Date(post.publishedAt).toISOString() : undefined}
             >
-              Published {publishedText}
+              <AppIcon name="calendar" />
+              <span>{publishedDate ? `Published ${publishedDate}` : publishedText}</span>
             </time>
           )}
         </div>
-        {post.coverage !== "Not specified" && (
-          <span
-            className={`procedure-badge coverage-${post.coverage.toLowerCase()}`}
-          >
-            {post.coverage} procedure
-          </span>
-        )}
-        <BookmarkButton postId={post.id} initialSaved={post.saved} />
+        <div className="experience-card-controls">
+          {post.coverage !== "Not specified" && (
+            <span
+              className={`procedure-badge coverage-${post.coverage.toLowerCase()}`}
+            >
+              {post.coverage} procedure
+            </span>
+          )}
+          <BookmarkButton postId={post.id} initialSaved={post.saved} />
+        </div>
       </div>
       <h3>
         <a className="procedure-card-title" href={`#procedures/${post.id}`}>
@@ -233,7 +238,8 @@ export function ProcedureBrowse({ companyKey }: { companyKey?: string }) {
     return () => window.removeEventListener("hashchange", restore);
   }, [key, companyKey]);
 
-  const company = companies.find((row) => row.key === companyKey);
+  const company = companies.find((row) => row.key === companyKey) ??
+    companies.find((row) => companyBrowseKey(row.key) === companyKey);
   useAnalyticsContent('company', companyKey && company?.key, company?.key ?? '');
   const filtered = Boolean(
     filters.company ||
@@ -328,9 +334,9 @@ export function ProcedureBrowse({ companyKey }: { companyKey?: string }) {
                   communityLogo={(state.rows as ProcedurePost[]).find(row => row.companyLogo)?.companyLogo}
                 />
               )}
-              <span>{company?.name || "Company"} experiences</span>
+              <span>{companyBrowseName(companyKey, company?.name || "Company")} experiences</span>
             </h2>
-            {company && <CompanyProfileDetails company={company} />}
+            {company && companyKey !== "oracle" && <CompanyProfileDetails company={company} />}
             <div className="company-hub-actions">
               <ActionMenu label="Company options">
                 <FollowButton
@@ -342,7 +348,7 @@ export function ProcedureBrowse({ companyKey }: { companyKey?: string }) {
               <a
                 className="portal-link"
                 href={experienceInviteHref({
-                  key: companyKey,
+                  key: company?.key || companyKey,
                   name: company?.name || companyKey,
                 })}
               >
@@ -440,7 +446,7 @@ export function ProcedureBrowse({ companyKey }: { companyKey?: string }) {
             href={
               companyKey
                 ? experienceInviteHref({
-                    key: companyKey,
+                    key: company?.key || companyKey,
                     name: company?.name || companyKey,
                   })
                 : "#procedures/contribute"
@@ -876,6 +882,7 @@ export function PostDetail({ id }: { id: string }) {
         )}
         <span>·</span>
         <span>{post.authorName}</span>
+        {companyBrowseKey(post.companyKey) === "oracle" && <><span>·</span><span>{post.companyName}</span></>}
         {post.role && (
           <>
             <span>·</span>

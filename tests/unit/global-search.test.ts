@@ -164,3 +164,16 @@ test('global search matches roles across placement data with company logos and e
   assert.equal(results.roles[0]?.companyItems[0]?.key, 'barclays');
   assert.equal(results.candidates[0]?.name, 'Aarav Patel');
 });
+
+test('both 2025 Oracle employer names lead to the same company search result', () => {
+  const [template] = batches[0].statistics.companies;
+  const rows = [
+    { ...template, key: 'oracle', name: 'Oracle' },
+    { ...template, key: 'oracle-financial-software-services-ltd', name: 'Oracle Financial Software Services Ltd.' },
+  ];
+  for (const query of ['Oracle', 'Oracle Financial Services Software']) {
+    const results = searchGlobalIndex(query, [{ year: 2025, statistics: makeStats(2025, rows, []) }], [], []);
+    assert.deepEqual(results.companies.map(company => company.href), ['#2025/company/oracle']);
+    assert.equal(results.companies[0].name, 'Oracle / Oracle Financial Services Software');
+  }
+});

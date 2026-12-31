@@ -8,7 +8,7 @@ import { companyAnalytics } from '../lib/analytics-events';
 import { useAnalyticsContent, useAnalyticsSearch } from '../lib/analytics-hooks';
 import { useCompanyExperienceCount } from '../procedures/useCompanyExperiences';
 import { CANDIDATE_FOCUS_EVENT, CANDIDATE_FOCUS_STORAGE_KEY } from '../search/global-search';
-import { canonicalCompanyKey } from '../../shared/company-identity';
+import { canonicalCompanyKey, companyBrowseKey } from '../../shared/company-identity';
 import { highestCtcCompanies, recordedSelectionCtc } from '../../shared/statistics';
 import { companyMatchScore, matchesSearch } from '../../shared/search';
 import { CompanyIdentity, CompanyLogo } from './CompanyIdentity';
@@ -233,10 +233,10 @@ export function CompanyDetail({ company: c, year }: { company: Company | undefin
   }, [c?.key]);
   useEffect(() => {
     if (!c?.key) return;
-    const companyCanonical = canonicalCompanyKey(c.key);
+    const companyCanonical = companyBrowseKey(c.key);
     let highlightTimer: number | undefined;
     const scrollToCandidate = (target: { year?: number; companyKey?: string; roll?: string; name?: string } | null) => {
-      if (!target || target.year !== year || canonicalCompanyKey(target.companyKey || '') !== companyCanonical) return;
+      if (!target || target.year !== year || companyBrowseKey(target.companyKey || '') !== companyCanonical) return;
       const roll = String(target.roll || '').trim();
       const nameLower = String(target.name || '').trim().toLowerCase();
       requestAnimationFrame(() => {
@@ -276,12 +276,18 @@ export function CompanyDetail({ company: c, year }: { company: Company | undefin
   if (!c) return <Empty title="Company not found"><a href={backHref}>← Back to Companies</a></Empty>;
   return <Section title="Company Details" note="Chronological · earliest first"><a className="back-link" href={backHref}>← All Companies</a>
     <div className="detail-head"><div className="company-detail-identity"><div className="company-detail-copy"><div className="eyebrow">{c.type}</div><div className="company-title-row"><CompanyLogo companyKey={c.key} name={c.name} size="large" /><h1 className="detail-name">{c.name}</h1></div><div className="detail-tags">{campusLabel(c.announcements) && <Tag>{campusLabel(c.announcements)}</Tag>}{c.roles.map(r => <Tag key={r}>{r}</Tag>)}</div><div className="company-detail-actions">
-      <InviteWriter company={c} />
+      <InviteWriter company={c.key === 'oracle' ? { key: c.key, name: 'Oracle' } : c} />
       <PageShareButton target={{ view: 'company', key: c.key, year }} />
       {hasExperiences && <a className="action-button company-experience-link" href={`#procedures/company?company=${encodeURIComponent(canonicalCompanyKey(c.key))}`}><AppIcon name="book" /><span>View hiring experiences</span><AppIcon name="arrow" /></a>}
     </div></div></div><div className="detail-stats">{[[money(c.highestCtc), 'Highest CTC'], [c.totalHired, c.announcements.some(p => p.campus) ? 'Selections' : 'Students hired'], [date(c.lastDate, true), 'Latest result'], [c.branches.join(', '), 'Branches hired']].map(([value, label]) => <div className="detail-stat" key={label}><div className="v">{value}</div><div className="l">{label}</div></div>)}</div></div>
     <div className="company-candidates-heading"><h2>Selected candidates</h2><p>Selections are grouped by placement announcement below.</p><aside className="company-contacts" aria-labelledby="company-contacts-title"><div><h3 id="company-contacts-title">Alumni contacts</h3><p>LinkedIn profiles appear beside available names.</p></div></aside></div>
-    {c.announcements.map(p => <article className="announcement-block" key={p.placement_id}><div className="announcement-head"><div className="a-date">{date(p.result.declared_date, true)}</div><div className="a-role">{p.roles.join(' / ') || 'Role not provided'}{campusLabel([p]) && <Tag>{campusLabel([p])}</Tag>}</div><div className="a-ctc">{ctcLabel(p)}</div></div><Table rows={p.candidates} rowKey={(candidate, index) => `${candidate.roll_number}-${index}`} columns={[
+    {c.announcements.map(p => <article className="announcement-block" key={p.placement_id}>{companyBrowseKey(c.key) === 'oracle' ? <div className="announcement-head announcement-head--employer">
+      <div className="announcement-employer">
+        <h3>{p.company.name}</h3>
+        <div className="announcement-employer-role"><span>{p.roles.join(' / ') || 'Role not provided'}</span>{campusLabel([p]) && <Tag>{campusLabel([p])}</Tag>}</div>
+      </div>
+      <div className="announcement-employer-result"><span className="a-date">{date(p.result.declared_date, true)}</span><span className="a-ctc">{ctcLabel(p)}</span></div>
+    </div> : <div className="announcement-head"><div className="a-date">{date(p.result.declared_date, true)}</div><div className="a-role">{p.roles.join(' / ') || 'Role not provided'}{campusLabel([p]) && <Tag>{campusLabel([p])}</Tag>}</div><div className="a-ctc">{ctcLabel(p)}</div></div>}<Table rows={p.candidates} rowKey={(candidate, index) => `${candidate.roll_number}-${index}`} columns={[
       { label: 'Candidate', render: row => <><span className='candidate-row-name'>{row.name}</span><span className='candidate-mobile-details'>{[row.branch, `Roll ${row.roll_number}`].filter(Boolean).join(' · ')}</span></> }, { label: 'LinkedIn', render: row => <CandidateLinkedIn roll={row.roll_number} name={row.name} year={year} /> }, { label: 'Roll No.', render: row => <span className="mono">{row.roll_number}</span> }, { label: 'Branch', render: row => <Tag>{row.branch}</Tag> }, { label: 'Role', render: row => row.role || "Not provided" },
     ]} /></article>)}
     <details className="company-source-details"><summary>Sources &amp; data notes</summary><p>Reported selections can include repeat selections. Unknown packages, dates and roles stay marked as unavailable.</p>{c.announcements.map(p => <article key={p.placement_id}><h3>{date(p.result.declared_date, true)} · {p.roles.join(' / ') || 'Placement result'}</h3>{p.notes && <p>{p.notes}</p>}<p className="methodology announcement-provenance">Reference: {p.placement_id}<br />Source: {p.source.source_file}{p.source.pages.length > 0 && `, pages ${p.source.pages.join(', ')}`}<SourceDetails announcement={p} /><br />Reported running total: {p.hiring.placement_count ?? 'Unavailable'} · {p.hiring.students_hired} selections</p></article>)}</details>

@@ -1,4 +1,4 @@
-import { canonicalCompanyKey, canonicalCompanyName } from '../../shared/company-identity';
+import { canonicalCompanyKey, canonicalCompanyName, companyBrowseKey, companyBrowseName } from '../../shared/company-identity';
 import { companyMatchScore, matchesSearch, normalizeSearch } from '../../shared/search';
 import type { Statistics } from '../../shared/statistics';
 import { postTitle, type ProcedureCompany, type ProcedurePost } from '../../shared/procedures';
@@ -107,7 +107,7 @@ export function triggerCandidateSearchNavigation(year: number, search: string, r
 }
 
 export function triggerCandidateFocusNavigation(year: number, companyKey: string, roll: string, name: string): void {
-  const canonical = canonicalCompanyKey(companyKey);
+  const canonical = companyBrowseKey(companyKey);
   const payload = { year, companyKey: canonical, roll: roll.trim(), name: name.trim() };
   try {
     sessionStorage.setItem(CANDIDATE_FOCUS_STORAGE_KEY, JSON.stringify(payload));
@@ -235,12 +235,12 @@ export function searchGlobalIndex(
   const companyMap = new Map<string, CompanyAccumulator>();
 
   const ensureCompany = (rawKey: string, rawName: string) => {
-    const key = canonicalCompanyKey(rawKey || rawName);
+    const key = companyBrowseKey(rawKey || rawName);
     let existing = companyMap.get(key);
     if (!existing) {
       existing = {
         key,
-        name: canonicalCompanyName(key, rawName),
+        name: companyBrowseName(key, rawName),
         type: '',
         roles: new Set(),
         yearRows: new Map(),
@@ -258,7 +258,7 @@ export function searchGlobalIndex(
       acc.hasPlacement = true;
       const existingYear = acc.yearRows.get(year) ?? {
         year,
-        name: canonicalCompanyName(acc.key, company.name),
+        name: companyBrowseName(acc.key, company.name),
         totalHired: 0,
         highestCtc: null,
         roles: new Set<string>(),
@@ -276,7 +276,7 @@ export function searchGlobalIndex(
       acc.yearRows.set(year, existingYear);
       if (!acc.type && company.type) acc.type = company.type;
       if (year >= Math.max(...acc.yearRows.keys())) {
-        acc.name = canonicalCompanyName(acc.key, company.name);
+        acc.name = companyBrowseName(acc.key, company.name);
       }
     }
   }
@@ -286,19 +286,19 @@ export function searchGlobalIndex(
     const acc = ensureCompany(exp.companyKey, exp.companyName);
     acc.experienceCount = Math.max(acc.experienceCount, Number(exp.count) || 0);
     if (exp.companyLogo && !acc.companyLogo) acc.companyLogo = exp.companyLogo;
-    if (!acc.hasPlacement && exp.companyName) acc.name = canonicalCompanyName(acc.key, exp.companyName);
+    if (!acc.hasPlacement && exp.companyName) acc.name = companyBrowseName(acc.key, exp.companyName);
   }
 
   for (const dir of directoryCompanies) {
     if (!dir.key && !dir.name) continue;
-    const key = canonicalCompanyKey(dir.key || dir.name);
+    const key = companyBrowseKey(dir.key || dir.name);
     if (!companyMap.has(key)) ensureCompany(key, dir.name);
   }
 
   // Merge companies referenced directly by experience posts even if companyBrowse cache missed them.
   for (const post of experiencePosts) {
     if (!post.published) continue;
-    const key = canonicalCompanyKey(post.companyKey || post.companyName);
+    const key = companyBrowseKey(post.companyKey || post.companyName);
     const acc = ensureCompany(key, post.companyName);
     if (acc.experienceCount === 0) acc.experienceCount = 1;
     if (post.companyLogo && !acc.companyLogo) acc.companyLogo = post.companyLogo;
@@ -379,9 +379,9 @@ export function searchGlobalIndex(
         role: candidate.role,
         branch: candidate.branch,
         company: candidate.company,
-        companyKey: canonicalCompanyKey(candidate.companyKey),
+        companyKey: companyBrowseKey(candidate.companyKey),
         ctc: candidate.ctc,
-        href: batchRouteHref(`company/${encodeURIComponent(canonicalCompanyKey(candidate.companyKey))}`, year),
+        href: batchRouteHref(`company/${encodeURIComponent(companyBrowseKey(candidate.companyKey))}`, year),
         score: score + (year - 2025) * 5,
       });
     }

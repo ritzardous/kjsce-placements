@@ -2,8 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
-import { batch2026, datasetSchema } from '../../shared/dataset.js';
-import { average, buildStatistics, companiesPreviouslySeenInMonth, histogram, median, recordedSelectionCtc } from '../../shared/statistics.js';
+import { batch2025, batch2026, datasetSchema } from '../../shared/dataset.js';
+import { average, buildStatistics, combineOracleResults, companiesPreviouslySeenInMonth, histogram, median, recordedSelectionCtc } from '../../shared/statistics.js';
 
 const dataset = datasetSchema.parse(JSON.parse(readFileSync('data/placements-2026.json', 'utf8')));
 const statistics = buildStatistics(dataset, batch2026);
@@ -97,4 +97,19 @@ test('duplicate announcement IDs and invalid source dates are rejected', () => {
   const invalid = structuredClone(dataset.placements[0]);
   invalid.result.declared_date = '2026-02-30';
   assert.equal(datasetSchema.safeParse({ ...dataset, placements: [invalid] }).success, false);
+});
+
+test('Oracle browse grouping retains every original 2025 announcement and its employer', () => {
+  const source = datasetSchema.parse(JSON.parse(readFileSync('data/placements-2025.json', 'utf8')));
+  const original = buildStatistics(source, batch2025);
+  const grouped = combineOracleResults(original);
+  const oracle = grouped.companies.find(company => company.key === 'oracle');
+  assert.ok(oracle);
+  assert.equal(oracle.name, 'Oracle / Oracle Financial Services Software');
+  const records = original.companies.filter(company => company.key.startsWith('oracle')).flatMap(company => company.announcements);
+  assert.equal(records.length, 3);
+  assert.deepEqual(oracle.announcements.map(row => [row.placement_id, row.company.name]).sort(),
+    records.map(row => [row.placement_id, row.company.name]).sort());
+  assert.equal(grouped.companies.length, original.companies.length - 1);
+  assert.equal(grouped.summary.selections, original.summary.selections);
 });

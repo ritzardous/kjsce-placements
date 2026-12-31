@@ -46,6 +46,10 @@ sequenceDiagram
 
 Concurrent requests share a user/year promise. Up to six dashboard entries remain in memory. A server manifest check precedes reuse; a listener watches the small pointer instead of repeatedly downloading chunks. No explicit persistent offline dataset cache is configured. Statistics reads stay independent of API availability and avoid repeated browser aggregate computation.
 
+### Company browse grouping
+
+Statistics, global search and Company Procedures group Oracle and Oracle Financial Services Software into one browse page. The placement announcements and published experiences retain their separate employer names and identifiers. The contribution editor still uses the individual employer records.
+
 ## Experience lifecycle
 
 ```mermaid

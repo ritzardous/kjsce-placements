@@ -1,4 +1,4 @@
-import { canonicalCompanyKey } from "../../shared/company-identity";
+import { canonicalCompanyKey, companyBrowseKey } from "../../shared/company-identity";
 import { AppIcon } from "../ui/AppIcon";
 import { PageShareButton } from "../ui/PageShareButton";
 import { useEffect } from "react";
@@ -61,7 +61,7 @@ export default function Procedures({
         }
       />
     ) : parameter === "company" ? (
-      <ProcedureBrowse key={companyKey} companyKey={companyKey ? canonicalCompanyKey(companyKey) : undefined} />
+      <ProcedureBrowse key={companyKey} companyKey={companyKey ? companyBrowseKey(companyKey) : undefined} />
     ) : parameter === "saved" ? (
       <SavedExperiences />
     ) : parameter === "compare" ? (

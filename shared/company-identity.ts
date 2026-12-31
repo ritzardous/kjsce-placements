@@ -36,3 +36,13 @@ export function mergeCompanyDirectory<T extends { key: string; name: string; yea
   }
   return [...merged.values()].sort((a, b) => a.name.localeCompare(b.name));
 }
+
+// The Oracle family shares a browse page. Employer identities are kept for writes and source records.
+export const oracleEmployerGroupName = 'Oracle / Oracle Financial Services Software';
+export function companyBrowseKey(key: string) {
+  const canonical = canonicalCompanyKey(key);
+  return canonical === 'oracle-financial-software-services-ltd' ? 'oracle' : canonical;
+}
+export function companyBrowseName(key: string, name: string) {
+  return companyBrowseKey(key) === 'oracle' ? oracleEmployerGroupName : canonicalCompanyName(key, name);
+}

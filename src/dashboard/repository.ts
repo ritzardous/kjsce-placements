@@ -3,7 +3,7 @@ import { doc, getDocFromServer, onSnapshot } from 'firebase/firestore';
 import { getFirebase } from '../lib/firebase';
 import { readPersistentEntry, writePersistentEntry } from '../lib/persistent-cache';
 import { chunkId, manifestSchema, parseDashboard, versionSchema } from '../../shared/publication';
-import { combineAptiaResults, type DashboardResponse } from '../../shared/statistics';
+import { combineAptiaResults, combineOracleResults, type DashboardResponse } from '../../shared/statistics';
 
 type CachedDashboard = { version: string; checkedAt: number; data: DashboardResponse };
 const dashboards = new Map<string, CachedDashboard>();
@@ -94,7 +94,8 @@ export async function fetchDashboard(year: number, fresh = false, deps?: Dashboa
   if (!cached) {
     const persisted = await readPersistentEntry<CachedDashboard>(batchCacheKey(year));
     if (isValidCachedDashboard(persisted, year)) {
-      cached = persisted;
+      const statistics = combineOracleResults(persisted.data.statistics);
+      cached = { ...persisted, data: { ...persisted.data, statistics } };
       dashboards.set(cacheKey, cached);
       while (dashboards.size > 6) dashboards.delete(dashboards.keys().next().value!);
     }
@@ -147,7 +148,7 @@ export async function fetchDashboard(year: number, fresh = false, deps?: Dashboa
   if (hash !== version.payloadHash) throw new Error('Published data integrity check failed. Please ask the owner to run db:verify.');
   const dashboard = parseDashboard(JSON.parse(json));
   if (dashboard.statistics.batch.year !== year) throw new Error('Dashboard data belongs to a different batch.');
-  dashboard.statistics = combineAptiaResults(dashboard.statistics);
+  dashboard.statistics = combineOracleResults(combineAptiaResults(dashboard.statistics));
   // Derive company display values only after verifying the immutable publication.
   for (const company of dashboard.statistics.companies) {
     company.highestCtc = companyHighestCtc(company);

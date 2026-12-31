@@ -1,3 +1,4 @@
+import { companyBrowseKey } from '../../shared/company-identity';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { CompanyIdentity } from './CompanyIdentity';
 import { AppIcon, type IconName } from '../ui/AppIcon';
@@ -6,7 +7,7 @@ export const money = (value: number | null) => value === null ? 'Not available' 
 export const date = (value: string | null, full = false) => value ? new Date(value + 'T00:00:00').toLocaleDateString('en-GB', { day: '2-digit', month: 'short', ...(full ? { year: 'numeric' as const } : {}) }) : 'Not available';
 export const academicYear = (year: number) => `${year - 1}–${String(year).slice(-2)}`;
 export const routeHref = (page: string, year = /^#(2025|2027)(?:\/|$)/.exec(location.hash)?.[1] ? Number(location.hash.slice(1, 5)) : 2026) => `${year === 2026 ? '#' : `#${year}/`}${page}`;
-export const companyHref = (key: string) => routeHref('company/' + encodeURIComponent(key));
+export const companyHref = (key: string) => routeHref('company/' + encodeURIComponent(companyBrowseKey(key)));
 export function Tag({ children }: { children: ReactNode }) { return <span className="tag">{children}</span>; }
 export function Empty({ title = 'No matches', children }: { title?: string; children?: ReactNode }) {
   return <div className="empty-state"><div className="es-title">{title}</div>{children ?? 'Try a different search or clear the filters.'}</div>;

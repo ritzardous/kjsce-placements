@@ -1,4 +1,4 @@
-import { canonicalCompanyKey } from './company-identity.js';
+import { canonicalCompanyKey, companyBrowseKey, oracleEmployerGroupName } from './company-identity.js';
 import type { Announcement, BatchConfig, Dataset } from './dataset.js';
 
 export const histogramBands = [
@@ -134,25 +134,34 @@ export function highestCtcCompanies(companies: Company[], limit = 8) {
 export function combineAptiaResults(statistics: Statistics): Statistics {
   if (statistics.batch.year !== 2026) return statistics;
   const isAptia = (key: string) => canonicalCompanyKey(key) === 'aptia';
-  const aptia = statistics.companies.filter(company => isAptia(company.key));
-  if (aptia.length < 2) return statistics;
+  if (statistics.companies.filter(company => isAptia(company.key)).length < 2) return statistics;
+  return combineCompanyResults(statistics, isAptia, 'aptia', 'Aptia');
+}
 
-  const announcements = aptia.flatMap(company => company.announcements);
+export function combineOracleResults(statistics: Statistics): Statistics {
+  return combineCompanyResults(statistics, key => companyBrowseKey(key) === 'oracle', 'oracle', oracleEmployerGroupName, true);
+}
+
+function combineCompanyResults(statistics: Statistics, matches: (key: string) => boolean, key: string, name: string, preserveEmployerName = false): Statistics {
+  const group = statistics.companies.filter(company => matches(company.key));
+  if (!group.length || (group.length === 1 && group[0].key === key && group[0].name === name)) return statistics;
+
+  const announcements = group.flatMap(company => company.announcements);
   const combined = buildStatistics({ metadata: {}, placements: announcements.map(announcement => ({
-    ...announcement, company: { ...announcement.company, normalized_name: 'aptia', name: 'Aptia' },
+    ...announcement, company: { ...announcement.company, normalized_name: key, name },
   })) }, statistics.batch).companies[0];
   // Preserve each original announcement, including the employer name as reported.
   combined.announcements = announcements.sort((a, b) =>
     (a.result.declared_date ?? '9999').localeCompare(b.result.declared_date ?? '9999'));
   const companies = statistics.companies.flatMap(company =>
-    company === aptia[0] ? [combined] : isAptia(company.key) ? [] : [company]);
+    company === group[0] ? [combined] : matches(company.key) ? [] : [company]);
   const normalize = <T extends { company: string; companyKey: string }>(row: T): T =>
-    isAptia(row.companyKey) ? { ...row, company: 'Aptia', companyKey: 'aptia' } : row;
+    matches(row.companyKey) ? { ...row, company: preserveEmployerName ? row.company : name, companyKey: key } : row;
   const branches = statistics.branches.map(branch => {
-    if (!branch.candidates.some(row => isAptia(row.companyKey))) return branch;
+    if (!branch.candidates.some(row => matches(row.companyKey))) return branch;
     const candidates = branch.candidates.map(normalize);
     return { ...branch, candidates, companiesCount: new Set(candidates.map(row => row.companyKey)).size,
-      companyRanking: ranking(candidates.map(row => row.company)) };
+      companyRanking: ranking(candidates.map(row => matches(row.companyKey) ? name : row.company)) };
   });
   return { ...statistics, companies, branches, candidates: statistics.candidates.map(normalize),
     timeline: statistics.timeline.map(normalize), types: ranking(companies.map(company => company.type)),

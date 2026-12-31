@@ -1,4 +1,4 @@
-import { canonicalCompanyKey } from '../../shared/company-identity';
+import { companyBrowseKey } from '../../shared/company-identity';
 import { PublicationLinkedIn } from './CandidateLinkedIn';
 import { PublicationLogos, PublicationLogoOverrides } from './CompanyIdentity';
 import { SeasonStatus } from '../ui/SeasonStatus';
@@ -40,6 +40,12 @@ function clearPendingCandidateFilters() {
 }
 
 export default function Dashboard({ route }: { route: Route }) {
+  useEffect(() => {
+    if (route.page !== 'company' || route.parameter === 'oracle' || companyBrowseKey(route.parameter ?? '') !== 'oracle') return;
+    const queryStart = location.hash.indexOf('?');
+    const query = queryStart === -1 ? '' : location.hash.slice(queryStart);
+    window.history.replaceState(window.history.state, '', routeHref('company/oracle', route.year) + query);
+  }, [route.page, route.parameter, route.year]);
   const [data, setData] = useState<DashboardResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -95,7 +101,7 @@ export default function Dashboard({ route }: { route: Route }) {
   const active = ['candidates','timeline','insights','explore'].includes(route.page)?'explore':route.page === 'company' ? 'companies' : nav.some(([key]) => key === route.page) ? route.page : 'overview';
   let page;
   if (!s) page = !error?<FetchLoader variant={route.page === 'companies' ? 'table' : 'dashboard'} label={`Loading ${route.year} placement statistics…`}/>:<div className="page-message" role={error ? 'alert' : 'status'}><h1>{error ? 'Placement data unavailable' : 'Loading placement statistics…'}</h1><p>{error ?? `Fetching the ${route.year} dataset.`}</p>{error && <button className="action-button" onClick={() => setAttempt(a => a + 1)}>Try again</button>}</div>;
-  else if (route.page === 'company') page = <CompanyDetail company={s.companies.find(c => c.key === route.parameter) ?? s.companies.find(c => canonicalCompanyKey(c.key) === canonicalCompanyKey(route.parameter ?? ''))} year={route.year} />;
+  else if (route.page === 'company') page = <CompanyDetail company={s.companies.find(c => c.key === route.parameter) ?? s.companies.find(c => companyBrowseKey(c.key) === companyBrowseKey(route.parameter ?? ''))} year={route.year} />;
   else if (active === 'companies') page = <Companies statistics={s} filters={companyFilters} setFilters={setCompanyFilters} />;
   else if (active === 'branches') page = <Branches statistics={s} selected={route.parameter} onCandidates={branch => setCandidateFilters({ search: branch, role: null })} />;
   else if(active==='explore')page=<CareerExplorer statistics={s} view={route.page==='explore'?route.parameter:route.page} filters={candidateFilters} setFilters={setCandidateFilters}/>;

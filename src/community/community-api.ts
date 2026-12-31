@@ -77,7 +77,8 @@ function rememberPage(key:string, value:CachedPage, uid?: string, action?: strin
 }
 export function usePaged<T>(action: string, payload: Record<string, unknown> = {}, preserve = false) {
   const { user } = useAuth();
-  const key = `${user?.uid}:${action}:${JSON.stringify(payload)}`;
+  const browseVersion = action === 'companyBrowse' || (action === 'browse' && payload.company === 'oracle') ? 'v2:' : '';
+  const key = `${user?.uid}:${action}:${browseVersion}${JSON.stringify(payload)}`;
   const initial = readPageEntry<T>(key, user?.uid, action, preserve);
   const [rows, setRows] = useState<T[]>(initial?.rows || []), [cursor, setCursor] = useState<Cursor>(initial?.cursor || null), [more, setMore] = useState(initial?.more || false), [loading, setLoading] = useState(!initial), [error, setError] = useState('');
   const automatic = !['queue', 'moderationInbox'].includes(action);

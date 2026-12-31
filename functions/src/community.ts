@@ -1,5 +1,5 @@
 import { documentId } from '../../shared/document-id.js';
-import { canonicalCompanyKey, canonicalCompanyName } from '../../shared/company-identity.js';
+import { canonicalCompanyKey, canonicalCompanyName, companyBrowseKey, companyBrowseName } from '../../shared/company-identity.js';
 import { notificationActions, notificationApi } from './notification-api.js';
 import { writeNotification } from './notifications.js';
 import { type Firestore, type Query, type DocumentData } from 'firebase-admin/firestore';
@@ -22,10 +22,11 @@ function parse<T>(schema: z.ZodType<T>, input: unknown): T {
 function required(condition: unknown, message: string): asserts condition { if (!condition) throw new HttpsError('failed-precondition', message); }
 const pageInput = z.object({ cursor: cursorSchema, status: z.enum(['', 'attention', 'published', 'draft', 'pending', 'approved', 'changes_requested', 'rejected']).optional() }).strict();
 const normalize = (text: unknown) => String(text || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-function matches(row: DocumentData, filters: DocumentData) {
+function matches(row: DocumentData, filters: DocumentData, groupEmployers = false) {
+  const keyFor = groupEmployers ? companyBrowseKey : canonicalCompanyKey;
   const draft = row.draft || row;
   const text = `${row.companyName || draft.companyKey} ${draft.title || ''} ${draft.role || ''} ${draft.summary || ''}`;
-  return (!filters.company || canonicalCompanyKey(draft.companyKey || '') === canonicalCompanyKey(filters.company))
+  return (!filters.company || keyFor(draft.companyKey || '') === keyFor(filters.company))
     && (!filters.year || draft.appearanceYear === Number(filters.year))
     && (!filters.coverage || draft.coverage === filters.coverage)
     && (!filters.outcome || draft.outcome === filters.outcome)
@@ -105,13 +106,15 @@ export async function community(db: Firestore, actorValue: Actor | undefined, in
       type Group = { id: string; companyKey: string; companyName: string; companyLogo?: string; logoAt: number; count: number; publishedAt: number; score: number };
       const groups = new Map<string, Group>();
       for (const row of await publishedCompanyMetadata(db)) {
-        if (!matches(row, filters)) continue;
-        row.companyKey = canonicalCompanyKey(row.companyKey || ''); row.companyName = canonicalCompanyName(row.companyKey, row.companyName); if (!row.companyKey || !row.companyName) continue;
+        if (!matches(row, filters, true)) continue;
+        const key = companyBrowseKey(row.companyKey || '');
+        const name = companyBrowseName(key, row.companyName);
+        if (!key || !name) continue;
         const publishedAt = Number(row.publishedAt) || 0;
-        const group: Group = groups.get(row.companyKey) || { id: row.companyKey, companyKey: row.companyKey, companyName: row.companyName, logoAt: -1, count: 0, publishedAt: 0, score: 0 };
+        const group: Group = groups.get(key) || { id: key, companyKey: key, companyName: name, logoAt: -1, count: 0, publishedAt: 0, score: 0 };
         group.count++; group.publishedAt = Math.max(group.publishedAt, publishedAt); group.score += Number(row.score) || 0;
         if (typeof row.companyLogo === 'string' && row.companyLogo && publishedAt >= group.logoAt) { group.companyLogo = row.companyLogo; group.logoAt = publishedAt; }
-        groups.set(row.companyKey, group);
+        groups.set(key, group);
       }
       const rows = [...groups.values()].map(({ logoAt: _logoAt, ...group }) => group).sort((a, b) => (filters.sort === 'helpful' ? b.score - a.score : filters.sort === 'oldest' ? a.publishedAt - b.publishedAt : 0) || b.publishedAt - a.publishedAt || a.companyName.localeCompare(b.companyName));
       return { rows, cursor: null, more: false };
@@ -122,9 +125,9 @@ export async function community(db: Firestore, actorValue: Actor | undefined, in
       const direction = filters.sort === 'oldest' ? 'asc' : 'desc';
       let results;
       try {
-        results = await page(db.collection('procedurePosts').where('published', '==', true), fields, direction, filters.cursor, row => matches(row, filters), 12);
+        results = await page(db.collection('procedurePosts').where('published', '==', true), fields, direction, filters.cursor, row => matches(row, filters, true), 12);
       } catch {
-        results = await page(db.collection('procedurePosts').where('published', '==', true), ['publishedAt'], 'desc', filters.cursor, row => matches(row, filters), 12);
+        results = await page(db.collection('procedurePosts').where('published', '==', true), ['publishedAt'], 'desc', filters.cursor, row => matches(row, filters, true), 12);
         if (filters.sort === 'oldest') results.rows.reverse();
       }
       if (filters.sort === 'detailed') {
