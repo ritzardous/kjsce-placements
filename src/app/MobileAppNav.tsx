@@ -16,6 +16,7 @@ export function MobileAppNav({active,statisticsHref,year,section}:{active:string
  const items=[
  {key:'statistics',label:'Statistics',href:statisticsHref||remembered,path:'M4 20h16M6 16V9m6 7V4m6 12v-5'},
  {key:'procedures',label:'Experiences',href:'#procedures',path:'M4 4h6a3 3 0 0 1 3 3v14a3 3 0 0 0-3-3H4V4Zm16 0h-4a3 3 0 0 0-3 3v14a3 3 0 0 1 3-3h4V4Z'},
+ {key:'opportunities',label:'Opportunities',href:'#opportunities',path:'M3 7h18v13H3zM8 7V4h8v3M3 12h18m-9 0v3'},
  {key:'account',label:'Account',href:'#account',path:'M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21v-2a8 8 0 0 1 16 0v2'}
  ];
  const nav = useRef<HTMLElement>(null), indicator = useRef<HTMLSpanElement>(null);

@@ -20,6 +20,7 @@ export function analyticsPage(route: Route, access: { ready: boolean; allowed: b
   if (!access.allowed) return page('/landing', 'Welcome');
   if (['home', 'landing', 'login'].includes(route.page)) return page('/home', 'Home');
   if (route.page === 'statistics') return page('/statistics', 'Choose a batch');
+  if (route.page === 'opportunities') return page('/opportunities', 'Opportunities');
   if (route.page === 'account') return page('/account', 'Account');
   if (route.page === 'admin') {
     const section = ['procedures', 'hiring', 'users', 'data', 'analytics', 'operations'].includes(route.parameter ?? '') ? route.parameter : 'overview';
@@ -50,6 +51,7 @@ export function analyticsContext(page: AnalyticsPage): AnalyticsParameters {
     return { section: Object.hasOwn(sections, segments[1]) ? sections[segments[1]] : 'experiences' };
   }
   const sections: Record<string, string> = { landing: 'landing', home: 'home', statistics: 'statistics', account: 'account', admin: 'admin', about: 'about', support: 'support' };
+  if (segments[0] === 'opportunities') return { section: 'opportunities' };
   return { section: Object.hasOwn(sections, segments[0]) ? sections[segments[0]] : 'not_found' };
 }
 

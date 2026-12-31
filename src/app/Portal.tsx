@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { HomeExperienceCard } from '../procedures/HiringNow';
 import { SeasonStatus } from '../ui/SeasonStatus';
 import { ProductFooter } from '../ui/ProductFooter';
@@ -17,10 +18,11 @@ import { AppIcon } from '../ui/AppIcon';
 import { useScrollHeader } from '../ui/useScrollHeader';
 import { LaunchTrafficNotice } from '../ui/LaunchTrafficNotice';
 
-const areas = [['statistics', 'Placement Statistics'], ['procedures', 'Company Procedures']];
+const HomeOpportunityCard = lazy(() => import('../opportunities/Opportunities').then(module => ({ default: module.HomeOpportunityCard })));
+const areas = [['statistics', 'Placement Statistics'], ['procedures', 'Company Procedures'], ['opportunities', 'Opportunities']];
 export function AreaNav({ active }: { active: string }) {
   const statisticsHref=useStatisticsHref();
-  return <nav className="area-nav" aria-label="App"><div className="area-switcher">{areas.map(([key, label]) => <a key={key} href={key==='statistics'?statisticsHref:`#${key}`} aria-current={active === key ? 'page' : undefined}><AppIcon name={key==='statistics'?'chart':'book'}/><span>{label}</span></a>)}</div></nav>;
+  return <nav className="area-nav" aria-label="App"><div className="area-switcher">{areas.map(([key, label]) => <a key={key} href={key==='statistics'?statisticsHref:`#${key}`} aria-current={active === key ? 'page' : undefined}><AppIcon name={key==='statistics'?'chart':key==='opportunities'?'briefcase':'book'}/><span>{label}</span></a>)}</div></nav>;
 }
 function Brand() { return <a className="brand" href="#home" aria-label="placd.xyz home"><span className="brand-mark workspace-brand-mark" aria-hidden="true"><span>p</span><span className="brand-star">✳</span></span><span className="brand-name">placd.xyz</span></a>; }
 export function AppHeader({ active, batchPicker = false }: { active: string; batchPicker?: boolean }) {
@@ -77,7 +79,7 @@ export function YearChoices() {
 }
 export function Home({ statisticsOnly = false }: { statisticsOnly?: boolean }) {
   const { user } = useAuth();
-  return <PortalShell active={statisticsOnly ? 'statistics' : 'home'} batchPicker><section className="portal-welcome"><h1>{statisticsOnly ? 'Placement Statistics' : `Welcome${user?.displayName ? `, ${user.displayName.split(' ')[0]}` : ''}.`}</h1></section><YearChoices />{!statisticsOnly && <HomeExperienceCard/>}</PortalShell>;
+  return <PortalShell active={statisticsOnly ? 'statistics' : 'home'} batchPicker><section className="portal-welcome"><h1>{statisticsOnly ? 'Placement Statistics' : `Welcome${user?.displayName ? `, ${user.displayName.split(' ')[0]}` : ''}.`}</h1></section><YearChoices />{!statisticsOnly && <><HomeExperienceCard/><Suspense fallback={null}><HomeOpportunityCard/></Suspense></>}</PortalShell>;
 }
 export function Account() {
   const { user, admin, busy, error, profileError, logout } = useAuth();

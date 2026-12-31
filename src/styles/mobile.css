@@ -6,7 +6,7 @@
   body { font-size:15px; line-height:1.65; -webkit-text-size-adjust:100%; }
   .portal-shell, #app { padding-bottom:calc(76px + env(safe-area-inset-bottom)); min-height:100dvh; }
   .mobile-app-nav {
-    display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); position:fixed;
+    display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); position:fixed;
     inset:auto 0 0; z-index:60; background:var(--surface); border-top:1px solid var(--line-soft);
     padding:6px max(8px, env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom));
     box-shadow:0 -4px 16px #0f0f1206;

@@ -2,7 +2,7 @@ import { canonicalCompanyKey, companyGroups } from '../../shared/company-identit
 
 // Every event and string value is bounded here. Callers cannot send arbitrary text.
 export const analyticsValues = {
-  section: ['landing', 'home', 'statistics', 'overview', 'companies', 'company', 'branches', 'career_explorer', 'experiences', 'experience_company', 'experience_read', 'experience_write', 'saved', 'notifications', 'contributions', 'account', 'admin', 'about', 'support', 'not_found'],
+  section: ['landing', 'home', 'statistics', 'overview', 'companies', 'company', 'branches', 'career_explorer', 'experiences', 'experience_company', 'experience_read', 'experience_write', 'saved', 'notifications', 'contributions', 'account', 'opportunities', 'admin', 'about', 'support', 'not_found'],
   academic_year: ['2025', '2026', '2027'],
   search_surface: ['companies', 'candidates', 'experiences', 'company_picker'],
   result_bucket: ['none', '1_5', '6_20', '21_50', '51_plus'],
@@ -12,18 +12,21 @@ export const analyticsValues = {
   company_group: [...companyGroups.map(group => group[0]), 'other_company'],
   action_type: ['apply', 'clear', 'next', 'previous', 'upvote', 'downvote', 'remove', 'save', 'cancel', 'submit', 'start', 'linkedin'],
   outcome: ['success', 'cancelled', 'failed', 'not_authorized'],
+  opportunity_id: [],
+  opportunity_type: ['Internship', 'Job'],
   method: ['Google', 'native', 'clipboard'],
   content_type: ['company', 'experience', 'invitation'],
-  destination: ['landing', 'home', 'statistics', 'overview', 'companies', 'company', 'branches', 'career_explorer', 'experiences', 'experience_company', 'experience_read', 'experience_write', 'saved', 'notifications', 'contributions', 'account', 'admin', 'about', 'support', 'not_found'],
+  destination: ['landing', 'home', 'statistics', 'overview', 'companies', 'company', 'branches', 'career_explorer', 'experiences', 'experience_company', 'experience_read', 'experience_write', 'saved', 'notifications', 'contributions', 'account', 'opportunities', 'admin', 'about', 'support', 'not_found'],
 } as const;
 export type AnalyticsParameters = Partial<Record<keyof typeof analyticsValues, string | number>>;
-export const productEvents = ['search', 'filter_apply', 'view_company', 'view_experience', 'navigation', 'alumni_contact', 'auth_start', 'auth_result', 'login', 'logout', 'writing_start', 'experience_submit', 'bookmark', 'vote', 'share', 'pagination'] as const;
+export const productEvents = ['search', 'filter_apply', 'view_company', 'view_experience', 'navigation', 'alumni_contact', 'auth_start', 'auth_result', 'login', 'logout', 'writing_start', 'experience_submit', 'bookmark', 'vote', 'share', 'pagination', 'opportunity_apply_click'] as const;
 export type ProductEvent = typeof productEvents[number];
 const fields: Record<ProductEvent, readonly (keyof typeof analyticsValues)[]> = {
   search: ['search_surface', 'result_bucket'], filter_apply: ['filter_name', 'filter_state', 'company_category'],
   view_company: ['company_category', 'company_group', 'content_type'], view_experience: ['company_group', 'content_type'],
   navigation: ['destination'], alumni_contact: ['action_type'], auth_start: ['method'], auth_result: ['method', 'outcome'],
   login: ['method'], logout: [], writing_start: [], experience_submit: ['outcome'],
+  opportunity_apply_click: ['opportunity_id', 'opportunity_type'],
   bookmark: ['action_type'], vote: ['action_type'], share: ['method', 'content_type'], pagination: ['action_type'],
 };
 
@@ -32,6 +35,8 @@ export function safeEventParameters(name: string, input: unknown): AnalyticsPara
   const result: AnalyticsParameters = {};
   for (const key of ['section', 'academic_year', ...fields[name as ProductEvent]] as const) {
     const value: unknown = Reflect.get(input, key);
+    if (key === 'opportunity_id' && typeof value === 'string' &&
+        /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value)) result[key] = value;
     if ((typeof value === 'string' || typeof value === 'number') && (analyticsValues[key] as readonly string[]).includes(String(value))) result[key] = String(value);
   }
   return result;

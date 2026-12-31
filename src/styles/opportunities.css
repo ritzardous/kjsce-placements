@@ -1,0 +1,13 @@
+.opportunity-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr)); gap:16px; margin-block:20px; }
+.opportunity-card { min-width:0; overflow-wrap:anywhere; }
+.opportunity-company,.opportunities-home { display:flex; align-items:center; gap:12px; }
+.opportunity-company { color:var(--ink-soft); }
+.opportunity-card h2 { margin:12px 0 0; }
+.opportunity-description { white-space:pre-wrap; }
+.opportunity-card dl { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.opportunity-card dd { margin:0; }
+.opportunity-card dt,.opportunities-home small { color:var(--ink-soft); font-size:13px; }
+.opportunities-home { justify-content:space-between; flex-wrap:wrap; margin-block:20px; text-decoration:none; }
+.opportunities [aria-pressed=true] { background:var(--accent-soft); color:var(--accent); }
+.opportunity-editor textarea { width:100%; min-height:14em; font-family:var(--font-mono); }
+.opportunity-editor h3 { overflow-wrap:anywhere; }

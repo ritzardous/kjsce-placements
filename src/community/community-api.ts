@@ -16,7 +16,7 @@ export function invalidateCommunityReads(action: string) {
   const prefix = `${getFirebase().auth.currentUser?.uid}:${action}:`;
   for (const key of pendingReads.keys()) if (key.startsWith(prefix)) pendingReads.delete(key);
 }
-const readActions = new Set(['notificationSettings','notificationOutcome','companyBrowse','browse','saved','contributions','notifications','notificationSummary','impact','preferences','timeline','bookmarkState','queue','moderationInbox','moderationOverview','reviewContext']);
+const readActions = new Set(['listOpportunities','notificationSettings','notificationOutcome','companyBrowse','browse','saved','contributions','notifications','notificationSummary','impact','preferences','timeline','bookmarkState','queue','moderationInbox','moderationOverview','reviewContext']);
 export function community<T>(action: string, payload: unknown = {}): Promise<T> {
   if (!readActions.has(action)) return callProcedure<T>('procedureCommunity', { action, payload });
   const key = `${getFirebase().auth.currentUser?.uid}:${action}:${JSON.stringify(payload)}`;

@@ -1,3 +1,4 @@
+import { AdminOpportunities } from './AdminOpportunities';
 import {useEffect} from 'react';
 import {AdminLayout} from './AdminLayout';
 import {AdminProcedures} from '../procedures/ProcedureAdmin';
@@ -29,6 +30,7 @@ export default function AdminWorkspace({section}:{section?:string}) {
  const params=new URLSearchParams(location.hash.split('?')[1]),jobId=params.get('job')||undefined,auditId=params.get('audit')||undefined;
  useEffect(()=>{document.title=`${section||'Administration'} · placd.xyz`;},[section]);
  if(section==='procedures')return <AdminProcedures/>;
+ if(section==='opportunities')return <AdminLayout active="Opportunities"><AdminOpportunities/></AdminLayout>;
  if(section==='hiring')return <AdminLayout active="Hiring"><AdminHiring/></AdminLayout>;
  const label=section==='users'?'Users':section==='data'?'Data':section==='analytics'?'Analytics':section==='operations'?'Operations':'Overview';
  return <AdminLayout active={label}>{!section?<Overview/>:section==='users'?<AdminUsers/>:section==='data'?<AdminData jobId={jobId}/>:section==='analytics'?<AdminAnalytics/>:section==='operations'?<AdminOperations jobId={jobId} auditId={auditId}/>:<p>Admin page not found. <a href="#admin">Open administration</a></p>}</AdminLayout>;

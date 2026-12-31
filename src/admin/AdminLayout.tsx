@@ -2,7 +2,7 @@ import {type ReactNode} from 'react';
 import {PortalShell} from '../app/Portal';
 import {useAuth} from '../lib/auth';
 import '../styles/admin.css';
-export const adminSections=[['Overview','#admin'],['Moderation','#admin/procedures'],['Hiring','#admin/hiring'],['Users','#admin/users'],['Data','#admin/data'],['Analytics','#admin/analytics'],['Operations','#admin/operations']] as const;
+export const adminSections=[['Overview','#admin'],['Moderation','#admin/procedures'],['Hiring','#admin/hiring'],['Opportunities','#admin/opportunities'],['Users','#admin/users'],['Data','#admin/data'],['Analytics','#admin/analytics'],['Operations','#admin/operations']] as const;
 const descriptions: Record<string, string> = {
   Overview: 'Check the review queue, open reports and batch publications.',
   Moderation: 'Review submissions for publication or resolve reader reports.',

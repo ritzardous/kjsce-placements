@@ -1,0 +1,47 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { deadlinePassed, opportunityDraftSchema, recheckOpportunity, type Opportunity } from '../../shared/opportunities';
+import { safeEventParameters } from '../../src/lib/analytics-events';
+
+const draft = {
+  company: 'Sample Company',
+  title: 'Summer intern',
+  kind: 'Internship',
+  term: 'Summer',
+  description: 'A curated opportunity.',
+  sourceUrl: 'https://example.com/post',
+  applyUrl: 'https://example.com/apply',
+};
+
+test('opportunities accept curated links and reject unsafe input or server fields', () => {
+  assert.equal(opportunityDraftSchema.safeParse(draft).success, true);
+  for (const patch of [
+    { applyUrl: 'not-a-link' },
+    { applyUrl: 'javascript:alert(1)' },
+    { applyUrl: 'https://user:password@example.com' },
+    { publishedAt: 42 },
+    { kind: 'Job' },
+    { sourcePostedOn: '2027-02-02', deadline: '2027-02-01' },
+  ]) assert.equal(opportunityDraftSchema.safeParse({ ...draft, ...patch }).success, false);
+});
+
+test('deadlines expire at the end of the stated date in India', () => {
+  assert.equal(deadlinePassed('2027-01-21', Date.parse('2027-01-21T18:29:59Z')), false);
+  assert.equal(deadlinePassed('2027-01-21', Date.parse('2027-01-21T18:30:00Z')), true);
+  assert.equal(deadlinePassed(undefined), false);
+  const listing: Opportunity = {
+    ...opportunityDraftSchema.parse(draft), id: 'sample',
+    updatedAt: 0, firstPublishedAt: 0, state: 'published', version: 1,
+  };
+  assert.equal(recheckOpportunity(listing, 7 * 86400000 - 1), false);
+  assert.equal(recheckOpportunity(listing, 7 * 86400000), true);
+  assert.equal(recheckOpportunity({ ...listing, state: 'archived' }, 7 * 86400000), false);
+});
+
+test('application telemetry carries listing ID and type without external URL or email', () => {
+  const id = '89ea5c56-ecf4-4cab-8817-9604c69f93aa';
+  assert.deepEqual(safeEventParameters('opportunity_apply_click', {
+    opportunity_id: id, opportunity_type: 'Internship', url: 'https://example.com/apply', email: 'sample@example.com',
+  }), { opportunity_id: id, opportunity_type: 'Internship' });
+  assert.deepEqual(safeEventParameters('opportunity_apply_click', { opportunity_id: 'sample@example.com' }), {});
+});
