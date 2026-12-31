@@ -1,79 +1,63 @@
 import { useEffect, useState } from 'react';
 import { community, onInvalidatePages } from '../community/community-api';
-import { canonicalCompanyKey } from '../../shared/company-identity';
+import { companyBrowseKey } from '../../shared/company-identity';
+import { useAuth } from '../lib/auth';
 
-type CompanyCounts = Map<string, number>;
-let cachedCounts: CompanyCounts | null = null;
-let cachedPromise: Promise<CompanyCounts> | null = null;
-let lastFetched = 0;
+type CompanyExperienceSummary = { count: number; companyLogo?: string };
+type CompanySummaries = Map<string, CompanyExperienceSummary>;
+const emptySummaries: CompanySummaries = new Map();
+let cached: { uid: string; summaries: CompanySummaries; fetchedAt: number } | undefined;
+let pending: { uid: string; request: Promise<CompanySummaries> } | undefined;
 
 export function invalidateCompanyExperienceCounts() {
-  cachedCounts = null;
-  cachedPromise = null;
-  lastFetched = 0;
+  cached = undefined;
+  pending = undefined;
 }
 
 onInvalidatePages(action => {
-  if (action === 'browse' || action === 'companyBrowse') {
-    invalidateCompanyExperienceCounts();
-  }
+  if (action === 'browse' || action === 'companyBrowse') invalidateCompanyExperienceCounts();
 });
 
-export function fetchCompanyExperienceCounts(): Promise<CompanyCounts> {
-  if (cachedCounts && Date.now() - lastFetched < 120000) {
-    return Promise.resolve(cachedCounts);
+function fetchCompanyExperienceSummaries(uid: string): Promise<CompanySummaries> {
+  if (cached?.uid === uid && Date.now() - cached.fetchedAt < 120000) {
+    return Promise.resolve(cached.summaries);
   }
-  if (cachedPromise) return cachedPromise;
-  cachedPromise = community<{ rows: { companyKey: string; count: number }[] }>('companyBrowse', {})
+  if (pending?.uid === uid) return pending.request;
+  const request = community<{ rows: ({ companyKey: string } & CompanyExperienceSummary)[] }>('companyBrowse', {})
     .then(result => {
-      const map = new Map<string, number>();
-      for (const row of result?.rows || []) {
-        if (row.companyKey && row.count > 0) {
-          map.set(canonicalCompanyKey(row.companyKey), row.count);
-        }
+      const summaries: CompanySummaries = new Map();
+      for (const { companyKey, count, companyLogo } of result.rows) {
+        if (companyKey && count > 0) summaries.set(companyBrowseKey(companyKey), { count, companyLogo });
       }
-      cachedCounts = map;
-      lastFetched = Date.now();
-      return map;
+      if (pending?.request === request) cached = { uid, summaries, fetchedAt: Date.now() };
+      return summaries;
     })
-    .catch(() => cachedCounts || new Map<string, number>())
+    .catch(() => cached?.uid === uid ? cached.summaries : emptySummaries)
     .finally(() => {
-      cachedPromise = null;
+      if (pending?.request === request) pending = undefined;
     });
-  return cachedPromise;
+  pending = { uid, request };
+  return request;
 }
 
-export function useCompanyExperienceCount(companyKey: string | undefined): { count: number; hasExperiences: boolean; loading: boolean } {
-  const canonical = companyKey ? canonicalCompanyKey(companyKey) : '';
-  const [counts, setCounts] = useState<CompanyCounts | null>(cachedCounts);
-  const [loading, setLoading] = useState<boolean>(!cachedCounts);
-
+export function useCompanyExperienceSummaries(enabled: boolean) {
+  const { user } = useAuth();
+  const uid = user?.uid;
+  const [loaded, setLoaded] = useState(cached);
+  const summaries = loaded?.uid === uid ? loaded?.summaries : undefined;
   useEffect(() => {
-    if (!canonical) {
-      setLoading(false);
-      return;
-    }
-    if (cachedCounts && Date.now() - lastFetched < 120000) {
-      setCounts(cachedCounts);
-      setLoading(false);
-      return;
-    }
+    if (!enabled || !uid) return;
     let active = true;
-    void fetchCompanyExperienceCounts().then(map => {
-      if (active) {
-        setCounts(map);
-        setLoading(false);
-      }
+    void fetchCompanyExperienceSummaries(uid).then(result => {
+      if (active) setLoaded({ uid, summaries: result, fetchedAt: Date.now() });
     });
-    return () => {
-      active = false;
-    };
-  }, [canonical]);
+    return () => { active = false; };
+  }, [enabled, uid]);
+  return { summaries: enabled ? summaries ?? emptySummaries : emptySummaries, loading: Boolean(enabled && uid && !summaries) };
+}
 
-  const count = canonical && counts ? counts.get(canonical) || 0 : 0;
-  return {
-    count,
-    hasExperiences: count > 0,
-    loading: loading && !counts,
-  };
+export function useCompanyExperienceCount(companyKey: string | undefined) {
+  const { summaries, loading } = useCompanyExperienceSummaries(Boolean(companyKey));
+  const count = companyKey ? summaries.get(companyBrowseKey(companyKey))?.count ?? 0 : 0;
+  return { count, hasExperiences: count > 0, loading };
 }

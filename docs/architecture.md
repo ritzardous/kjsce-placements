@@ -50,6 +50,8 @@ Concurrent requests share a user/year promise. Up to six dashboard entries remai
 
 Statistics, global search and Company Procedures group Oracle and Oracle Financial Services Software into one browse page. The placement announcements and published experiences retain their separate employer names and identifiers. The contribution editor still uses the individual employer records.
 
+The featured hiring cards use approved logos from the existing published experience summary, including for companies added through moderation.
+
 ## Experience lifecycle
 
 ```mermaid
