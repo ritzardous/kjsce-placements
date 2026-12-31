@@ -1,6 +1,6 @@
 import type { Firestore } from 'firebase-admin/firestore';
 import { z } from 'zod';
-import { opportunityDraftSchema, deadlinePassed, type Opportunity } from '../../shared/opportunities.js';
+import { opportunityDraftSchema, opportunityPreview, opportunityDetail, deadlinePassed, type Opportunity } from '../../shared/opportunities.js';
 import type { Actor } from './service.js';
 import { audit, parse, requireValue, writeAudit } from './admin-common.js';
 
@@ -27,7 +27,15 @@ export async function listOpportunities(db: Firestore, input: unknown, admin = f
     return { ...data, id: doc.id } as Opportunity;
   }).filter(row => admin || row.state === 'published' && !deadlinePassed(row.deadline));
   const last = page.at(-1);
-  return { rows, next: result.size > 30 && last ? { id: last.id, date: Number(last.get(field)) } : null };
+  return { rows: admin ? rows : rows.map(opportunityPreview), next: result.size > 30 && last ? { id: last.id, date: Number(last.get(field)) } : null };
+}
+
+export async function readOpportunity(db: Firestore, input: unknown) {
+  const { id } = parse(z.object({ id: z.string().uuid() }).strict(), input);
+  const snapshot = await db.collection(collection).doc(id).get();
+  const data = snapshot.data() as Opportunity | undefined;
+  requireValue(data?.state === 'published' && !deadlinePassed(data.deadline), 'This opportunity is closed or unavailable.');
+  return opportunityDetail({ ...data, id });
 }
 
 export async function changeOpportunity(db: Firestore, actor: Actor, input: unknown) {

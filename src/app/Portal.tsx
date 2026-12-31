@@ -41,9 +41,9 @@ export function PageBack({ href, label }: { href: string; label: string }) {
   return <a className="back-link page-back" href={href}><AppIcon name="back"/>{label}</a>;
 }
 export function PortalFooter() { return <ProductFooter/>; }
-export function PortalShell({ active, children, writing = false, batchPicker = false }: { active: string; children: ReactNode; writing?:boolean; batchPicker?: boolean }) {
+export function PortalShell({ active, children, writing = false, batchPicker = false, back, sectionNavigation }: { active: string; children: ReactNode; writing?:boolean; batchPicker?: boolean; back?: { href:string; label:string }; sectionNavigation?: ReactNode }) {
   const inProcedures = active === 'procedures' && Boolean(parseRoute().parameter);
-  return <div className={`portal-shell${writing?' writing-workspace':''}`} data-app-page={active}><a className="skip-link" href="#portal-main" onClick={event => { event.preventDefault(); document.getElementById('portal-main')?.focus(); }}>Skip to content</a><AppHeader active={active} batchPicker={batchPicker}/><main className="portal-main" id="portal-main" tabIndex={-1}>{active !== 'home' && active !== 'admin' && !writing && <PageBack href={inProcedures ? '#procedures' : '#home'} label={inProcedures ? 'Company Procedures' : 'Home'}/>}{children}</main><PortalFooter />{!writing&&<MobileAppNav active={active}/>}<AppUtilities/></div>;
+  return <div className={`portal-shell${writing?' writing-workspace':''}`} data-app-page={active}><a className="skip-link" href="#portal-main" onClick={event => { event.preventDefault(); document.getElementById('portal-main')?.focus(); }}>Skip to content</a><AppHeader active={active} batchPicker={batchPicker}/><main className="portal-main" id="portal-main" tabIndex={-1}>{sectionNavigation}{active !== 'home' && active !== 'admin' && !writing && <PageBack href={back?.href ?? (inProcedures ? '#procedures' : '#home')} label={back?.label ?? (inProcedures ? 'Company Procedures' : 'Home')}/>}{children}</main><PortalFooter />{!writing&&<MobileAppNav active={active}/>}<AppUtilities/></div>;
 }
 export function Landing({ deepLink = false }: { deepLink?: boolean }) { return <LandingPage deepLink={deepLink}/>; }
 function PlacementDataSync() {

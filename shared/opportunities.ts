@@ -19,6 +19,7 @@ export const opportunityDraftSchema = z.object({
   duration: z.string().trim().max(80).optional(),
   starts: z.string().trim().max(80).optional(),
   compensation: z.string().trim().max(120).optional(),
+  requirements: z.array(z.string().trim().min(1).max(240)).max(10).optional(),
   description: z.string().trim().min(1).max(2500),
   sourceUrl: httpsUrl,
   applyUrl: httpsUrl,
@@ -39,6 +40,22 @@ export type Opportunity = OpportunityDraft & {
   updatedAt: number;
   firstPublishedAt: number | null;
 };
+
+export type OpportunityPreview = Pick<Opportunity,
+  'id' | 'company' | 'title' | 'logoKey' | 'kind' | 'term' | 'location' | 'workMode' |
+  'graduationYears' | 'deadline' | 'firstPublishedAt'>;
+export type OpportunityDetail = OpportunityPreview & Pick<Opportunity,
+  'description' | 'requirements' | 'duration' | 'starts' | 'compensation' | 'sourcePostedOn' | 'applyUrl'>;
+
+export function opportunityPreview(row: Opportunity): OpportunityPreview {
+  const { id, company, title, logoKey, kind, term, location, workMode, graduationYears, deadline, firstPublishedAt } = row;
+  return { id, company, title, logoKey, kind, term, location, workMode, graduationYears, deadline, firstPublishedAt };
+}
+
+export function opportunityDetail(row: Opportunity): OpportunityDetail {
+  const { description, requirements, duration, starts, compensation, sourcePostedOn, applyUrl } = row;
+  return { ...opportunityPreview(row), description, requirements, duration, starts, compensation, sourcePostedOn, applyUrl };
+}
 
 export function deadlinePassed(deadline: string | undefined, now = Date.now()) {
   return Boolean(deadline && now >= Date.parse(deadline + 'T18:30:00.000Z'));

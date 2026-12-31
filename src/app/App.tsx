@@ -61,7 +61,7 @@ function Application() {
   if (route.page === 'home' || route.page === 'landing' || route.page === 'login') return <Home />;
   if (route.page === 'statistics') return selectedBatch()?<PortalShell active="statistics"><FetchLoader label="Opening your selected batch…"/></PortalShell>:<Home statisticsOnly />;
   if(statisticsPages.includes(route.page)&&hiddenYears.has(route.year))return <Home />;
-  if (route.page === 'opportunities') return <Suspense fallback={<FetchLoader label="Loading opportunities…"/>}><Opportunities /></Suspense>;
+  if (route.page === 'opportunities') return <Suspense fallback={<FetchLoader label="Loading opportunities…"/>}><Opportunities key={route.parameter || 'board'} id={route.parameter} /></Suspense>;
   if (route.page === 'procedures') return <Suspense fallback={communityLoading}><Procedures parameter={route.parameter} draftId={new URLSearchParams(location.hash.split('?')[1]).get('draft') || undefined} /></Suspense>;
   if (route.page === 'admin') return <Suspense fallback={communityLoading}><AdminWorkspace section={route.parameter}/></Suspense>;
   if (route.page === 'account' || route.page === 'contributions') return <Account />;

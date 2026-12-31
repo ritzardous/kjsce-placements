@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { deadlinePassed, opportunityDraftSchema, recheckOpportunity, type Opportunity } from '../../shared/opportunities';
+import { deadlinePassed, opportunityDetail, opportunityDraftSchema, opportunityPreview, recheckOpportunity, type Opportunity } from '../../shared/opportunities';
 import { safeEventParameters } from '../../src/lib/analytics-events';
 
 const draft = {
@@ -44,4 +44,20 @@ test('application telemetry carries listing ID and type without external URL or 
     opportunity_id: id, opportunity_type: 'Internship', url: 'https://example.com/apply', email: 'sample@example.com',
   }), { opportunity_id: id, opportunity_type: 'Internship' });
   assert.deepEqual(safeEventParameters('opportunity_apply_click', { opportunity_id: 'sample@example.com' }), {});
+});
+
+test('student previews omit application and source URLs and details reveal only the application URL', () => {
+  const row: Opportunity = {
+    ...opportunityDraftSchema.parse(draft),
+    id: 'sample', state: 'published', version: 1, updatedAt: 10, firstPublishedAt: 10,
+  };
+  const preview = opportunityPreview(row);
+  const detail = opportunityDetail(row);
+  assert.equal(preview.title, draft.title);
+  assert.equal('applyUrl' in preview, false);
+  assert.equal('description' in preview, false);
+  assert.equal('sourceUrl' in preview, false);
+  assert.equal('sourceUrl' in detail, false);
+  assert.equal(detail.applyUrl, draft.applyUrl);
+  assert.equal(detail.description, draft.description);
 });

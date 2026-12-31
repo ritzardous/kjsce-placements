@@ -1,4 +1,4 @@
-import { listOpportunities } from './opportunities.js';
+import { listOpportunities, readOpportunity } from './opportunities.js';
 import { documentId } from '../../shared/document-id.js';
 import { canonicalCompanyKey, canonicalCompanyName, companyBrowseKey, companyBrowseName } from '../../shared/company-identity.js';
 import { notificationActions, notificationApi } from './notification-api.js';
@@ -77,6 +77,7 @@ export async function community(db: Firestore, actorValue: Actor | undefined, in
   if (notificationActions.has(request.action)) return notificationApi(db, actor.uid, request.action, value);
   switch (request.action) {
     case 'listOpportunities': return listOpportunities(db, value);
+    case 'readOpportunity': return readOpportunity(db, value);
     case 'createCompany':
       throw new HttpsError('failed-precondition', 'Add the company in Share Experience and submit it for review.');
 

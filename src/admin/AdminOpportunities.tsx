@@ -18,8 +18,9 @@ const template = {
 
 export function AdminOpportunities() {
   const [cursor, setCursor] = useState<NonNullable<OpportunityPage['next']>>();
-  const query = useAdminQuery<OpportunityPage>('listOpportunities', cursor ? { cursor } : {});
+  const query = useAdminQuery<OpportunityPage<Opportunity>>('listOpportunities', cursor ? { cursor } : {});
   const [text, setText] = useState('');
+  const [jsonMode, setJsonMode] = useState(false);
   const [editing, setEditing] = useState<Opportunity>();
   const [draftId, setDraftId] = useState(() => crypto.randomUUID());
   const [preview, setPreview] = useState<OpportunityDraft>();
@@ -30,12 +31,30 @@ export function AdminOpportunities() {
 
   function loadDraft(row?: Opportunity) {
     setEditing(row);
+    setJsonMode(false);
     setDraftId(crypto.randomUUID());
     setPreview(undefined);
     setError('');
     if (!row) { setText(JSON.stringify(template, null, 2)); return; }
     const { id, state, version, updatedAt, firstPublishedAt, ...values } = row;
     setText(JSON.stringify(values, null, 2));
+  }
+
+  function draftFields(): Record<string, unknown> {
+    try {
+      const value: unknown = JSON.parse(text);
+      if (value && typeof value === 'object' && !Array.isArray(value)) return value as Record<string, unknown>;
+    } catch { /* Invalid JSON is reported by Validate and preview. */ }
+    return {};
+  }
+
+  function updateField(key: string, value: string | string[] | number[]) {
+    const fields = draftFields();
+    if (value === '') delete fields[key];
+    else fields[key] = value;
+    if (key === 'kind' && value === 'Job') delete fields.term;
+    setText(JSON.stringify(fields, null, 2));
+    setPreview(undefined);
   }
 
   function validate() {
@@ -70,6 +89,10 @@ export function AdminOpportunities() {
     finally { setBusy(false); }
   }
 
+  const fields = draftFields();
+  const field = (key: string) => typeof fields[key] === 'string' ? fields[key] as string : '';
+  const yearsField = Array.isArray(fields.graduationYears) ? fields.graduationYears.join(', ') : '';
+  const requirementsField = Array.isArray(fields.requirements) ? fields.requirements.join('\n') : '';
   const rows = query.data?.rows ?? [];
   const duplicate = preview && rows.find(row => row.id !== editing?.id &&
     (row.applyUrl === preview.applyUrl || row.company.toLowerCase() === preview.company.toLowerCase() &&
@@ -83,11 +106,31 @@ export function AdminOpportunities() {
     </div>
     {text && <section className="procedure-card">
       <h2>{editing ? 'Edit listing' : 'New listing'}</h2>
-      <details><summary>Supported fields</summary><p>Required fields are company, title, kind, description, sourceUrl, and applyUrl. Use Internship or Job for kind. Optional fields include logoKey, term, graduationYears, location, workMode, duration, starts, compensation, sourcePostedOn, and deadline. Dates use YYYY-MM-DD and deadlines end at midnight IST. Use Summer, Semester-long, or Other for term.</p></details>
-      <label>Listing JSON<textarea value={text} disabled={busy} onChange={event => { setText(event.target.value); setPreview(undefined); }} /></label>
+      <div className="procedure-actions" role="group" aria-label="Listing editor mode">
+        <button type="button" aria-pressed={!jsonMode} onClick={() => setJsonMode(false)}>Structured fields</button>
+        <button type="button" aria-pressed={jsonMode} onClick={() => setJsonMode(true)}>Paste JSON</button>
+      </div>
+      {jsonMode ? <label>Listing JSON<textarea value={text} disabled={busy} onChange={event => { setText(event.target.value); setPreview(undefined); }} /></label>
+        : <div className="opportunity-fields">
+          {([
+            ['company', 'Company', 'text'], ['title', 'Role title', 'text'], ['logoKey', 'Bundled logo key', 'text'],
+            ['location', 'Location', 'text'], ['duration', 'Duration', 'text'], ['starts', 'Start window', 'text'],
+            ['compensation', 'Compensation', 'text'], ['sourcePostedOn', 'Original posting date', 'date'], ['deadline', 'Application deadline (IST)', 'date'],
+            ['sourceUrl', 'Source URL (admin only)', 'url'], ['applyUrl', 'External application URL', 'url'],
+          ] as const).map(([key, label, type]) => <label key={key}>{label}<input type={type} value={field(key)} disabled={busy} onChange={event => updateField(key, event.target.value)} /></label>)}
+          <label>Opportunity type<select value={field('kind')} disabled={busy} onChange={event => updateField('kind', event.target.value)}><option>Internship</option><option>Job</option></select></label>
+          {field('kind') !== 'Job' && <label>Internship term<select value={field('term')} disabled={busy} onChange={event => updateField('term', event.target.value)}><option value="">Unlisted</option><option>Summer</option><option>Semester-long</option><option>Other</option></select></label>}
+          <label>Work mode<select value={field('workMode')} disabled={busy} onChange={event => updateField('workMode', event.target.value)}><option value="">Unlisted</option><option>On-site</option><option>Hybrid</option><option>Remote</option></select></label>
+          <label>Graduating batches (comma-separated)<input key={draftId} defaultValue={yearsField} disabled={busy}
+            onBlur={event => updateField('graduationYears', event.target.value.split(',').map(value => value.trim()).filter(Boolean).map(Number))} /></label>
+          <label className="opportunity-fields-wide">Role description<textarea value={field('description')} disabled={busy} onChange={event => updateField('description', event.target.value)} /></label>
+          <label className="opportunity-fields-wide">Requirements (one per line)<textarea key={draftId} defaultValue={requirementsField} disabled={busy}
+            onBlur={event => updateField('requirements', event.target.value.split('\n').map(line => line.trim()).filter(Boolean))} /></label>
+        </div>}
       <div className="procedure-actions"><button type="button" disabled={busy} onClick={validate}>Validate and preview</button><button type="button" disabled={busy} onClick={() => { setText(''); setEditing(undefined); setPreview(undefined); }}>Cancel</button></div>
       {preview && <div>
         <h3>{preview.title} · {preview.company}</h3><p>{preview.description}</p>
+        {Boolean(preview.requirements?.length) && <ul>{preview.requirements?.map((item, index) => <li key={index}>{item}</li>)}</ul>}
         <p>{preview.kind}{preview.term && ' · ' + preview.term} · {preview.deadline ? 'Apply by ' + preview.deadline : 'Deadline unlisted'}</p>
         <p><a href={preview.applyUrl} target="_blank" rel="noopener noreferrer">Check application link ↗</a> · <a href={preview.sourceUrl} target="_blank" rel="noopener noreferrer">Check source ↗</a></p>
         {duplicate && <p role="status">Possible duplicate · {duplicate.title} at {duplicate.company}</p>}
