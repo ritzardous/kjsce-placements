@@ -1,4 +1,5 @@
 import { canonicalCompanyKey } from "../../shared/company-identity";
+import { AppIcon } from "../ui/AppIcon";
 import { PageShareButton } from "../ui/PageShareButton";
 import { useEffect } from "react";
 import { PortalShell } from "../app/Portal";
@@ -113,6 +114,7 @@ export default function Procedures({
               parameter === "compare") && (
               <div className="procedures-page-actions">
                 <a className="action-button" href="#procedures/contribute">
+                  <AppIcon name="pen" />
                   Share an experience
                 </a>
                 {!parameter && <PageShareButton target={{ view: "procedures" }} />}
