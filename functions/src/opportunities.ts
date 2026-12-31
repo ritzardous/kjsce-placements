@@ -2,6 +2,7 @@ import type { Firestore } from 'firebase-admin/firestore';
 import { z } from 'zod';
 import { opportunityDraftSchema, opportunityPreview, opportunityDetail, deadlinePassed, type Opportunity } from '../../shared/opportunities.js';
 import type { Actor } from './service.js';
+import { validAnnouncementLogo } from './company-logo.js';
 import { audit, parse, requireValue, writeAudit } from './admin-common.js';
 
 const collection = 'opportunities';
@@ -40,6 +41,9 @@ export async function readOpportunity(db: Firestore, input: unknown) {
 
 export async function changeOpportunity(db: Firestore, actor: Actor, input: unknown) {
   const change = parse(changeSchema, input);
+  if (change.operation === 'create' || change.operation === 'edit') {
+    requireValue(!change.draft.companyLogo || validAnnouncementLogo(change.draft.companyLogo), 'Choose a valid compressed WebP logo.');
+  }
   const ref = db.collection(collection).doc(change.id);
   const entry = audit(db, actor, `opportunity.${change.operation}`, change.id, `Curate opportunity: ${change.operation}`);
   await db.runTransaction(async tx => {

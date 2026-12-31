@@ -95,3 +95,19 @@
   max-width:none;
   width:100%;
 }
+
+.opportunity-admin-editor { display:grid; gap:16px; }
+.opportunity-admin-editor > h2 { margin-bottom:0; }
+.opportunity-admin-editor > .procedure-actions { margin-block:0; }
+.opportunity-admin-section { min-width:0; margin:0; padding:16px; border:1px solid var(--line-soft); }
+.opportunity-admin-section legend { padding-inline:6px; font-weight:650; }
+.opportunity-admin-section legend small { color:var(--ink-soft); font-weight:400; }
+.opportunity-admin-editor .opportunity-fields { grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr)); }
+.opportunity-editor .opportunity-admin-section textarea { min-height:unset; resize:vertical; }
+.opportunity-import { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.6fr); gap:14px; }
+.opportunity-import-step { min-width:0; display:grid; align-content:start; gap:10px; padding:14px; border:1px solid var(--line-soft); background:var(--surface); }
+.opportunity-import-step :is(h3,p) { margin:0; }
+.opportunity-import-step button { justify-self:start; }
+.opportunity-admin-editor button .app-icon { width:16px; height:16px; vertical-align:middle; }
+.opportunity-admin-section .announcement-logo-preview { margin-bottom:12px; }
+@media (max-width:720px) { .opportunity-import { grid-template-columns:minmax(0,1fr); } }

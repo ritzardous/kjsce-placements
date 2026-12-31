@@ -15,6 +15,10 @@ const draft = {
 
 test('opportunities accept curated links and reject unsafe input or server fields', () => {
   assert.equal(opportunityDraftSchema.safeParse(draft).success, true);
+  assert.equal(opportunityDraftSchema.safeParse({
+    company: draft.company, title: draft.title, kind: draft.kind, applyUrl: draft.applyUrl,
+  }).success, true);
+  assert.equal(opportunityDraftSchema.safeParse({ ...draft, companyLogo: 'https://example.com/unsafe-inline.svg' }).success, false);
   for (const patch of [
     { applyUrl: 'not-a-link' },
     { applyUrl: 'javascript:alert(1)' },

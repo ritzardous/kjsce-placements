@@ -50,7 +50,7 @@ function dateLabel(value: string | number) {
 
 function companyLabel(row: OpportunityPreview) {
   return <span className="opportunity-company">
-    <CompanyLogo companyKey={row.logoKey || row.company.toLowerCase().replace(/[^a-z0-9]+/g, '-')} name={row.company} />
+    <CompanyLogo companyKey={row.logoKey || row.company.toLowerCase().replace(/[^a-z0-9]+/g, '-')} name={row.company} communityLogo={row.companyLogo} />
     <span>{row.company}</span>
   </span>;
 }
@@ -177,7 +177,7 @@ function Opening({ id, demo }: { id: string; demo: boolean }) {
         </a>
       </section>
       <section className="opportunity-panel opportunity-about">
-        <h2><AppIcon name="briefcase" />About the role</h2><p className="opportunity-description">{row.description}</p>
+        <h2><AppIcon name="briefcase" />About the role</h2><p className="opportunity-description">{row.description || 'See the application for the role description.'}</p>
       </section>
       <section className="opportunity-panel opportunity-eligibility">
         <h2><AppIcon name="check" />Requirements &amp; eligibility</h2>

@@ -10,6 +10,7 @@ const httpsUrl = z.url({ protocol: /^https$/ }).max(1500).refine(value => {
 export const opportunityDraftSchema = z.object({
   company: z.string().trim().min(1).max(100),
   title: z.string().trim().min(1).max(140),
+  companyLogo: z.string().max(11000).regex(/^data:image\/webp;base64,[A-Za-z0-9+/]+={0,2}$/).optional(),
   logoKey: z.string().trim().regex(/^[a-z0-9_-]{1,120}$/).optional(),
   kind: z.enum(['Internship', 'Job']),
   term: z.enum(['Summer', 'Semester-long', 'Other']).optional(),
@@ -20,8 +21,8 @@ export const opportunityDraftSchema = z.object({
   starts: z.string().trim().max(80).optional(),
   compensation: z.string().trim().max(120).optional(),
   requirements: z.array(z.string().trim().min(1).max(240)).max(10).optional(),
-  description: z.string().trim().min(1).max(2500),
-  sourceUrl: httpsUrl,
+  description: z.string().trim().max(2500).optional(),
+  sourceUrl: httpsUrl.optional(),
   applyUrl: httpsUrl,
   sourcePostedOn: date.optional(),
   deadline: date.optional(),
@@ -42,14 +43,14 @@ export type Opportunity = OpportunityDraft & {
 };
 
 export type OpportunityPreview = Pick<Opportunity,
-  'id' | 'company' | 'title' | 'logoKey' | 'kind' | 'term' | 'location' | 'workMode' |
+  'id' | 'company' | 'title' | 'logoKey' | 'companyLogo' | 'kind' | 'term' | 'location' | 'workMode' |
   'graduationYears' | 'deadline' | 'firstPublishedAt'>;
 export type OpportunityDetail = OpportunityPreview & Pick<Opportunity,
   'description' | 'requirements' | 'duration' | 'starts' | 'compensation' | 'sourcePostedOn' | 'applyUrl'>;
 
 export function opportunityPreview(row: Opportunity): OpportunityPreview {
-  const { id, company, title, logoKey, kind, term, location, workMode, graduationYears, deadline, firstPublishedAt } = row;
-  return { id, company, title, logoKey, kind, term, location, workMode, graduationYears, deadline, firstPublishedAt };
+  const { id, company, title, logoKey, companyLogo, kind, term, location, workMode, graduationYears, deadline, firstPublishedAt } = row;
+  return { id, company, title, logoKey, companyLogo, kind, term, location, workMode, graduationYears, deadline, firstPublishedAt };
 }
 
 export function opportunityDetail(row: Opportunity): OpportunityDetail {
