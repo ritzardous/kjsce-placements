@@ -1,3 +1,4 @@
+import { changeOpportunity, listOpportunities } from './opportunities.js';
 import {replaceCompanyLogo} from './admin-company-logo.js';
 import type {Firestore} from 'firebase-admin/firestore';
 import type {Auth} from 'firebase-admin/auth';
@@ -12,9 +13,11 @@ import {dashboard,operations,auditTrail,analytics} from './admin-metrics.js';
 import {reorderCompanyHiring, setCompanyHiring} from './admin-company-hiring.js';
 export async function adminApi(db:Firestore,auth:Auth,value:Actor|undefined,input:unknown) {
   const actor=await currentActor(db,auth,value,true);
-  const request=parse(z.object({action:z.enum(['overview','accountStats','users','user','changeUser','repairPreview','createJob','uploadChunk','validateImport','runJob','job','publish','rollback','operations','audit','analytics','setCompanyHiring','reorderCompanyHiring','replaceCompanyLogo']),payload:z.unknown().default({})}).strict(),input);
+  const request=parse(z.object({action:z.enum(['overview','accountStats','users','user','changeUser','repairPreview','createJob','uploadChunk','validateImport','runJob','job','publish','rollback','operations','audit','analytics','setCompanyHiring','reorderCompanyHiring','replaceCompanyLogo','listOpportunities','changeOpportunity']),payload:z.unknown().default({})}).strict(),input);
   try {
     switch(request.action){
+      case 'listOpportunities':return await listOpportunities(db,request.payload,true);
+      case 'changeOpportunity':return await changeOpportunity(db,actor,request.payload);
       case 'overview':parse(z.object({}).strict(),request.payload);return await dashboard(db,actor);
       case 'accountStats':parse(z.object({}).strict(),request.payload);return await accountStats(auth);
       case 'users':return await userList(auth,request.payload);

@@ -1,0 +1,50 @@
+import { z } from 'zod';
+
+const date = z.iso.date();
+const httpsUrl = z.url({ protocol: /^https$/ }).max(1500).refine(value => {
+  if (!URL.canParse(value)) return false;
+  const url = new URL(value);
+  return !url.username && !url.password;
+}, 'Use an HTTPS link without embedded credentials.');
+
+export const opportunityDraftSchema = z.object({
+  company: z.string().trim().min(1).max(100),
+  title: z.string().trim().min(1).max(140),
+  logoKey: z.string().trim().regex(/^[a-z0-9_-]{1,120}$/).optional(),
+  kind: z.enum(['Internship', 'Job']),
+  term: z.enum(['Summer', 'Semester-long', 'Other']).optional(),
+  location: z.string().trim().max(120).optional(),
+  workMode: z.enum(['On-site', 'Hybrid', 'Remote']).optional(),
+  graduationYears: z.array(z.number().int().min(2025).max(2040)).max(10).default([]),
+  duration: z.string().trim().max(80).optional(),
+  starts: z.string().trim().max(80).optional(),
+  compensation: z.string().trim().max(120).optional(),
+  description: z.string().trim().min(1).max(2500),
+  sourceUrl: httpsUrl,
+  applyUrl: httpsUrl,
+  sourcePostedOn: date.optional(),
+  deadline: date.optional(),
+}).strict().refine(value => !value.term || value.kind === 'Internship', {
+  path: ['term'], message: 'Only internships have an internship term.',
+}).refine(value => !value.deadline || !value.sourcePostedOn || value.deadline >= value.sourcePostedOn, {
+  path: ['deadline'], message: 'The deadline must be on or after the source posting date.',
+});
+
+export type OpportunityDraft = z.infer<typeof opportunityDraftSchema>;
+export type OpportunityState = 'draft' | 'published' | 'archived';
+export type Opportunity = OpportunityDraft & {
+  id: string;
+  state: OpportunityState;
+  version: number;
+  updatedAt: number;
+  firstPublishedAt: number | null;
+};
+
+export function deadlinePassed(deadline: string | undefined, now = Date.now()) {
+  return Boolean(deadline && now >= Date.parse(deadline + 'T18:30:00.000Z'));
+}
+
+export function recheckOpportunity(row: Opportunity, now = Date.now()) {
+  return row.state === 'published' && (deadlinePassed(row.deadline, now) ||
+    !row.deadline && now - row.updatedAt >= 7 * 86400000);
+}
