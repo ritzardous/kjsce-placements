@@ -104,11 +104,13 @@ function Board({ kind }: { kind: Kind }) {
   const { year, term, mode, soon } = filters;
   const filterCount = [year, kind === 'Internship' && term, mode, soon].filter(Boolean).length;
   const rows = page?.rows.filter(row => !deadlinePassed(row.deadline)) ?? [];
-  const visible = rows.filter(row => row.kind === kind).map(row => ({ row, ...internshipTags(row) }))
-    .filter(({ row, recommendation, term: listingTerm }) =>
-    (!year || recommendation === year) &&
-    (!term || listingTerm === term) && (!mode || row.workMode === mode) &&
-    (!soon || Boolean(row.deadline && deadlinePassed(row.deadline, Date.now() + 7 * 86400000))));
+  const visible = rows.filter(row => {
+    if (row.kind !== kind) return false;
+    const tags = internshipTags(row);
+    return (!year || tags.recommendation === year) &&
+      (!term || tags.term === term) && (!mode || row.workMode === mode) &&
+      (!soon || Boolean(row.deadline && deadlinePassed(row.deadline, Date.now() + 7 * 86400000)));
+  });
   function detailHref(row: OpportunityPreview) {
     const query = new URLSearchParams({ kind });
     return '#opportunities/' + encodeURIComponent(row.id) + '?' + query;
@@ -152,13 +154,12 @@ function Board({ kind }: { kind: Kind }) {
     {!page && !error && <OpportunitySkeleton label={kind === 'Job' ? 'Loading jobs' : 'Loading internships'} />}
     {error && <p role="alert">{error} <button type="button" onClick={() => page ? void more() : retry()}>Retry</button></p>}
     {page && !visible.length && <p>{page.next ? 'No matches on the listings loaded so far.' : 'No open listings match these filters.'}</p>}
-    {visible.length > 0 && <div className="opportunity-grid">{visible.map(({ row, term: listingTerm, recommendation, unpaid }) => <a className="opportunity-preview" href={detailHref(row)} key={row.id}>
+    {visible.length > 0 && <div className="opportunity-grid">{visible.map(row => <a className="opportunity-preview" href={detailHref(row)} key={row.id}>
       <div className="opportunity-preview-top">{companyLabel(row)}<AppIcon name="arrow" /></div>
       <h2>{row.title}</h2>
-      <div className="opportunity-tags">
-        {recommendation && <span className="opportunity-recommendation">Recommended for {recommendation.toLowerCase()}</span>}
-        {[listingTerm === 'Other' ? 'Other term' : listingTerm, unpaid && 'Unpaid', row.workMode, row.location].filter(Boolean).map((tag, i) => <span key={i}>{tag}</span>)}
-      </div>
+      {row.kind === 'Job' && (row.workMode || row.location) && <div className="opportunity-tags">
+        {[row.workMode, row.location].filter(Boolean).map((tag, i) => <span key={i}>{tag}</span>)}
+      </div>}
       {row.kind === 'Job' && row.compensation && <p className="opportunity-pay"><strong>Pay</strong> {row.compensation}</p>}
       <div className="opportunity-preview-footer">
         {row.firstPublishedAt != null && <time dateTime={new Date(row.firstPublishedAt).toISOString()} title={dateLabel(row.firstPublishedAt)}>{addedLabel(row.firstPublishedAt)} on Placd</time>}
@@ -194,7 +195,7 @@ function Opening({ id, kind }: { id: string; kind: Kind }) {
         <h1>{row.title}</h1>
         <div className="opportunity-tags">
           {tags?.recommendation && <span className="opportunity-recommendation">Recommended for {tags.recommendation.toLowerCase()}</span>}
-          {[row.kind, tags?.term === 'Other' ? undefined : tags?.term, row.location].filter(Boolean).map((tag, i) => <span key={i}>{tag}</span>)}
+          {[row.kind, tags?.term === 'Other' ? 'Other term' : tags?.term, tags?.unpaid && 'Unpaid', row.location].filter(Boolean).map((tag, i) => <span key={i}>{tag}</span>)}
         </div>
       </header>
       <section className="opportunity-panel opportunity-apply">
