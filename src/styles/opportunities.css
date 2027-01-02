@@ -73,8 +73,23 @@
 .opportunity-loading :is(.opportunity-panel,.opportunity-preview) { display:grid; align-content:center; gap:12px; }
 .opportunity-loading :is(.opportunity-preview,.opportunity-about,.opportunity-eligibility) { min-height:200px; }
 .opportunity-loading .opportunity-facts { min-height:130px; }
-@media (hover:hover) {
+@media (hover:hover) and (pointer:fine) {
   :is(#app,.portal-shell) a.opportunity-preview:hover { border-color:var(--accent); }
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  :is(#app,.portal-shell) a.opportunity-preview {
+    transition:transform 150ms ease-out, border-color 150ms ease-out, box-shadow 150ms ease-out;
+  }
+  :is(#app,.portal-shell) a.opportunity-preview:hover {
+    transform:translateY(-2px);
+    box-shadow:3px 5px 0 var(--neo-shadow);
+  }
+  .opportunities :is(.opportunity-preview-top,.opportunity-apply .action-button) > .app-icon {
+    transition:transform 150ms ease-out;
+  }
+  .opportunities :is(a.opportunity-preview:hover .opportunity-preview-top,.opportunity-apply .action-button:hover) > .app-icon {
+    transform:translateX(3px);
+  }
 }
 .opportunity-bento {
   display:grid;
@@ -139,8 +154,32 @@
 .opportunity-editor .opportunity-fields textarea { min-height:96px; font-family:inherit; }
 @media (max-width:720px) {
   .opportunity-toolbar .workspace-toolbar.opportunity-inline-filters { display:none; }
-  .opportunity-filter-header { display:flex; }
+  .opportunity-toolbar { padding-bottom:12px; margin-bottom:14px; }
+  .opportunity-filter-header { display:flex; gap:8px; }
+  .opportunity-filter-header .opportunity-clear-filters {
+    display:inline-grid; place-items:center; min-width:48px; min-height:48px; padding:0;
+  }
+  :is(#app,.portal-shell) .opportunity-toolbar .procedure-filter-sheet .procedure-fields {
+    grid-template-columns:minmax(0,1fr); gap:12px; margin-block:16px;
+  }
+  :is(#app,.portal-shell) .opportunity-toolbar .procedure-filter-sheet :is(select,button) {
+    min-height:44px;
+  }
+  :is(#app,.portal-shell) .opportunity-toolbar .procedure-filter-sheet select { font-size:16px; }
+  :is(#app,.portal-shell) .opportunity-toolbar .opportunity-sheet-actions {
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px;
+  }
+  .opportunity-sheet-actions .action-button { grid-column:1/-1; }
+  .opportunities .opportunity-grid { grid-template-columns:minmax(0,1fr); gap:12px; margin-block:14px; }
+  :is(#app,.portal-shell) .opportunities a.opportunity-preview { gap:10px; }
+  .opportunity-preview-footer { column-gap:12px; row-gap:4px; padding-top:9px; }
+  .opportunities .opportunity-load-more { width:100%; min-height:44px; }
+  .opportunity-panel.opportunity-apply { align-items:stretch; flex-direction:column; }
+  .opportunity-apply .action-button { flex:none; width:100%; }
+  .opportunity-hero h1 { font-size:clamp(26px,7.7vw,36px); }
+  .opportunity-facts dl { column-gap:16px; }
   .opportunity-loading .opportunity-hero { min-height:155px; }
+  .opportunity-loading .opportunity-preview { min-height:145px; }
 }
 
 .portal-shell[data-app-page="opportunities"] .workspace-area-navigation .area-nav {

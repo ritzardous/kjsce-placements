@@ -59,8 +59,9 @@ function addedLabel(value: number) {
   const age = Math.max(0, Math.floor((Date.now() + 19800000) / day) - Math.floor((value + 19800000) / day));
   return age === 0 ? 'Added today' : age === 1 ? 'Added yesterday' : 'Added ' + age + ' days ago';
 }
+const opportunityDate = new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeZone: 'Asia/Kolkata' });
 function dateLabel(value: string | number) {
-  return new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeZone: 'Asia/Kolkata' }).format(new Date(value));
+  return opportunityDate.format(new Date(value));
 }
 
 function OpportunitySkeleton({ label, detail = false }: { label: string; detail?: boolean }) {
@@ -132,7 +133,9 @@ function Board({ kind }: { kind: Kind }) {
     <div className="opportunity-toolbar" data-kind={kind}>
       <div className="opportunity-filter-header">
         <button className="procedure-extra-filters" type="button" aria-haspopup="dialog"
-          onClick={() => { setDraft(filters); dialog.current?.showModal(); }}><AppIcon name="filter" />More filters{filterCount ? ` (${filterCount})` : ''}</button>
+          onClick={() => { setDraft(filters); dialog.current?.showModal(); }}><AppIcon name="filter" />Filters{filterCount ? ` (${filterCount})` : ''}</button>
+        {filterCount > 0 && <button type="button" className="opportunity-clear-filters" aria-label="Clear filters"
+          onClick={() => setFilters(emptyFilters)}><AppIcon name="refresh" /></button>}
       </div>
       <div className="workspace-toolbar opportunity-inline-filters">
         {filterFields(filters, setFilters)}
@@ -144,7 +147,7 @@ function Board({ kind }: { kind: Kind }) {
           <button type="button" aria-label="Close filters" onClick={() => dialog.current?.close()}><AppIcon name="close" /></button>
         </header>
         <div className="procedure-fields">{filterFields(draft, setDraft)}</div>
-        <div className="procedure-actions">
+        <div className="procedure-actions opportunity-sheet-actions">
           <button type="button" className="opportunity-sheet-reset" onClick={() => setDraft(emptyFilters)}><AppIcon name="refresh" /> Reset filters</button>
           <button type="button" onClick={() => dialog.current?.close()}>Cancel</button>
           <button type="button" className="action-button" onClick={() => { setFilters(draft); dialog.current?.close(); }}>Apply filters</button>
@@ -166,7 +169,7 @@ function Board({ kind }: { kind: Kind }) {
         <span>{row.deadline ? 'Closes ' + dateLabel(row.deadline) : 'No listed deadline'}</span>
       </div>
     </a>)}</div>}
-    {page?.next && <button type="button" disabled={busy} onClick={() => void more()}>{busy ? 'Loading…' : 'Load more'}</button>}
+    {page?.next && <button type="button" className="opportunity-load-more" disabled={busy} onClick={() => void more()}>{busy ? 'Loading…' : 'Load more'}</button>}
   </>;
 }
 
