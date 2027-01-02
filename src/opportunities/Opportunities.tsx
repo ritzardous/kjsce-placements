@@ -6,6 +6,7 @@ import { PortalShell } from '../app/Portal';
 import { CompanyLogo } from '../dashboard/CompanyIdentity';
 import { AppIcon } from '../ui/AppIcon';
 import { trackProductEvent } from '../lib/analytics';
+import { OpportunityContent } from './OpportunityContent';
 import '../styles/opportunities.css';
 
 export type OpportunityPage<T = OpportunityPreview> = { rows: T[]; next: { id: string; date: number } | null };
@@ -149,38 +150,36 @@ function Opening({ id }: { id: string }) {
   return <>
     {error && <p role="alert">{error} <button type="button" onClick={() => { setError(''); setRevision(value => value + 1); }}>Retry</button></p>}
     {!row && !error && <p role="status">Loading opening…</p>}
-    {row && <div className="opportunity-bento">
+    {row && <article className="opportunity-bento">
       <header className="opportunity-panel opportunity-hero">
         {companyLabel(row)}
         <h1>{row.title}</h1>
-        <div className="opportunity-tags">{[row.kind, row.term, row.workMode, row.location].filter(Boolean).map((tag, i) => <span key={i}>{tag}</span>)}</div>
+        <div className="opportunity-tags">{[row.kind, row.term, row.location].filter(Boolean).map((tag, i) => <span key={i}>{tag}</span>)}</div>
       </header>
       <section className="opportunity-panel opportunity-apply">
-        <h2><AppIcon name="calendar" />Apply by</h2><strong>{row.deadline ? dateLabel(row.deadline) : 'Deadline unlisted'}</strong>
-        {row.deadline && <p>End of day IST</p>}
+        <div>
+          <h2><AppIcon name="calendar" />Apply by</h2>
+          <strong>{row.deadline ? dateLabel(row.deadline) : 'Not specified'}</strong>
+          <p>{row.deadline ? 'End of day IST' : 'Check the application for updates'}</p>
+        </div>
         <a className="action-button" href={row.applyUrl} target="_blank" rel="noopener noreferrer"
           onClick={() => trackProductEvent('opportunity_apply_click', { opportunity_id: row.id, opportunity_type: row.kind })}>
           Apply now <AppIcon name="arrow" />
         </a>
       </section>
-      <section className="opportunity-panel opportunity-about">
-        <h2><AppIcon name="briefcase" />About the role</h2><p className="opportunity-description">{row.description || 'See the application for the role description.'}</p>
-      </section>
-      <section className="opportunity-panel opportunity-eligibility">
-        <h2><AppIcon name="check" />Requirements &amp; eligibility</h2>
-        <p>{row.graduationYears.length ? 'Graduating batches: ' + row.graduationYears.join(', ') : 'Graduating batches unlisted'}</p>
-        {row.requirements?.length ? <ul>{row.requirements.map((item, index) => <li key={index}>{item}</li>)}</ul> : <p>Check the application for detailed requirements.</p>}
-      </section>
       <section className="opportunity-panel opportunity-facts">
-        <h2><AppIcon name="clock" />Details</h2><dl>
+        <h2><AppIcon name="clock" />Details</h2>
+        <dl>
+          <div><dt>{row.kind === 'Internship' ? 'Stipend' : 'Compensation'}</dt><dd>{row.compensation || 'Not disclosed'}</dd></div>
+          {(row.kind === 'Internship' || row.duration) && <div><dt>Duration</dt><dd>{row.duration || 'Not specified'}</dd></div>}
+          <div><dt>Work mode</dt><dd>{row.workMode || 'Not specified'}</dd></div>
           {row.starts && <div><dt>Starts</dt><dd>{row.starts}</dd></div>}
-          {row.duration && <div><dt>Duration</dt><dd>{row.duration}</dd></div>}
-          {row.compensation && <div><dt>Compensation</dt><dd>{row.compensation}</dd></div>}
           {row.sourcePostedOn && <div><dt>Original posting date</dt><dd>{dateLabel(row.sourcePostedOn)}</dd></div>}
           {row.firstPublishedAt && <div><dt>Added to Placd</dt><dd>{dateLabel(row.firstPublishedAt)}</dd></div>}
         </dl>
       </section>
-    </div>}
+      <OpportunityContent {...row} />
+    </article>}
   </>;
 }
 
