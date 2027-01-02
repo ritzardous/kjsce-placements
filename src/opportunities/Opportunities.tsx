@@ -1,30 +1,28 @@
 import { useEffect, useRef, useState } from 'react';
-import { deadlinePassed, opportunityDetail, opportunityPreview, type OpportunityDetail, type OpportunityPreview } from '../../shared/opportunities';
+import { deadlinePassed, type OpportunityDetail, type OpportunityPreview } from '../../shared/opportunities';
 import { community } from '../community/community-api';
 import { procedureError } from '../procedures/procedures-api';
 import { PortalShell } from '../app/Portal';
 import { CompanyLogo } from '../dashboard/CompanyIdentity';
 import { AppIcon } from '../ui/AppIcon';
 import { trackProductEvent } from '../lib/analytics';
-import { sampleOpportunities } from './sample-opportunities';
 import '../styles/opportunities.css';
 
 export type OpportunityPage<T = OpportunityPreview> = { rows: T[]; next: { id: string; date: number } | null };
 type Kind = OpportunityPreview['kind'];
 
-function useOpportunityFeed(enabled = true) {
+function useOpportunityFeed() {
   const [page, setPage] = useState<OpportunityPage>();
   const [error, setError] = useState('');
   const [revision, setRevision] = useState(0);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
-    if (!enabled) return;
     let active = true;
     void community<OpportunityPage>('listOpportunities').then(next => {
       if (active) setPage(next);
     }, cause => { if (active) setError(procedureError(cause)); });
     return () => { active = false; };
-  }, [enabled, revision]);
+  }, [revision]);
 
   async function more() {
     if (!page?.next || busy) return;
@@ -65,11 +63,8 @@ export function HomeOpportunityCard() {
   </a>;
 }
 
-function Board({ demo, live, requestedKind }: { demo: boolean; live: boolean; requestedKind: string | null }) {
-  const feed = useOpportunityFeed(!demo);
-  const { error, busy, more, retry } = feed;
-  const page = demo ? { rows: sampleOpportunities().map(opportunityPreview), next: null } : feed.page;
-  const kind: Kind = requestedKind === 'Job' ? 'Job' : 'Internship';
+function Board({ kind }: { kind: Kind }) {
+  const { page, error, busy, more, retry } = useOpportunityFeed();
   const emptyFilters = { year: '', term: '', mode: '', soon: false };
   const [filters, setFilters] = useState(emptyFilters);
   const [draft, setDraft] = useState(emptyFilters);
@@ -84,7 +79,6 @@ function Board({ demo, live, requestedKind }: { demo: boolean; live: boolean; re
     (!soon || Boolean(row.deadline && deadlinePassed(row.deadline, Date.now() + 7 * 86400000))));
   function detailHref(row: OpportunityPreview) {
     const query = new URLSearchParams({ kind });
-    if (live) query.set('live', '1');
     return '#opportunities/' + encodeURIComponent(row.id) + '?' + query;
   }
 
@@ -99,7 +93,6 @@ function Board({ demo, live, requestedKind }: { demo: boolean; live: boolean; re
 
   return <>
     <header className="workspace-page-header"><div><h1>{kind === 'Job' ? 'Jobs' : 'Internships'}</h1></div></header>
-    {demo && <p className="procedure-note">Local preview · Four fictional listings. <a href={boardHref(kind, true)}>View saved listings</a></p>}
     <div className="opportunity-toolbar">
       <div className="opportunity-filter-header">
         <button className="procedure-extra-filters" type="button" aria-haspopup="dialog"
@@ -138,29 +131,23 @@ function Board({ demo, live, requestedKind }: { demo: boolean; live: boolean; re
   </>;
 }
 
-function Opening({ id, demo }: { id: string; demo: boolean }) {
+function Opening({ id }: { id: string }) {
   const [row, setRow] = useState<OpportunityDetail>();
   const [error, setError] = useState('');
   const [revision, setRevision] = useState(0);
   useEffect(() => {
     let active = true;
-    if (demo) {
-      const sample = sampleOpportunities().find(item => item.id === id);
-      if (sample) setRow(opportunityDetail(sample));
-      else setError('This sample opening could not be found.');
-      return;
-    }
     void community<OpportunityDetail>('readOpportunity', { id }).then(result => {
       if (active) setRow(result);
     }, cause => { if (active) setError(procedureError(cause)); });
     return () => { active = false; };
-  }, [id, demo, revision]);
+  }, [id, revision]);
   useEffect(() => {
     if (row) document.title = row.title + ' · Placd';
   }, [row]);
 
   return <>
-    {error && <p role="alert">{error} {!demo && <button type="button" onClick={() => { setError(''); setRevision(value => value + 1); }}>Retry</button>}</p>}
+    {error && <p role="alert">{error} <button type="button" onClick={() => { setError(''); setRevision(value => value + 1); }}>Retry</button></p>}
     {!row && !error && <p role="status">Loading opening…</p>}
     {row && <div className="opportunity-bento">
       <header className="opportunity-panel opportunity-hero">
@@ -172,8 +159,8 @@ function Opening({ id, demo }: { id: string; demo: boolean }) {
         <h2><AppIcon name="calendar" />Apply by</h2><strong>{row.deadline ? dateLabel(row.deadline) : 'Deadline unlisted'}</strong>
         {row.deadline && <p>End of day IST</p>}
         <a className="action-button" href={row.applyUrl} target="_blank" rel="noopener noreferrer"
-          onClick={demo ? undefined : () => trackProductEvent('opportunity_apply_click', { opportunity_id: row.id, opportunity_type: row.kind })}>
-          {demo ? 'Open sample application' : 'Apply now'} <AppIcon name="arrow" />
+          onClick={() => trackProductEvent('opportunity_apply_click', { opportunity_id: row.id, opportunity_type: row.kind })}>
+          Apply now <AppIcon name="arrow" />
         </a>
       </section>
       <section className="opportunity-panel opportunity-about">
@@ -197,15 +184,13 @@ function Opening({ id, demo }: { id: string; demo: boolean }) {
   </>;
 }
 
-function boardHref(kind: Kind, live: boolean) {
-  return '#opportunities/' + (kind === 'Job' ? 'jobs' : 'internships') + (live ? '?live=1' : '');
+function boardHref(kind: Kind) {
+  return '#opportunities/' + (kind === 'Job' ? 'jobs' : 'internships');
 }
 
 export default function Opportunities({ id: section }: { id?: string }) {
   const id = section === 'internships' || section === 'jobs' ? undefined : section;
   const params = new URLSearchParams(location.hash.split('?')[1]);
-  const live = params.get('live') === '1';
-  const demo = import.meta.env.DEV && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) && !live;
   const kind: Kind = section === 'jobs' || (section !== 'internships' && params.get('kind') === 'Job') ? 'Job' : 'Internship';
   useEffect(() => { document.title = 'Opportunities · placd.xyz'; }, []);
 
@@ -213,16 +198,16 @@ export default function Opportunities({ id: section }: { id?: string }) {
     {(['Internship', 'Job'] as const).map(type => <a key={type}
       className={'nav-item' + (kind === type ? ' active' : '')}
       aria-current={!id && kind === type ? 'page' : undefined}
-      href={boardHref(type, live)}>
+      href={boardHref(type)}>
       <AppIcon name={type === 'Internship' ? 'book' : 'briefcase'} /><span>{type}s</span>
     </a>)}
   </nav>;
-  const backHref = boardHref(kind, live);
+  const backHref = boardHref(kind);
   return <PortalShell active="opportunities" sectionNavigation={navigation}
     back={id ? { href: backHref, label: 'All opportunities' } : undefined}>
     <div className="procedure-ui opportunities">
-      {id ? <Opening id={id} demo={demo} />
-        : <Board key={live ? 'live' : 'preview'} demo={demo} live={live} requestedKind={kind} />}
+      {id ? <Opening id={id} />
+        : <Board kind={kind} />}
     </div>
   </PortalShell>;
 }
