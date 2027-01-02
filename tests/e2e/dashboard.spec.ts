@@ -28,6 +28,7 @@ test('desktop Companies explains header sorting once and puts Back at the left',
   test.skip(test.info().project.name !== 'desktop', 'Desktop table and workspace header');
   await page.goto('/#overview');
   await chooseSection(page, 'Companies');
+  await expect(page.getByRole('combobox', {name:'Sort by',exact:true})).toBeHidden();
   const tip = page.getByText('Sort by any column', { exact: false });
   await expect(tip).toBeVisible();
   await expect(page.getByRole('columnheader', { name: 'Latest Result' })).toHaveAttribute('aria-sort', 'descending');
@@ -44,6 +45,28 @@ test('desktop Companies explains header sorting once and puts Back at the left',
   await expect(page).toHaveURL(/#overview$/);
   await chooseSection(page, 'Companies');
   await expect(tip).toHaveCount(0);
+});
+
+test('mobile Companies fits filters on one row and sorts in either direction', async ({ page }) => {
+  test.skip(test.info().project.name !== 'mobile', 'Phone sorting control');
+  await page.setViewportSize({width:320,height:844});
+  await page.goto('/#companies');
+  const sort = page.getByRole('combobox', {name:'Sort by',exact:true});
+  await expect(sort).toHaveValue('date:desc');
+  await expect(sort.locator('option')).toHaveCount(14);
+  const [typeBox, salaryBox, sortBox] = await page.getByRole('group', {name:'Company filters'}).getByRole('combobox').evaluateAll(elements =>
+    elements.map(element => element.getBoundingClientRect().toJSON()));
+  expect(Math.abs(typeBox.y - salaryBox.y)).toBeLessThan(1);
+  expect(Math.abs(typeBox.width - salaryBox.width)).toBeLessThan(1);
+  expect(sortBox.y).toBeGreaterThan(salaryBox.y + salaryBox.height);
+
+  const firstCompany = page.locator('tbody tr').first().getByRole('link');
+  const companies = combineAptiaResults(payload.statistics).companies;
+  const highest = companies.reduce((best, company) => (company.highestCtc ?? -1) > (best.highestCtc ?? -1) ? company : best);
+  await sort.selectOption('ctc:desc');
+  await expect(firstCompany).toHaveText(highest.name);
+  await sort.selectOption('ctc:asc');
+  await expect(firstCompany).not.toHaveText(highest.name);
 });
 
 test('ongoing 2027 season stays explicit across routes, reload, refresh and year changes', async ({ page }) => {

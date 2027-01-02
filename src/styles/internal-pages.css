@@ -87,6 +87,7 @@
   display:flex; flex-direction:column; align-items:stretch; gap:8px;
   min-width:0; margin:0; font:500 12px/1.4 var(--font-body); color:var(--ink-soft);
 }
+#app .company-table-controls > .company-sort-field { display:none; }
 #app .company-table-controls .search-box { min-width:0; width:100%; }
 #app .company-table-controls :is(input,select) {
   box-sizing:border-box; width:100%; height:46px; min-height:46px; margin:0;
@@ -182,8 +183,8 @@
   #app .company-table-controls .company-search-field { grid-column:1/-1; }
   #app .company-table-controls .result-count { grid-column:1/-1; min-height:20px; }
 }
-@media(max-width:480px) {
-  #app .company-table-controls { grid-template-columns:minmax(0,1fr); }
+@media(max-width:720px) {
+  #app .company-table-controls > .company-sort-field { display:flex; grid-column:1/-1; }
   #app .company-table-controls :is(input,select) { font-size:16px; }
 }
 

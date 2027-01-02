@@ -199,11 +199,32 @@ export function Companies({ statistics: s, filters, setFilters }: { statistics: 
     { label: 'Latest Result', sort: 'date', render: c => date(c.lastDate) },
     { label: s.batch.year === 2025 ? 'Record groups' : 'Announcements', sort: 'announcements', numeric: true, render: c => c.announcements.length },
   ];
+  const sortOptions = columns.flatMap(({label, sort: key, numeric}) => {
+    if (!key) return [];
+    const [ascending, descending] = key === 'date' ? ['Oldest first', 'Newest first']
+      : numeric ? ['Low to high', 'High to low'] : ['A–Z', 'Z–A'];
+    return [
+      {value: `${key}:asc`, label: `${label} (${ascending})`, sort: {key, direction: 'asc' as const}},
+      {value: `${key}:desc`, label: `${label} (${descending})`, sort: {key, direction: 'desc' as const}},
+    ];
+  });
+  const changeSort = (sort: CompanyFilters['sort']) => {
+    setShowSortTip(false);
+    set({ sort });
+  };
   return <Section title="Companies" note={`${s.companies.length} companies represented`}>
     <div className="company-table-controls" role="group" aria-label="Company filters">
       <label className="company-search-field">Search companies<div className="search-box"><AppIcon name="search" /><input aria-label="Search companies" placeholder="Search company or role…" value={filters.search} onChange={e => set({ search: e.target.value })} /></div></label>
-      <label>Company type<select className="filter" aria-label="Company type" value={filters.type} onChange={e => set({ type: e.target.value })}><option value="ALL">All company types</option>{s.types.map(t => <option key={t.label}>{t.label}</option>)}</select></label>
-      <label className="statistics-salary-filter">Salary range<select value={filters.ctc} onChange={event => set({ ctc: event.target.value })}>{['ALL', '<5L', '5–10L', '10–15L', '15L+'].map(value => <option key={value} value={value}>{value === 'ALL' ? 'All salary ranges' : value}</option>)}</select></label>
+      <label>Company type<select className="filter" aria-label="Company type" value={filters.type} onChange={e => set({ type: e.target.value })}><option value="ALL">All types</option>{s.types.map(t => <option key={t.label}>{t.label}</option>)}</select></label>
+      <label className="statistics-salary-filter">Salary range<select value={filters.ctc} onChange={event => set({ ctc: event.target.value })}>{['ALL', '<5L', '5–10L', '10–15L', '15L+'].map(value => <option key={value} value={value}>{value === 'ALL' ? 'All ranges' : value}</option>)}</select></label>
+      <label className="company-sort-field">Sort by
+        <select value={`${filters.sort.key}:${filters.sort.direction}`} onChange={event => {
+          const option = sortOptions.find(item => item.value === event.target.value);
+          if (option) changeSort(option.sort);
+        }}>
+          {sortOptions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+        </select>
+      </label>
       <div className="result-count" role="status">{rows.length} / {s.companies.length}</div>
     </div>
     {showSortTip && <div className="company-sort-tip">
@@ -215,11 +236,10 @@ export function Companies({ statistics: s, filters, setFilters }: { statistics: 
       }}>×</button>
     </div>}
     {!rows.length && searchTrimmed ? <OtherBatchMatches year={s.batch.year} query={searchTrimmed} kind="companies" /> : <Table rows={rows.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)} columns={columns} rowHref={c => companyHref(c.key)} rowKey={c => c.key} sort={filters.sort} onSort={key => {
-      setShowSortTip(false);
-      set({ sort: {
+      changeSort({
         key,
         direction: key === filters.sort.key ? (filters.sort.direction === 'asc' ? 'desc' : 'asc') : ['name', 'type', 'roles'].includes(key) ? 'asc' : 'desc',
-      } });
+      });
     }} />}
     <Pagination page={currentPage} total={rows.length} onChange={setPage} iconControls />
   </Section>;
