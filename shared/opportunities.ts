@@ -44,18 +44,35 @@ export type Opportunity = OpportunityDraft & {
 
 export type OpportunityPreview = Pick<Opportunity,
   'id' | 'company' | 'title' | 'logoKey' | 'companyLogo' | 'kind' | 'term' | 'location' | 'workMode' |
-  'graduationYears' | 'deadline' | 'firstPublishedAt'>;
+  'graduationYears' | 'deadline' | 'firstPublishedAt' | 'duration' | 'starts' | 'compensation'>;
 export type OpportunityDetail = OpportunityPreview & Pick<Opportunity,
-  'description' | 'requirements' | 'duration' | 'starts' | 'compensation' | 'sourcePostedOn' | 'applyUrl'>;
+  'description' | 'requirements' | 'sourcePostedOn' | 'applyUrl'>;
 
 export function opportunityPreview(row: Opportunity): OpportunityPreview {
-  const { id, company, title, logoKey, companyLogo, kind, term, location, workMode, graduationYears, deadline, firstPublishedAt } = row;
-  return { id, company, title, logoKey, companyLogo, kind, term, location, workMode, graduationYears, deadline, firstPublishedAt };
+  const { id, company, title, logoKey, companyLogo, kind, term, location, workMode, graduationYears, deadline, firstPublishedAt, duration, starts, compensation } = row;
+  return { id, company, title, logoKey, companyLogo, kind, term, location, workMode, graduationYears, deadline, firstPublishedAt, duration, starts, compensation };
 }
 
 export function opportunityDetail(row: Opportunity): OpportunityDetail {
-  const { description, requirements, duration, starts, compensation, sourcePostedOn, applyUrl } = row;
-  return { ...opportunityPreview(row), description, requirements, duration, starts, compensation, sourcePostedOn, applyUrl };
+  const { description, requirements, sourcePostedOn, applyUrl } = row;
+  return { ...opportunityPreview(row), description, requirements, sourcePostedOn, applyUrl };
+}
+
+export function internshipTags(row: Pick<OpportunityPreview, 'kind' | 'term' | 'title' | 'duration' | 'starts' | 'compensation'>) {
+  if (row.kind !== 'Internship') return {};
+  const season = [row.title, row.starts, row.duration].filter(Boolean).join(' ');
+  const duration = row.duration?.replace(/\bsix\b/gi, '6').replace(/\bfive\b/gi, '5') ?? '';
+  const semester = row.term === 'Semester-long' ||
+    /\bsemester\b/i.test(duration) ||
+    /^(?:[56][\s-]*months?|2[0-6][\s-]*weeks?)\b/i.test(duration.trim());
+  const term = semester ? 'Semester-long'
+    : row.term === 'Summer' || /\bsummer\b/i.test(season) ? 'Summer'
+      : /\bwinter\b/i.test(season) ? 'Winter' : row.term;
+  const unpaid = /^(?:unpaid\b|no stipend\b|voluntary\b)/i.test(row.compensation?.trim() ?? '');
+  const recommendation = term === 'Semester-long' ? 'Final year'
+    : term === 'Summer' || term === 'Winter' ? 'Third year'
+      : unpaid ? 'First or second year' : undefined;
+  return { term, unpaid, recommendation };
 }
 
 export function deadlinePassed(deadline: string | undefined, now = Date.now()) {

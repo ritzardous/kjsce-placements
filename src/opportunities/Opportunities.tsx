@@ -1,37 +1,53 @@
 import { useEffect, useRef, useState } from 'react';
-import { deadlinePassed, type OpportunityDetail, type OpportunityPreview } from '../../shared/opportunities';
+import { deadlinePassed, internshipTags, type OpportunityDetail, type OpportunityPreview } from '../../shared/opportunities';
 import { community } from '../community/community-api';
 import { procedureError } from '../procedures/procedures-api';
 import { PortalShell } from '../app/Portal';
 import { CompanyLogo } from '../dashboard/CompanyIdentity';
 import { AppIcon } from '../ui/AppIcon';
 import { trackProductEvent } from '../lib/analytics';
+import { useAuth } from '../lib/auth';
 import { OpportunityContent } from './OpportunityContent';
 import '../styles/opportunities.css';
 
 export type OpportunityPage<T = OpportunityPreview> = { rows: T[]; next: { id: string; date: number } | null };
 type Kind = OpportunityPreview['kind'];
 
+let latestFeed: { uid: string; page: OpportunityPage; fetchedAt: number } | undefined;
+
 function useOpportunityFeed() {
-  const [page, setPage] = useState<OpportunityPage>();
+  const { user } = useAuth();
+  const uid = user?.uid;
+  const [result, setResult] = useState<{ uid: string; page: OpportunityPage }>();
+  const cached = uid && latestFeed?.uid === uid && Date.now() - latestFeed.fetchedAt < 30_000 ? latestFeed.page : undefined;
+  const page = result?.uid === uid ? result?.page ?? cached : cached;
   const [error, setError] = useState('');
   const [revision, setRevision] = useState(0);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
+    if (!uid) return;
+    if (latestFeed?.uid === uid && Date.now() - latestFeed.fetchedAt < 30_000 && !revision) {
+      setResult(latestFeed);
+      return;
+    }
     let active = true;
     void community<OpportunityPage>('listOpportunities').then(next => {
-      if (active) setPage(next);
+      if (active) {
+        latestFeed = { uid, page: next, fetchedAt: Date.now() };
+        setResult(latestFeed);
+      }
     }, cause => { if (active) setError(procedureError(cause)); });
     return () => { active = false; };
-  }, [revision]);
+  }, [revision, uid]);
 
   async function more() {
-    if (!page?.next || busy) return;
+    if (!uid || !page?.next || busy) return;
     setBusy(true);
     setError('');
     try {
       const result = await community<OpportunityPage>('listOpportunities', { cursor: page.next });
-      setPage({ ...result, rows: [...page.rows, ...result.rows.filter(row => !page.rows.some(old => old.id === row.id))] });
+      const seen = new Set(page.rows.map(row => row.id));
+      setResult({ uid, page: { ...result, rows: [...page.rows, ...result.rows.filter(row => !seen.has(row.id))] } });
     } catch (cause) { setError(procedureError(cause)); }
     finally { setBusy(false); }
   }
@@ -47,6 +63,21 @@ function dateLabel(value: string | number) {
   return new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeZone: 'Asia/Kolkata' }).format(new Date(value));
 }
 
+function OpportunitySkeleton({ label, detail = false }: { label: string; detail?: boolean }) {
+  const panels = detail ? ['hero', 'apply', 'facts', 'about', 'eligibility'] : ['first', 'second', 'third'];
+  return <div role="status" className="skeleton-loader">
+    <span className="sr-only">{label}</span>
+    <div className={(detail ? 'opportunity-bento' : 'opportunity-grid') + ' opportunity-loading'} aria-hidden="true">
+      {panels.map(panel => <div key={panel} className={detail ? 'opportunity-panel opportunity-' + panel : 'opportunity-preview'}>
+        {(!detail || panel === 'hero') && <span className="skeleton-bar skeleton-tile" />}
+        <span className="skeleton-bar skeleton-heading" />
+        <span className="skeleton-bar skeleton-medium" />
+        <span className="skeleton-bar skeleton-short" />
+      </div>)}
+    </div>
+  </div>;
+}
+
 function companyLabel(row: OpportunityPreview) {
   return <span className="opportunity-company">
     <CompanyLogo companyKey={row.logoKey || row.company.toLowerCase().replace(/[^a-z0-9]+/g, '-')} name={row.company} communityLogo={row.companyLogo} />
@@ -59,7 +90,7 @@ export function HomeOpportunityCard() {
   const latest = page?.rows.find(row => row.firstPublishedAt && !deadlinePassed(row.deadline));
   return <a className="home-card opportunities-home" href="#opportunities/internships">
     <div><h2>Opportunities</h2><p>Internships and jobs curated by Placd.</p>
-      {latest?.firstPublishedAt && <small>{addedLabel(latest.firstPublishedAt)} · {latest.title} at {latest.company}</small>}
+      {latest?.firstPublishedAt && <small>{addedLabel(latest.firstPublishedAt)} on Placd · {latest.title} at {latest.company}</small>}
     </div><span className="portal-link">Browse opportunities <AppIcon name="arrow" /></span>
   </a>;
 }
@@ -73,10 +104,10 @@ function Board({ kind }: { kind: Kind }) {
   const { year, term, mode, soon } = filters;
   const filterCount = [year, kind === 'Internship' && term, mode, soon].filter(Boolean).length;
   const rows = page?.rows.filter(row => !deadlinePassed(row.deadline)) ?? [];
-  const years = [...new Set(rows.flatMap(row => row.graduationYears))].sort((a,b) => a-b);
-  const visible = rows.filter(row => row.kind === kind &&
-    (!year || !row.graduationYears.length || row.graduationYears.includes(Number(year))) &&
-    (!term || kind === 'Job' || row.term === term) && (!mode || row.workMode === mode) &&
+  const visible = rows.filter(row => row.kind === kind).map(row => ({ row, ...internshipTags(row) }))
+    .filter(({ row, recommendation, term: listingTerm }) =>
+    (!year || recommendation === year) &&
+    (!term || listingTerm === term) && (!mode || row.workMode === mode) &&
     (!soon || Boolean(row.deadline && deadlinePassed(row.deadline, Date.now() + 7 * 86400000))));
   function detailHref(row: OpportunityPreview) {
     const query = new URLSearchParams({ kind });
@@ -85,8 +116,10 @@ function Board({ kind }: { kind: Kind }) {
 
   function filterFields(value: typeof filters, update: typeof setFilters) {
     return <>
-      <label>Graduating batch<select value={value.year} onChange={event => update({ ...value, year: event.target.value })}><option value="">Any batch</option>{years.map(option => <option key={option}>{option}</option>)}</select></label>
-      {kind === 'Internship' && <label>Internship term<select value={value.term} onChange={event => update({ ...value, term: event.target.value })}><option value="">Any term</option><option>Summer</option><option>Semester-long</option><option>Other</option></select></label>}
+      {kind === 'Internship' && <>
+        <label>Recommended for<select value={value.year} onChange={event => update({ ...value, year: event.target.value })}><option value="">Any student year</option><option>First or second year</option><option>Third year</option><option>Final year</option></select></label>
+        <label>Internship term<select value={value.term} onChange={event => update({ ...value, term: event.target.value })}><option value="">Any term</option><option>Summer</option><option>Winter</option><option>Semester-long</option><option>Other</option></select></label>
+      </>}
       <label>Work mode<select value={value.mode} onChange={event => update({ ...value, mode: event.target.value })}><option value="">Any mode</option><option>On-site</option><option>Hybrid</option><option>Remote</option></select></label>
       <button type="button" className="opportunity-closing-filter" aria-pressed={value.soon} onClick={() => update({ ...value, soon: !value.soon })}><AppIcon name="clock" /> Closing within a week</button>
     </>;
@@ -94,7 +127,7 @@ function Board({ kind }: { kind: Kind }) {
 
   return <>
     <header className="workspace-page-header"><div><h1>{kind === 'Job' ? 'Jobs' : 'Internships'}</h1></div></header>
-    <div className="opportunity-toolbar">
+    <div className="opportunity-toolbar" data-kind={kind}>
       <div className="opportunity-filter-header">
         <button className="procedure-extra-filters" type="button" aria-haspopup="dialog"
           onClick={() => { setDraft(filters); dialog.current?.showModal(); }}><AppIcon name="filter" />More filters{filterCount ? ` (${filterCount})` : ''}</button>
@@ -116,23 +149,27 @@ function Board({ kind }: { kind: Kind }) {
         </div>
       </dialog>
     </div>
-    {!page && !error && <p role="status">Loading opportunities…</p>}
+    {!page && !error && <OpportunitySkeleton label={kind === 'Job' ? 'Loading jobs' : 'Loading internships'} />}
     {error && <p role="alert">{error} <button type="button" onClick={() => page ? void more() : retry()}>Retry</button></p>}
     {page && !visible.length && <p>{page.next ? 'No matches on the listings loaded so far.' : 'No open listings match these filters.'}</p>}
-    <div className="opportunity-grid">{visible.map(row => <a className="opportunity-preview" href={detailHref(row)} key={row.id}>
+    {visible.length > 0 && <div className="opportunity-grid">{visible.map(({ row, term: listingTerm, recommendation, unpaid }) => <a className="opportunity-preview" href={detailHref(row)} key={row.id}>
       <div className="opportunity-preview-top">{companyLabel(row)}<AppIcon name="arrow" /></div>
       <h2>{row.title}</h2>
-      <div className="opportunity-tags">{[row.term || row.kind, row.workMode, row.location].filter(Boolean).map((tag, i) => <span key={i}>{tag}</span>)}</div>
+      <div className="opportunity-tags">
+        {recommendation && <span className="opportunity-recommendation">Recommended for {recommendation.toLowerCase()}</span>}
+        {[listingTerm === 'Other' ? 'Other term' : listingTerm, unpaid && 'Unpaid', row.workMode, row.location].filter(Boolean).map((tag, i) => <span key={i}>{tag}</span>)}
+      </div>
+      {row.kind === 'Job' && row.compensation && <p className="opportunity-pay"><strong>Pay</strong> {row.compensation}</p>}
       <div className="opportunity-preview-footer">
-        <span>{row.firstPublishedAt ? addedLabel(row.firstPublishedAt) : ''}</span>
+        {row.firstPublishedAt != null && <time dateTime={new Date(row.firstPublishedAt).toISOString()} title={dateLabel(row.firstPublishedAt)}>{addedLabel(row.firstPublishedAt)} on Placd</time>}
         <span>{row.deadline ? 'Closes ' + dateLabel(row.deadline) : 'No listed deadline'}</span>
       </div>
-    </a>)}</div>
+    </a>)}</div>}
     {page?.next && <button type="button" disabled={busy} onClick={() => void more()}>{busy ? 'Loading…' : 'Load more'}</button>}
   </>;
 }
 
-function Opening({ id }: { id: string }) {
+function Opening({ id, kind }: { id: string; kind: Kind }) {
   const [row, setRow] = useState<OpportunityDetail>();
   const [error, setError] = useState('');
   const [revision, setRevision] = useState(0);
@@ -147,14 +184,18 @@ function Opening({ id }: { id: string }) {
     if (row) document.title = row.title + ' · Placd';
   }, [row]);
 
+  const tags = row && internshipTags(row);
   return <>
     {error && <p role="alert">{error} <button type="button" onClick={() => { setError(''); setRevision(value => value + 1); }}>Retry</button></p>}
-    {!row && !error && <p role="status">Loading opening…</p>}
+    {!row && !error && <OpportunitySkeleton label={kind === 'Job' ? 'Loading job details' : 'Loading internship details'} detail />}
     {row && <article className="opportunity-bento">
       <header className="opportunity-panel opportunity-hero">
         {companyLabel(row)}
         <h1>{row.title}</h1>
-        <div className="opportunity-tags">{[row.kind, row.term, row.location].filter(Boolean).map((tag, i) => <span key={i}>{tag}</span>)}</div>
+        <div className="opportunity-tags">
+          {tags?.recommendation && <span className="opportunity-recommendation">Recommended for {tags.recommendation.toLowerCase()}</span>}
+          {[row.kind, tags?.term === 'Other' ? undefined : tags?.term, row.location].filter(Boolean).map((tag, i) => <span key={i}>{tag}</span>)}
+        </div>
       </header>
       <section className="opportunity-panel opportunity-apply">
         <div>
@@ -174,8 +215,8 @@ function Opening({ id }: { id: string }) {
           {(row.kind === 'Internship' || row.duration) && <div><dt>Duration</dt><dd>{row.duration || 'Not specified'}</dd></div>}
           <div><dt>Work mode</dt><dd>{row.workMode || 'Not specified'}</dd></div>
           {row.starts && <div><dt>Starts</dt><dd>{row.starts}</dd></div>}
-          {row.sourcePostedOn && <div><dt>Original posting date</dt><dd>{dateLabel(row.sourcePostedOn)}</dd></div>}
-          {row.firstPublishedAt && <div><dt>Added to Placd</dt><dd>{dateLabel(row.firstPublishedAt)}</dd></div>}
+          {row.firstPublishedAt != null && <div><dt>Posted on Placd</dt><dd>{dateLabel(row.firstPublishedAt)}</dd></div>}
+          {row.sourcePostedOn && <div><dt>Originally posted</dt><dd>{dateLabel(row.sourcePostedOn)}</dd></div>}
         </dl>
       </section>
       <OpportunityContent {...row} />
@@ -205,8 +246,8 @@ export default function Opportunities({ id: section }: { id?: string }) {
   return <PortalShell active="opportunities" sectionNavigation={navigation}
     back={id ? { href: backHref, label: 'All opportunities' } : undefined}>
     <div className="procedure-ui opportunities">
-      {id ? <Opening id={id} />
-        : <Board kind={kind} />}
+      {id ? <Opening key={id} id={id} kind={kind} />
+        : <Board key={kind} kind={kind} />}
     </div>
   </PortalShell>;
 }
